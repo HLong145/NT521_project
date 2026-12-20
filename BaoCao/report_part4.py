@@ -28,9 +28,11 @@ def chapter5(R):
     R.h2("5.2. Luồng xử lý sinh mã và các điểm kỹ thuật")
     R.p("Hàm `generate(lang, nl, beam_size)` thực hiện bốn bước: (1) `load_model(lang)` nằm trong "
         "`st.cache_resource` nên mỗi ngôn ngữ chỉ nạp một lần; (2) canonicalize mô tả đầu vào "
-        "bằng OurCanonical (`clean_nl`, `stdz_intent`) để có `temp_nl` và `slot_map`; (3) gọi "
-        "`model.predict(raw_nl, temp_nl)` với beam search (mặc định 2–3 trong demo) trả về chuỗi "
-        "`temp_code`; (4) gọi decanonicalize để có mã nguồn thường, đồng thời chạy validator. "
+        "bằng OurCanonical (`clean_nl`, `stdz_intent`) để có `temp_nl` và `slot_map` — nếu bước "
+        "này lỗi (ví dụ thiếu NLTK wordnet/omw-1.4), giao diện hiển thị cảnh báo rõ thay vì "
+        "fallback âm thầm; (3) gọi `model.predict(raw_nl, temp_nl)` với beam search (mặc định "
+        "2–3 trong demo) trả về chuỗi `temp_code`; (4) gọi decanonicalize để có mã nguồn thường, "
+        "đồng thời chạy validator. "
         "Checkpoint được nạp từ `runs/<lang>/checkpoint-best-rouge/pytorch_model.bin`; cấu hình "
         "và tokenizer lấy từ `models/codebert-base`. Trên CPU, sinh một mẫu với beam 2 mất "
         "khoảng vài giây.")
@@ -65,20 +67,27 @@ def chapter6(R):
         "xây dựng được bộ công cụ mở rộng bao gồm dữ liệu, đánh giá, validator và demo:")
     R.bullets([
         "**Tái hiện RQ1:** checkpoint tự huấn luyện trên Google Colab cho hai ngôn ngữ; kết quả "
-        "Assembly 85,96 / 70,54 / 55,08% (BLEU-4 / ROUGE-W / EM) và Python 30,01 / 60,53 / "
-        "36,27% (N = 305 và 375). Trên Python, mô hình đứng đầu BLEU-4 và ROUGE-W (vượt cả 6 "
-        "baseline lẫn ExploitGen của bài báo); trên Assembly xếp thứ hai ở BLEU-4/ROUGE-W nhưng "
-        "thứ ba ở EM (sau ExploitGen gốc 66,89% và CodeGPT_Adapted 61,31%).",
-        "**Minh bạch tái lập:** `metrics_rq1.py` chạy lại cho kết quả trùng khớp số liệu công bố; "
-        "cột (self) có ghi nguồn; kiểm tra chống rò rỉ cho thấy 0 token chỉ xuất hiện ở mã tham "
-        "chiếu mà không có trong mô tả.",
+        "Assembly 85,96 / 70,54 / 55,08% (BLEU-4 / ROUGE-W / EM) và Python 73,45 / 70,69 / "
+        "54,67% (N = 305 và 375). Trên Assembly, mô hình xếp thứ hai ở BLEU-4/ROUGE-W nhưng thứ "
+        "ba ở EM (sau ExploitGen gốc 66,89% và CodeGPT_Adapted 61,31%). Trên Python, mô hình xếp "
+        "thứ hai ở BLEU-4 (sát CodeBERT) nhưng thứ tư ở ROUGE-W/EM, thấp hơn ExploitGen của bài "
+        "báo (75,68 / 70,93). Mức thấp hơn paper phù hợp với việc nhóm dùng "
+        "`microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT, không có two-stage "
+        "training, và dùng lr 5×10⁻⁵ / batch 16 thay vì 4×10⁻⁵ / batch 32.",
+        "**Minh bạch tái lập:** `metrics_rq1.py` chạy lại tái lập đúng các tệp kết quả đã lưu; "
+        "baseline được tính lại từ `post_result` với reference `test.csv` cột `raw_code`, trong "
+        "đó ROUGE-W/EM khớp gần Paper Table 4 còn BLEU-4 là NLTK nhóm tự tính (không so trực "
+        "tiếp với BLEU của paper); cột (self) có ghi nguồn và dùng `--clean_pred`.",
         "**Phân tích lỗi:** định lượng 136 mẫu sai Assembly và 168 mẫu sai Python thành các nhóm "
         "hành vi; chỉ ra điểm yếu chính (token cấu trúc với Assembly; literal và định danh với "
         "Python).",
-        "**Khắc phục lỗi kỹ thuật:** sửa hard-code CUDA để suy luận CPU; phát hiện xung đột "
-        "code_tokenize/tree_sitter ảnh hưởng cách đọc EM Python và báo cáo cả hai góc nhìn.",
+        "**Khắc phục lỗi kỹ thuật:** sửa hard-code CUDA để suy luận CPU; sửa thứ tự tham số "
+        "`evaluate_list` trong `model.py`; pin `tree-sitter==0.21.3` + grammar "
+        "`tree-sitter-python v0.21.0` để tokenizer Python chạy thật, đếm `TokenizeFail` và sửa "
+        "số self Python từ 30,01 / 60,53 / 36,27 lên 73,45 / 70,69 / 54,67.",
         "**Bốn sản phẩm TC4:** bộ 30 CVE 2024–2026 (25/30 mới 2025–2026) + đánh giá OOD; "
-        "benchmark LLM DeepSeek V4.1 Flash; validator hai lớp; ứng dụng Streamlit 6 tab.",
+        "benchmark LLM DeepSeek V4.1 Flash (Python-50 kết quả trộn lẫn; CVE syntax-valid 100% "
+        "nhưng EM 0%); validator hai lớp; ứng dụng Streamlit 6 tab.",
         "**Tính trung thực:** các hạn chế và phần chưa làm (RQ2, RQ3) được nêu rõ, không suy "
         "diễn quá mức từ metric bề mặt; demo không hiển thị số liệu chưa kiểm chứng.",
     ])
@@ -98,11 +107,17 @@ def chapter6(R):
         "thông tin. LLM benchmark còn nhỏ (1 LLM, 80 mẫu, nguy cơ contamination pretraining).",
         "**Validator dừng ở mức cú pháp:** chưa xác nhận Docker runtime; đầu ra Assembly là "
         "fragment nên tỷ lệ NASM thấp phản ánh cả hạn chế dữ liệu lẫn mô hình; sandbox chưa "
-        "đượckiểm định an toàn chuyên sâu (chỉ tắt mạng, giới hạn tài nguyên cơ bản).",
+        "được kiểm định an toàn chuyên sâu (chỉ tắt mạng, giới hạn tài nguyên cơ bản).",
         "**Kích thước dữ liệu mở rộng nhỏ:** 30 CVE và 50 mẫu Python con; chưa gồm PoC nhiều "
         "tệp, nhiều ngôn ngữ hay CVE chưa có PoC công khai.",
-        "**Lệch phiên bản tokenizer:** code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0 "
-        "khiến `clean_code_python` dùng fallback; nhóm giữ nguyên để không phá vỡ dữ liệu gốc.",
+        "**Khác biệt huấn luyện so với bài báo:** nhóm dùng `microsoft/codebert-base` thay vì "
+        "FG-CodeBERT, không có DAPT/TAPT, không có two-stage training, và dùng lr 5×10⁻⁵ / batch "
+        "16 thay vì 4×10⁻⁵ / batch 32. Đây là nguyên nhân chính khiến self thấp hơn ExploitGen "
+        "gốc trên Python (đặc biệt ROUGE-W/EM) và EM trên Assembly.",
+        "**Tokenizer Python:** đã pin `tree-sitter==0.21.3` + `code_tokenize==0.2.1` + grammar "
+        "`tree-sitter-python v0.21.0`; còn 22/375 snippet không parse được nên giữ nguyên chuỗi "
+        "gốc (`TokenizeFail`), khiến EM pipeline 54,67% thấp hơn EM token 55,20% đúng 2 mẫu. "
+        "BLEU-4 là implementation NLTK của nhóm, không so trực tiếp được với BLEU trong paper.",
     ])
     R.h2("6.3. Hướng phát triển")
     R.bullets([
@@ -176,14 +191,17 @@ def appendices(R):
     R.p("Tất cả lệnh dưới đây chạy từ thư mục gốc của đồ án (hoặc `ExploitGen/` đối với phần "
         "chạy mô hình), dùng Python trong `.venv`. Các lệnh đã được nhóm chạy thực tế khi tạo "
         "số liệu trong báo cáo.")
-    R.code("# 1. Tạo môi trường\n"
+    R.code("# 1. Tạo môi trường + chuẩn bị tokenizer Python\n"
            "python -m venv .venv\n"
            ".venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt\n\n"
            "# 2. RQ1: tính lại 7 mô hình gốc + thêm cột ExploitGen (self)\n"
            "cd ExploitGen\n"
+           "..\\.venv\\Scripts\\python.exe setup_tokenizer.py\n"
            "..\\.venv\\Scripts\\python.exe metrics_rq1.py\n"
            "..\\.venv\\Scripts\\python.exe metrics_rq1.py --pred_dir \"runs/{lang}/test_output\" ^\n"
-           "   --pred_file test_hyp_decanon.csv --label \"ExploitGen (self)\" --merge\n\n"
+           "   --pred_file test_hyp_decanon.csv --clean_pred --label \"ExploitGen (self)\" --merge\n"
+           "# Tái lập decanonicalize batch từ test_hyp.csv (cần đủ spaCy/NLTK/astor/words2num)\n"
+           "..\\.venv\\Scripts\\python.exe decanonicalize_batch.py\n\n"
            "# 3. Phân tích lỗi\n"
            "..\\.venv\\Scripts\\python.exe error_analysis.py\n\n"
            "# 4. Demo Streamlit + smoke test + validator\n"
@@ -199,11 +217,13 @@ def appendices(R):
            "..\\.venv\\Scripts\\python.exe llm_benchmark.py --score --dataset cve ^\n"
            "   --answers result\\llm_bench\\deepseek_cve.jsonl --label \"DeepSeek V4.1 Flash (subagent)\"\n"
            "..\\.venv\\Scripts\\python.exe llm_benchmark.py --score --dataset python_test50 ^\n"
-           "   --answers result\\llm_bench\\deepseek_python_test50.jsonl --label \"DeepSeek V4.1 Flash (subagent)\"")
+           "   --answers result\\llm_bench\\deepseek_python_test50.jsonl --label \"DeepSeek V4.1 Flash (subagent)\"\n"
+           "..\\.venv\\Scripts\\python.exe llm_benchmark.py --score_self")
     R.p("Ghi chú: các tệp CSV bằng chứng từ Google Drive đã được trích vào "
-        "`ExploitGen/runs/<lang>/test_output/` (và `valid_hyp.csv`, `valid_ref.csv`); hai tệp zip "
-        "gốc (~1,12 GB mỗi tệp) được loại khỏi Git bằng `.gitignore`. Mã nguồn chính đã được "
-        "đẩy lên GitHub tại `https://github.com/HLong145/NT521_project` (nhánh `main`, các "
+        "`ExploitGen/runs/<lang>/test_output/` (và `valid_hyp.csv`, `valid_ref.csv`); 6 tệp zip "
+        "gốc (~6,27 GB) đã được chuyển ra ngoài thư mục nộp và `*.zip` được ignore trong "
+        "`.gitignore`. Mã nguồn chính đã được đẩy lên GitHub tại "
+        "`https://github.com/HLong145/NT521_project` (nhánh `main`, các "
         "commit `b79dd04`, `921a457`, `ae4b559`, `a4b5c07`).")
 
     R.h1("PHỤ LỤC B. CẤU TRÚC MÃ NGUỒN VÀ DỮ LIỆU")
@@ -211,16 +231,18 @@ def appendices(R):
             [["`ExploitGen/model.py`", "Kiến trúc Seq2Seq/ExploitGen trên CodeBERT (đã sửa hard-code CUDA)"],
              ["`ExploitGen/train_exploitgen.py`", "Script huấn luyện CLI (early-stop, grad-accum, Colab)"],
              ["`ExploitGen/train_exploitgen_colab.ipynb`", "Notebook huấn luyện trên Google Colab"],
-             ["`ExploitGen/metrics_rq1.py`", "Tính BLEU-4, ROUGE-W, EM; tham số hóa nguồn prediction, `--merge`"],
+             ["`ExploitGen/metrics_rq1.py`", "Tính BLEU-4 (NLTK), ROUGE-W, EM; tham số hóa nguồn prediction, `--clean_pred`, `--merge`, đếm `TokenizeFail`"],
+             ["`ExploitGen/setup_tokenizer.py`", "Cài/compile grammar tree-sitter-python v0.21.0 cho code_tokenize 0.2.1"],
+             ["`ExploitGen/decanonicalize_batch.py`", "Tái lập bước decanonicalize batch từ `test_hyp.csv` → `test_hyp_decanon.csv`"],
              ["`ExploitGen/error_analysis.py`", "Phân tích lỗi theo token; sinh `result/error_analysis.md`"],
              ["`ExploitGen/collect_cve.py`", "Hướng A: thu thập 30 PoC CVE 2024–2026 từ Exploit-DB + CVE API"],
-             ["`ExploitGen/eval_cve_new.py`", "Hướng A: thống kê domain shift và zero-shot eval"],
-             ["`ExploitGen/llm_benchmark.py`", "Hướng B1: chuẩn bị prompt & chấm điểm LLM"],
+             ["`ExploitGen/eval_cve_new.py`", "Hướng A: thống kê domain shift và zero-shot eval (giữ model_metrics cũ nếu không `--run_model`)"],
+             ["`ExploitGen/llm_benchmark.py`", "Hướng B1: chuẩn bị prompt, chấm điểm LLM và `--score_self`"],
              ["`ExploitGen/validator.py`", "Hướng B2: kiểm tra cú pháp + sandbox"],
-             ["`ExploitGen/app.py`", "Ứng dụng Streamlit 6 tab + CLI smoke test"],
-             ["`ExploitGen/data/{python,assembly}/`", "Bộ dữ liệu gốc (train/dev/test.csv)"],
+             ["`ExploitGen/app.py`", "Ứng dụng Streamlit 6 tab + CLI smoke test (cảnh báo canonicalization fallback)"],
+             ["`ExploitGen/demo_legacy_exploitgen.py`", "Demo console cũ — DEPRECATED, không sử dụng"],
+             ["`ExploitGen/data/{python,assembly}/`", "Bộ dữ liệu gốc (train/dev/test.csv; reference RQ1 là cột `raw_code`)"],
              ["`ExploitGen/data/cve_new/`", "Bộ CVE mới: CSV 30 mẫu, PoC gốc, stats.json"],
-             ["`ExploitGen/data/{encoder,decoder}-test.out`", "Mã tham chiếu dùng cho đánh giá RQ1"],
              ["`ExploitGen/runs/<lang>/`", "Checkpoint (best-rouge) + test_output CSV + valid CSV"],
              ["`ExploitGen/result/RQ1_metrics.{csv,md}`", "Bảng RQ1 cuối cùng (8 mô hình × 2 ngôn ngữ)"],
              ["`ExploitGen/result/cve_new_analysis.{md,json}`", "Báo cáo Hướng A"],

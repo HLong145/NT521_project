@@ -17,7 +17,7 @@ def chapter3(R):
              ["easy-rouge", "0.2.2", "Tính ROUGE-W"],
              ["NLTK", "3.10.3 (wordnet + omw-1.4)", "Corpus BLEU-4 + tokenize/canonicalization"],
              ["numpy / pandas / scipy", "1.26.4 / 2.1.4 / 1.15.3", "Xử lý dữ liệu, thống kê"],
-             ["code_tokenize / tree-sitter", "0.2.1 / 0.26.0", "Tokenize Python (có cảnh báo tương thích — xem 3.5)"],
+             ["code_tokenize / tree-sitter", "0.2.1 / 0.21.3 + grammar tree-sitter-python v0.21.0", "Tokenize Python (đã sửa xung đột phiên bản — xem 3.5)"],
              ["Streamlit", "1.65.0", "Ứng dụng demo sáu tab"],
              ["python-docx / python-pptx", "1.2.0 / 1.0.2", "Sinh báo cáo DOCX và slide PPTX"],
              ["NASM (MSYS2)", "có sẵn trên máy local", "Kiểm tra cú pháp Assembly (validator)"],
@@ -54,6 +54,12 @@ def chapter3(R):
         "`checkpoint-last` và `checkpoint-best-rouge`. Hai tệp trọng số cuối cùng có cùng kích "
         "thước 1.226.836.091 byte (~1,17 GiB) cho Assembly và Python; liên kết Google Drive được "
         "ghi trong README để tái lập.")
+    R.p("**Khác biệt so với bài báo (giải thích mức self thấp hơn).** Nhóm khởi tạo từ "
+        "`microsoft/codebert-base` thay vì FG-CodeBERT đã tiếp tục tiền huấn luyện trên mã, không "
+        "có DAPT/TAPT và không huấn luyện hai giai đoạn như bài báo; ngoài ra siêu tham số của "
+        "nhóm là learning rate 5×10⁻⁵ và batch size 16, còn bài báo dùng 4×10⁻⁵ và batch size 32. "
+        "Do đó checkpoint tự huấn luyện không kỳ vọng đạt ngang ExploitGen gốc; mọi so sánh với "
+        "dòng của bài báo được đọc là so sánh tham khảo trong điều kiện tái lập có giới hạn.")
     R.p("Khi đánh giá, checkpoint `checkpoint-best-rouge` được dùng để suy luận beam search trên "
         "tập test, sinh ra ba tệp: `test_hyp.csv` (mã canonical), `test_hyp_decanon.csv` (sau "
         "decanonicalize) và `test_ref.csv`; ngoài ra còn có dự đoán trên tập dev "
@@ -61,18 +67,25 @@ def chapter3(R):
         "10 tệp CSV nguồn từ Google Drive; riêng log huấn luyện (loss theo epoch) không có trong "
         "kho mã nên báo cáo không đưa đường cong loss.")
     R.p("**Quy trình đánh giá RQ1.** `metrics_rq1.py` được tham số hóa để: (i) chạy lại các "
-        "cột baseline từ `result/post_result/<lang>/<Model>_post.csv` (cùng tệp tham chiếu "
-        "`data/{encoder,decoder}-test.out` sau khi làm sạch); (ii) đánh giá thêm một cột mới từ "
-        "thư mục dự đoán ngoài bằng `--pred_dir`, `--pred_file`, `--label`, `--merge`. Khi chạy "
-        "lại toàn bộ 7 mô hình gốc, kết quả trùng khớp từng chữ số với số liệu đã công bố trong "
-        "`result/RQ1_metrics.csv`. Lệnh tái lập được đặt trong Phụ lục A.")
+        "cột baseline từ `result/post_result/<lang>/<Model>_post.csv`, với reference là cột "
+        "`raw_code` trong `data/<lang>/test.csv` (đã làm sạch/tokenize sẵn theo pipeline gốc); "
+        "(ii) đánh giá thêm một cột mới từ thư mục dự đoán ngoài bằng `--pred_dir`, `--pred_file`, "
+        "`--label`, `--merge` (và `--clean_pred` để đưa prediction qua `clean_code` trước khi "
+        "chấm). ROUGE-W và EM tính bằng `utils.eval.evaluate_list` của repo gốc nên so trực tiếp "
+        "được với Paper Table 4; riêng BLEU-4 dùng `nltk.corpus_bleu` smoothing method4 do nhóm "
+        "tự tính vì bài báo không công bố script BLEU — cột này chỉ so sánh tương đối giữa các "
+        "mô hình, không ghi là số liệu của bài báo. Chạy lại `metrics_rq1.py` tái lập đúng các "
+        "tệp `result/RQ1_metrics.csv/.md` đã lưu. Lệnh tái lập được đặt trong Phụ lục A.")
 
     # ------------------------------------------------------------------ 3.3
     R.h2("3.3. Kết quả RQ1")
     R.p("Bảng 3.3 và 3.4 trình bày kết quả trên hai ngôn ngữ theo cùng ba độ đo BLEU-4, ROUGE-W "
-        "và EM. Bảy dòng đầu là số liệu của bài báo (tái tạo từ `post_result`); dòng cuối là mô "
-        "hình do nhóm tự huấn luyện, đánh giá bằng mã nguồn trên tệp `test_hyp_decanon.csv`. "
-        "Hình 3.1 minh họa trực quan cùng số liệu.")
+        "và EM. Bảy dòng đầu là `post_result` gốc của tác giả được nhóm tính lại bằng "
+        "`metrics_rq1.py` với reference `test.csv` cột `raw_code`; dòng cuối là mô hình do nhóm "
+        "tự huấn luyện, đánh giá đúng pipeline (`test_hyp_decanon.csv` → `clean_code` → so với "
+        "`raw_code`). Cột BLEU-4 là NLTK nhóm tự tính (không phải BLEU của bài báo), còn "
+        "ROUGE-W/EM dùng đúng `evaluate_list` của repo gốc. Bảng 3.5 đối chiếu trực tiếp với "
+        "Paper Table 4. Hình 3.1 minh họa trực quan cùng số liệu.")
     asm_rows = [
         ["Seq2Seq", "33,03", "56,24", "32,13"],
         ["Transformer", "69,74", "59,43", "38,03"],
@@ -84,23 +97,53 @@ def chapter3(R):
         ["**ExploitGen (nhóm tự huấn luyện)**", "**85,96**", "**70,54**", "**55,08**"],
     ]
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], asm_rows,
-            "RQ1 — Assembly, N = 305 (7 dòng đầu từ bài báo; dòng cuối là mô hình tự huấn luyện).",
+            "RQ1 — Assembly, N = 305 (7 dòng đầu tính lại từ post_result; dòng cuối là mô hình tự "
+            "huấn luyện; BLEU-4 dùng NLTK nhóm tự tính).",
             widths=[5.8, 3.1, 3.1, 3.1], font_size=10.3, bold_rows=(7,))
     py_rows = [
-        ["Seq2Seq", "15,93", "48,50", "27,47"],
-        ["Transformer", "15,61", "49,88", "28,80"],
-        ["CodeBERT", "18,24", "54,10", "34,93"],
-        ["CodeGPT", "18,85", "52,77", "30,67"],
-        ["CodeGPT_Adapted", "18,95", "54,08", "36,00"],
-        ["DualSC", "18,17", "51,92", "33,60"],
-        ["ExploitGen (bài báo)", "19,82", "55,93", "38,13"],
-        ["**ExploitGen (nhóm tự huấn luyện)**", "**30,01**", "**60,53**", "**36,27**"],
+        ["Seq2Seq", "41,10", "60,13", "37,33"],
+        ["Transformer", "57,77", "63,11", "41,07"],
+        ["CodeBERT", "73,43", "72,79", "59,47"],
+        ["CodeGPT", "53,72", "67,19", "48,80"],
+        ["CodeGPT_Adapted", "68,24", "71,52", "62,67"],
+        ["DualSC", "63,82", "67,16", "53,87"],
+        ["ExploitGen (bài báo)", "78,44", "75,68", "70,93"],
+        ["**ExploitGen (nhóm tự huấn luyện)**", "**73,45**", "**70,69**", "**54,67**"],
     ]
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], py_rows,
-            "RQ1 — Python, N = 375 (7 dòng đầu từ bài báo; dòng cuối là mô hình tự huấn luyện).",
+            "RQ1 — Python, N = 375 (7 dòng đầu tính lại từ post_result; dòng cuối là mô hình tự "
+            "huấn luyện; BLEU-4 dùng NLTK nhóm tự tính).",
             widths=[5.8, 3.1, 3.1, 3.1], font_size=10.3, bold_rows=(7,))
+    cmp_rows = []
+    for lang_name, paper_vals, ours in [
+        ("ASM", [("Seq2Seq", 64.67, 56.43, 32.46), ("Transformer", 70.40, 59.62, 38.36),
+                 ("CodeBERT", 81.55, 67.37, 51.80), ("CodeGPT", 72.05, 66.70, 48.52),
+                 ("CodeGPT_Adapted", 80.70, 68.62, 61.31), ("DualSC", 75.83, 64.89, 50.49),
+                 ("ExploitGen", 88.70, 74.25, 66.89)],
+         [("Seq2Seq", 33.03, 56.24, 32.13), ("Transformer", 69.74, 59.43, 38.03),
+          ("CodeBERT", 81.70, 67.35, 51.80), ("CodeGPT", 46.64, 66.51, 48.20),
+          ("CodeGPT_Adapted", 22.67, 68.61, 61.31), ("DualSC", 75.70, 64.70, 50.16),
+          ("ExploitGen", 91.65, 74.25, 66.89)]),
+        ("PY", [("Seq2Seq", 69.92, 60.18, 37.33), ("Transformer", 75.23, 63.21, 41.07),
+                ("CodeBERT", 87.93, 72.73, 59.47), ("CodeGPT", 79.36, 67.10, 48.80),
+                ("CodeGPT_Adapted", 86.62, 71.40, 62.67), ("DualSC", 80.29, 67.17, 53.87),
+                ("ExploitGen", 91.27, 75.68, 70.93)],
+         [("Seq2Seq", 41.10, 60.13, 37.33), ("Transformer", 57.77, 63.11, 41.07),
+          ("CodeBERT", 73.43, 72.79, 59.47), ("CodeGPT", 53.72, 67.19, 48.80),
+          ("CodeGPT_Adapted", 68.24, 71.52, 62.67), ("DualSC", 63.82, 67.16, 53.87),
+          ("ExploitGen", 78.44, 75.68, 70.93)]),
+    ]:
+        for (m, pb, pr, pe), (_, ob, or_, oe) in zip(paper_vals, ours):
+            cmp_rows.append([f"{lang_name} · {m}", f"{pb:.2f}", f"{pr:.2f}", f"{pe:.2f}",
+                             f"{ob:.2f}", f"{or_:.2f}", f"{oe:.2f}"])
+    R.table(["Mô hình", "Paper BLEU-4", "Paper ROUGE-W", "Paper EM",
+             "Nhóm BLEU-4", "Nhóm ROUGE-W", "Nhóm EM"], cmp_rows,
+            "Đối chiếu Paper Table 4 với số nhóm tính lại từ post_result: ROUGE-W/EM khớp gần "
+            "(lệch ≤ 0,33 điểm do làm tròn/tiền xử lý), BLEU-4 khác do implementation NLTK của nhóm.",
+            widths=[2.8, 1.75, 1.85, 1.55, 1.75, 1.85, 1.55], font_size=8.6, header_size=8.6)
     R.figure("fig_rq1_metrics.png",
-             "So sánh ba độ đo RQ1 giữa 7 mô hình của bài báo và ExploitGen nhóm tự huấn luyện.",
+             "So sánh ba độ đo RQ1 giữa 7 mô hình baseline (tính lại từ post_result) và ExploitGen "
+             "nhóm tự huấn luyện; BLEU-4 là NLTK nhóm tự tính.",
              width_cm=15.6)
     R.p("**Nhận xét về Assembly.** Mô hình do nhóm tự huấn luyện đạt 85,96 BLEU-4, 70,54 ROUGE-W "
         "và 55,08 EM, xếp thứ hai ở BLEU-4/ROUGE-W (chỉ sau ExploitGen của bài báo: 91,65 / "
@@ -109,21 +152,22 @@ def chapter3(R):
         "CodeGPT_Adapted ở độ khớp tuyệt đối; nhồi thêm ngữ cảnh encoding không đồng nghĩa với "
         "tăng EM. Đây là điểm khác với kết luận sơ bộ trước đó của nhóm và đã được sửa lại trong "
         "kế hoạch và báo cáo này.")
-    R.p("**Nhận xét về Python.** Mô hình tự huấn luyện đạt 30,01 BLEU-4, 60,53 ROUGE-W và 36,27 "
-        "EM, đứng đầu cả BLEU-4 lẫn ROUGE-W (vượt cả ExploitGen gốc 19,82 / 55,93) và xếp thứ "
-        "hai ở EM (sau 38,13 của ExploitGen gốc, trên CodeGPT_Adapted 36,00). Mức BLEU-4 tăng "
-        "mạnh ~10 điểm so với bài báo một phần vì bước decanonicalize khôi phục đúng các chuỗi "
-        "literal và tên biến có sẵn trong mô tả tự nhiên. Để kiểm tra nguy cơ rò rỉ dữ liệu, "
-        "nhóm thống kê token do decanonicalize thêm vào: Assembly 938/938 (100%) và Python "
-        "276/435 (63,4%) đều xuất hiện trong `raw_nl`; số token chỉ có ở mã tham chiếu nhưng "
-        "không có trong mô tả là **0**. Do đó mức cải thiện phản ánh việc “khôi phục định danh” "
-        "chứ không phải sao chép từ nhãn, tuy nhiên EM Python không tăng tương ứng (36,27%) cho "
-        "thấy cấu trúc mã vẫn còn nhiều lỗi.")
-    R.p("**Độ tin cậy của phép so sánh.** Hai cột khác nguồn gốc: 7 dòng đầu là đầu ra của các "
-        "mô hình đã được tác giả đánh giá; dòng cuối do nhóm chạy suy luận bằng checkpoint tự "
-        "huấn luyện trên cùng tập test. Bộ từ vựng, tiền xử lý và mã đánh giá giống nhau; nhóm "
-        "không huấn luyện lại 6 baseline vì giới hạn ngân sách GPU. Hạn chế này được nêu ở "
-        "Chương 6.")
+    R.p("**Nhận xét về Python.** Mô hình tự huấn luyện đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và "
+        "54,67 EM. Theo BLEU-4 nhóm tính, mô hình xếp thứ hai (sau ExploitGen gốc 78,44, chỉ hơn "
+        "CodeBERT 0,02 điểm); theo ROUGE-W và EM, mô hình xếp thứ tư, thấp hơn ExploitGen của "
+        "bài báo (75,68 / 70,93) và các baseline CodeBERT/CodeGPT_Adapted. Khoảng cách này phù "
+        "hợp với khác biệt huấn luyện đã nêu ở Mục 3.2: nhóm dùng `microsoft/codebert-base` thay "
+        "vì FG-CodeBERT, không có DAPT/TAPT, không có two-stage training, và dùng lr 5×10⁻⁵ / "
+        "batch 16 thay vì 4×10⁻⁵ / batch 32 của bài báo. Bước decanonicalize có khôi phục định "
+        "danh/literal từ `slot_map`, nhưng EM vẫn thấp hơn paper 16,26 điểm, cho thấy cấu trúc "
+        "mã sinh ra còn nhiều sai lệch chứ không phải chỉ do khôi phục tên.")
+    R.p("**Độ tin cậy của phép so sánh.** Hai nguồn số liệu khác nhau: 7 dòng đầu là "
+        "`post_result` của tác giả được nhóm tính lại; dòng cuối do nhóm chạy suy luận bằng "
+        "checkpoint tự huấn luyện trên cùng tập test. Với baseline, ROUGE-W/EM khớp Paper Table 4 "
+        "ở mức làm tròn, còn BLEU-4 lệch đáng kể vì bài báo không công bố script BLEU và nhóm "
+        "dùng NLTK smoothing method4; do đó không thể so BLEU của nhóm với BLEU trong paper. "
+        "Nhóm không huấn luyện lại 6 baseline vì giới hạn ngân sách GPU; checkpoint self cũng "
+        "khác cấu hình tiền huấn luyện/siêu tham số so với paper. Hạn chế này được nêu ở Chương 6.")
 
     # ------------------------------------------------------------------ 3.4
     R.h2("3.4. Phân tích lỗi")
@@ -163,16 +207,17 @@ def chapter3(R):
         "nhưng chọn sai chuỗi byte hoặc tên hàm (ví dụ `b` → `bytes`, `)` → `\\x31`). Điều này "
         "nhất quán với nhận xét rằng BLEU-4 tăng nhờ khôi phục literal từ NL, còn EM không tăng "
         "vì chỉ cần một literal sai là mẫu đã không khớp.")
-    R.note("Lưu ý về EM Python:", "EM theo pipeline là 36,27% (khớp tuyệt đối sau `clean_code`), "
-           "trong khi EM token là 55,20%. Nguyên nhân là `code_tokenize` 0.2.1 không tương thích "
-           "`tree_sitter` 0.26.0 khiến `clean_code_python` rơi vào nhánh fallback (chỉ thay dấu "
-           "nháy và giữ nguyên khoảng trắng); vì vậy 36,27% phạt cả khác biệt khoảng trắng. Bảng "
-           "RQ1 vẫn dùng con số pipeline để nhất quán với các cột baseline; EM token được báo "
-           "cáo song song để đánh giá đúng năng lực nội dung.")
+    R.note("Lưu ý về EM Python:", "EM theo pipeline là 54,67% (205/375, khớp tuyệt đối sau "
+           "`clean_code`), trong khi EM token là 55,20% (207/375). Chênh lệch 2 mẫu còn lại do "
+           "22/375 snippet không parse được bằng tree-sitter nên được giữ nguyên chuỗi gốc "
+           "(`TokenizeFail = 22`, không fallback âm thầm). Tokenizer đã được pin đúng bộ "
+           "`tree-sitter==0.21.3` + `code_tokenize==0.2.1` + grammar `tree-sitter-python v0.21.0` "
+           "(`setup_tokenizer.py`); bảng RQ1 dùng EM pipeline để nhất quán với các cột baseline, "
+           "EM token báo cáo song song.")
 
     # ------------------------------------------------------------------ 3.5
     R.h2("3.5. Các phát hiện kỹ thuật khi tái lập")
-    R.p("Quá trình tái lập phát hiện một số vấn đề trong mã nguồn và môi trường gốc. Bảng 3.7 "
+    R.p("Quá trình tái lập phát hiện một số vấn đề trong mã nguồn và môi trường gốc. Bảng 3.8 "
         "tóm tắt nguyên nhân, cách xử lý và ảnh hưởng; các sửa đổi đều được commit vào kho mã.")
     R.table(["#", "Vấn đề phát hiện", "Cách xử lý của nhóm", "Ảnh hưởng / ghi chú"],
             [["1", "`model.py` mã hóa cứng `torch.cuda` ở 3 chỗ (tensor `zero` trong nhánh "
@@ -181,13 +226,15 @@ def chapter3(R):
               "Chuyển sang `device` của encoder: tạo tensor `zero` theo `encoder_output.device`, "
               "truyền `device` vào `Beam`, `torch.load(..., map_location=self.device)`.",
               "Nhờ đó beam search và demo chạy được trên CPU; trước khi sửa, test/predict lỗi."],
-             ["2", "`clean_code_python` (logic tokenizer) gọi code_tokenize 0.2.1 kèm tree_sitter "
-                   "0.26.0 → `AttributeError: type object 'tree_sitter.Language' has no attribute "
-                   "'build_library'`; hàm bắt Exception và fallback về chuỗi thô.",
-              "Không hạ cấp tree_sitter (ảnh hưởng toàn bộ bộ dữ liệu gốc); ghi nhận fallback "
-              "và báo cáo cả EM pipeline lẫn EM token.",
-              "Python EM pipeline 36,27% vs EM token 55,20%; Colab cho cùng kết quả nên hai cột "
-              "nhất quán."],
+             ["2", "`clean_code_python` gọi `code_tokenize` 0.2.1 kèm `tree_sitter` 0.26.0 → "
+                   "`AttributeError: type object 'tree_sitter.Language' has no attribute "
+                   "'build_library'`; hàm bắt Exception và fallback âm thầm về chuỗi thô (còn "
+                   "mutate dấu nháy trước khi tokenize).",
+              "Pin `tree-sitter==0.21.3` + `code_tokenize==0.2.1` + grammar `tree-sitter-python "
+              "v0.21.0` (`setup_tokenizer.py`); sửa `clean_code` trả nguyên chuỗi gốc khi lỗi; "
+              "`metrics_rq1.py` đếm `TokenizeFail` và raise nếu > 50% dòng thất bại.",
+              "Self Python từ 30,01 / 60,53 / 36,27 lên 73,45 / 70,69 / 54,67; baseline Python "
+              "tính đúng với `test.csv` `raw_code`; còn 22/375 dòng fallback được ghi rõ."],
              ["3", "Repo gốc thiếu các hàm đọc dữ liệu (`utils/__init__.py` trống), `run.py` "
                    "trỏ đường dẫn `/home/yangguang/...` không dùng được.",
               "Viết lại `set_seed`, `read_examples`, `convert_examples_to_features`; tạo "
@@ -206,14 +253,21 @@ def chapter3(R):
               "Là lý do trực tiếp khiến RQ2/RQ3 chưa thể chạy trong khuôn khổ đồ án."],
              ["6", "`demo_exploitgen.py` cũ mô phỏng slot map bằng regex/dict viết tay và in "
                    "kết luận Wilcoxon cứng (`p < 0.001`) khi thiếu scipy.",
-              "Không dùng lại; `app.py` gọi `utils/OurCanonical.py` thật cho canonicalize/"
-              "decanonicalize. Bảng Wilcoxon không hiển thị nếu chưa chạy kiểm định.",
+              "Đổi tên thành `demo_legacy_exploitgen.py`, đánh dấu DEPRECATED trong README; "
+              "`app.py` gọi `utils/OurCanonical.py` thật cho canonicalize/decanonicalize và "
+              "không hiển thị bảng Wilcoxon nếu chưa chạy kiểm định.",
               "Loại bỏ rủi ro trình bày số liệu chưa kiểm chứng trong demo."],
              ["7", "Môi trường bị chặn proxy khi tải dữ liệu NLTK; thiếu `wordnet`/`omw-1.4` "
                    "khiến `OurCanonical.stdz_intent` trả về slot rỗng.",
               "Chạy `nltk.downloader wordnet omw-1.4` với `NLTK_ALLOW_PROXIED_URLOPEN=1`; ghi "
-              "hướng dẫn vào README; dữ liệu lưu tại `%APPDATA%\\nltk_data`.",
-              "Canonicalization hoạt động đầy đủ trên mọi mẫu Python."]],
+              "hướng dẫn vào README; `app.py` hiển thị cảnh báo rõ nếu canonicalization fallback.",
+              "Canonicalization hoạt động đầy đủ trên mọi mẫu Python."],
+             ["8", "`model.py` gọi `evaluate_list(csv_ref_list, csv_hyp_list)` sai thứ tự trong "
+                   "khi `utils/eval.py` định nghĩa `evaluate_list(prediction, ground_truth)`; "
+                   "chọn `checkpoint-best-rouge` theo dev ROUGE-W bị tính ngược chiều.",
+              "Đổi cả hai lời gọi thành `evaluate_list(csv_hyp_list, csv_ref_list)`; bổ sung "
+              "`decanonicalize_batch.py` để tái lập bước decanonicalize batch.",
+              "Metric dev đúng chiều; quy trình đánh giá self tái lập được từ `test_hyp.csv`."]],
             "Các phát hiện kỹ thuật khi tái lập ExploitGen và cách xử lý của nhóm.",
             widths=[0.5, 4.7, 4.7, 4.6], font_size=9.2, header_size=9.5)
 

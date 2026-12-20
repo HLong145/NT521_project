@@ -94,21 +94,31 @@ def abstract(R: Report):
     R.p("Đồ án này tái hiện có kiểm chứng thực nghiệm chính (RQ1) của ExploitGen trên hai ngôn "
         "ngữ Assembly và Python: nhóm dựng lại bộ đọc dữ liệu còn thiếu, huấn luyện mô hình trên "
         "Google Colab, lấy số liệu đánh giá BLEU-4, ROUGE-W, Exact Match (EM) trên tập test và so "
-        "sánh với 7 mô hình trong bài báo. Kết quả mô hình do nhóm tự huấn luyện đạt BLEU-4 / "
-        "ROUGE-W / EM lần lượt 85,96 / 70,54 / 55,08% trên Assembly (N = 305) và 30,01 / 60,53 / "
-        "36,27% trên Python (N = 375); trên Python, mô hình vượt cả 6 mô hình baseline của bài "
-        "báo in-domain, trong khi trên Assembly EM xếp thứ ba (sau chính ExploitGen gốc 66,89% và "
-        "CodeGPT_Adapted 61,31%). Nhóm cũng bổ sung phân tích lỗi theo loại token, phát hiện và "
-        "khắc phục lỗi mã hóa cứng CUDA khi suy luận trên CPU, và ghi rõ giới hạn phạm vi: chưa "
-        "tái hiện RQ2, RQ3.")
+        "sánh với 7 mô hình trong bài báo. Bảy dòng baseline được nhóm tính lại từ `post_result` "
+        "của tác giả với reference `test.csv` cột `raw_code`: ROUGE-W/EM khớp Paper Table 4; riêng "
+        "BLEU-4 dùng `nltk.corpus_bleu` (smoothing method4) do nhóm tự tính vì paper không công bố "
+        "script BLEU, nên cột BLEU chỉ so sánh tương đối giữa các mô hình. Kết quả mô hình do nhóm "
+        "tự huấn luyện (đánh giá đúng pipeline: decanonicalize → `clean_code` → so với `raw_code`) "
+        "đạt BLEU-4 / ROUGE-W / EM lần lượt 85,96 / 70,54 / 55,08% trên Assembly (N = 305) và "
+        "73,45 / 70,69 / 54,67% trên Python (N = 375). Trên Assembly, mô hình xếp thứ hai ở "
+        "BLEU-4/ROUGE-W và thứ ba ở EM (sau ExploitGen gốc 66,89% và CodeGPT_Adapted 61,31%); trên "
+        "Python, mô hình xếp thứ hai ở BLEU-4 (sát CodeBERT) nhưng thứ tư ở ROUGE-W và EM, thấp hơn "
+        "ExploitGen của paper (75,68 / 70,93); mức thấp hơn này phù hợp với việc nhóm dùng "
+        "`microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT/two-stage training và "
+        "siêu tham số lr/batch khác paper. Nhóm cũng bổ sung phân tích lỗi theo loại token, "
+        "phát hiện và khắc phục lỗi mã hóa cứng CUDA khi suy luận trên CPU, sửa thứ tự tham số "
+        "`evaluate_list` trong `model.py`, và ghi rõ giới hạn phạm vi: chưa tái hiện RQ2, RQ3.")
     R.p("Phần mở rộng (Tiêu chí 4) gồm: (i) thu thập 30 mẫu PoC Python thật từ Exploit-DB cho "
         "CVE công bố 2024–2026 (ưu tiên 2025–2026) và đánh giá tổng quát hóa zero-shot; (ii) "
         "benchmark LLM DeepSeek V4.1 Flash zero-shot trên cùng dữ liệu CVE và 50 mẫu Python; "
         "(iii) xây dựng validator hai lớp (cú pháp tĩnh + sandbox cô lập) và (iv) ứng dụng demo "
         "Streamlit sáu tab bao gồm sinh mã, slot map, kết quả RQ1, phân tích lỗi, CVE mới và "
         "LLM benchmark. Kết quả cho thấy ExploitGen không tổng quát hóa tự động sang PoC CVE dài "
-        "(100% mã vượt 64 token, EM = 0%), còn trên snippet Python ngắn LLM zero-shot vượt mô "
-        "hình fine-tuned (38,82 vs 24,49 BLEU-4 trên cùng 50 mẫu). Các phát hiện này là luận cứ "
+        "(100% mã vượt 64 token, EM = 0%, syntax-valid 40%), còn trên snippet Python ngắn kết quả "
+        "trộn lẫn giữa mô hình tự huấn luyện (72,87 / 66,29 / 36,00 BLEU-4/ROUGE-W/EM) và DeepSeek "
+        "zero-shot (59,23 / 70,44 / 58,00): mô hình nhỏ cao hơn BLEU-4 nhưng thấp hơn ROUGE-W/EM và "
+        "syntax-valid (76% so với 80%). Trên 30 CVE dài, DeepSeek gần 0 về so khớp bề mặt "
+        "(1,04 / 1,85 / 0,00) nhưng syntax-valid 100% (30/30). Các phát hiện này là luận cứ "
         "trung thực về giới hạn miền áp dụng của phương pháp và định hướng phát triển hybrid "
         "LLM – template – validator.")
     p = R.doc.add_paragraph(); p.paragraph_format.space_before = Pt(8)
@@ -122,7 +132,9 @@ def abstract(R: Report):
     R.bullets([
         "**Tác phẩm tái hiện:** bài báo và mã nguồn gốc ExploitGen (Yang và cộng sự, JSS 2023; "
         "kho mã NTDXYG/ExploitGen). Nhóm không nhận là của mình thuật toán, kiến trúc mô hình hay "
-        "bộ dữ liệu gốc; mọi kết quả trích từ `result/post_result/` được ghi nguồn là số liệu bài báo.",
+        "bộ dữ liệu gốc; các dòng baseline trong bảng RQ1 được nhóm tính lại từ `post_result/` của "
+        "tác giả (reference `test.csv` cột `raw_code`), trong đó ROUGE-W/EM khớp Paper Table 4 còn "
+        "BLEU-4 là implementation NLTK của nhóm.",
         "**Phần do nhóm thực hiện:** dựng lại bộ đọc dữ liệu còn thiếu (`utils/__init__.py`), "
         "script huấn luyện/đánh giá (`train_exploitgen.py`, `metrics_rq1.py`), huấn luyện checkpoint "
         "trên Google Colab, sửa lỗi suy luận CPU, phân tích lỗi (`error_analysis.py`), thu thập bộ "
@@ -163,10 +175,11 @@ def abstract(R: Report):
     R.table(["Bảng", "Nội dung"],
             [["Bảng 1.1", "Đối chiếu mục tiêu và kết quả đạt được"],
              ["Bảng 2.1", "Tóm tắt ba câu hỏi nghiên cứu của ExploitGen"],
+             ["Bảng 2.2", "Phân tích ưu và nhược điểm của phương pháp ExploitGen"],
              ["Bảng 3.1–3.2", "Môi trường thực nghiệm và thống kê bộ dữ liệu"],
-             ["Bảng 3.3–3.4", "Kết quả RQ1 cho Assembly và Python"],
-             ["Bảng 3.5–3.6", "Phân loại lỗi của ExploitGen tự huấn luyện"],
-             ["Bảng 3.7", "Các phát hiện kỹ thuật khi tái lập và cách khắc phục"],
+             ["Bảng 3.3–3.5", "Kết quả RQ1 cho Assembly, Python và đối chiếu Paper Table 4"],
+             ["Bảng 3.6–3.7", "Phân loại lỗi của ExploitGen tự huấn luyện"],
+             ["Bảng 3.8", "Các phát hiện kỹ thuật khi tái lập và cách khắc phục"],
              ["Bảng 4.1–4.7", "Kết quả bốn phần mở rộng TC4"],
              ["Bảng 5.1–5.2", "Chức năng sáu tab demo và kết quả kiểm thử"]],
             "Danh mục bảng biểu trong báo cáo.", widths=[2.6, 11.1], font_size=10.5, numbered=False)
@@ -204,8 +217,10 @@ def chapter1(R: Report):
     R.bullets([
         "Tái hiện quy trình tiền xử lý, huấn luyện và đánh giá thực nghiệm RQ1 của ExploitGen "
         "cho hai ngôn ngữ Assembly và Python, với checkpoint do nhóm tự huấn luyện trên Colab.",
-        "Đánh giá tái lập được: chạy lại script metric phải cho số liệu khớp chính xác; kiểm chứng "
-        "độ trung thực của số liệu (không rò rỉ dữ liệu từ slot_map).",
+        "Đánh giá tái lập được: chạy lại script metric phải cho số liệu khớp với tệp kết quả đã "
+        "lưu (baseline từ `post_result` với reference `test.csv` `raw_code`; BLEU-4 là NLTK nhóm "
+        "tự tính, ROUGE-W/EM dùng `evaluate_list` của repo gốc); ghi rõ phần nào tái lập từ tác "
+        "giả, phần nào do nhóm tính bổ sung.",
         "Bổ sung các phần mở rộng ở Tiêu chí 4: bộ dữ liệu CVE 2024–2026 (Hướng A), benchmark LLM "
         "zero-shot (Hướng B1), validator cú pháp/sandbox (Hướng B2).",
         "Xây dựng ứng dụng demo Streamlit gồm sinh mã từ mô tả, trực quan hóa slot map, bảng "
@@ -213,10 +228,10 @@ def chapter1(R: Report):
     ])
     R.p("**Phạm vi.** Nhóm tập trung vào RQ1 và các hướng mở rộng; RQ2 (ablation template) và RQ3 "
         "(ablation attention/residual) được ghi nhận là chưa tái hiện trong khuôn khổ thời gian "
-        "của đồ án (lý do kỹ thuật và ngân sách GPU được trình bày tại Mục 3.5).")
+        "của đồ án (lý do kỹ thuật và ngân sách GPU được trình bày tại Mục 3.6).")
     R.table(["Mục tiêu", "Kết quả đạt được", "Nơi trình bày"],
             [["Tái hiện RQ1 (7 mô hình + self, 2 ngôn ngữ, 3 metric)",
-              "Hoàn thành; tái lập chính xác số liệu từ CSV của bài báo và chốt BLEU-4 cho mô hình tự huấn luyện",
+              "Hoàn thành; tính lại baseline từ `post_result` (ROUGE-W/EM khớp Paper Table 4; BLEU-4 là NLTK nhóm tự tính) và đánh giá self đúng pipeline",
               "Chương 3"],
              ["Mã nguồn quy trình huấn luyện/đánh giá",
               "Đủ CLI, notebook Colab, checkpoint; phát hiện & sửa lỗi CUDA khi suy luận CPU",
@@ -243,8 +258,10 @@ def chapter1(R: Report):
         "`metrics_rq1.py` có tham số hóa (nhận prediction ngoài `post_result`), thêm cột so sánh "
         "“ExploitGen (self)” và ghi rõ nguồn từng cột trong báo cáo sinh ra.",
         "**Tái lập trung thực:** rà soát toàn bộ số liệu RQ1; phát hiện và công bố giới hạn của "
-        "metric trên mã dài; chỉ ra code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0 "
-        "khiến `clean_code_python` rơi vào nhánh fallback — ảnh hưởng cách diễn giải EM của Python.",
+        "metric trên mã dài; phát hiện `code_tokenize` 0.2.1 không tương thích `tree_sitter` 0.26.0 "
+        "khiến `clean_code_python` rơi vào nhánh fallback — sửa bằng cách pin `tree-sitter==0.21.3` "
+        "kèm grammar `tree-sitter-python v0.21.0` (`setup_tokenizer.py`), đếm rõ số dòng fallback "
+        "và sửa số self Python từ 30,01 / 60,53 / 36,27 lên 73,45 / 70,69 / 54,67.",
         "**Sửa lỗi suy luận trên CPU:** bỏ các chỗ mã hóa cứng `torch.cuda` trong `model.py` để "
         "beam search chạy được trên máy không GPU; nhờ đó có app demo chạy cục bộ.",
         "**Phân tích lỗi định lượng:** script tự động phân loại hơn 136 + 168 mẫu sai thành nhóm "
@@ -338,7 +355,7 @@ def chapter2(R: Report):
     R.p("Các công tắc ablation trong mã nguồn gốc gồm `layer_attention`, `fusion`, `l2_norm`; "
         "hàm residual hiện được viết trực tiếp trong `model.py` nên không thể bật/tắt bằng cờ. "
         "Nhóm giữ nguyên kiến trúc khi tái hiện RQ1 (mặc định bật cả ba) và ghi nhận đây là "
-        "điểm cần sửa nếu muốn làm RQ3 (xem Mục 3.5).")
+        "điểm cần sửa nếu muốn làm RQ3 (xem Mục 3.6).")
 
     R.h2("2.3. Ba câu hỏi nghiên cứu của bài báo")
     R.p("Bài báo ExploitGen đặt ra ba câu hỏi nghiên cứu, được tóm tắt trong Bảng 2.1. Đồ án "
@@ -351,10 +368,10 @@ def chapter2(R: Report):
                      "Assembly và Python", "✅ Đã tái hiện (Chương 3)"],
              ["RQ2", "Template augmentation (canonicalization) có quan trọng không?",
               "Ablation: bỏ template (A), canonicalize nhưng không decanonicalize (B), đầy đủ (C); "
-              "đo độ chính xác trích xuất slot", "⛔ Chưa tái hiện (xem 3.5)"],
+              "đo độ chính xác trích xuất slot", "⛔ Chưa tái hiện (xem 3.6)"],
              ["RQ3", "Các thành phần kiến trúc (semantic attention, residual) có đóng góp gì?",
               "So sánh 4 biến thể (Full, w/o Attention, w/o Residual, w/o Both) + kiểm định "
-              "Wilcoxon", "⛔ Chưa tái hiện (xem 3.5)"]],
+              "Wilcoxon", "⛔ Chưa tái hiện (xem 3.6)"]],
             "Tóm tắt ba câu hỏi nghiên cứu của ExploitGen [1] và trạng thái tái hiện.",
             widths=[1.3, 4.2, 5.2, 2.6], font_size=9.8)
 
@@ -393,3 +410,39 @@ def chapter2(R: Report):
         "liệu Exploit-DB, Metasploit, và các CVE advisory; thách thức lớn nhất là đánh giá đúng "
         "chất lượng mã khai thác (cần thực thi hoặc chuyên gia) bên cạnh metric trùng khớp.",
     ])
+
+    R.h2("2.6. Phân tích ưu và nhược điểm của phương pháp ExploitGen")
+    R.p("Để đánh giá phương pháp một cách khách quan, Bảng 2.2 tổng hợp ưu điểm và nhược điểm "
+        "của ExploitGen theo từng khía cạnh, đối chiếu với kết quả thực nghiệm ở Chương 3–4.")
+    R.table(["Khía cạnh", "Ưu điểm", "Nhược điểm / rủi ro"],
+            [["Canonicalization & slot map",
+              "Thu hẹp không gian sinh mã: mô hình chỉ cần sinh `varN` đúng cấu trúc, giảm phụ "
+              "thuộc tên biến; `slot_map` khôi phục literal/định danh ở bước sau.",
+              "Phụ thuộc chất lượng canonicalize/decanonicalize; placeholder dư hoặc `slot_map` "
+              "lệch làm mã sau khôi phục sai (một số mẫu CVE có roundtrip < 0,95)."],
+             ["Kiến trúc hai encoder + semantic attention + fusion + residual",
+              "Khai thác cả mô tả gốc `raw_nl` và cặp template `(temp_nl, temp_code)`; attention "
+              "đa lớp giữ ngữ nghĩa; residual bảo toàn thông tin từ mô tả gốc.",
+              "Nhiều thành phần nên tốn bộ nhớ/thời gian huấn luyện; residual bị hard-code nên "
+              "khó bật/tắt để làm ablation RQ3; hai encoder CodeBERT làm mô hình nặng hơn."],
+             ["Dữ liệu & miền áp dụng",
+              "Phù hợp với snippet ngắn có cấu trúc lặp trong tập in-domain; vượt phần lớn baseline "
+              "trên Assembly/Python ở BLEU-4/ROUGE-W (Chương 3).",
+              "Giới hạn 64 token và học trên snippet ngắn; không tổng quát hóa sang PoC CVE dài "
+              "(EM = 0, syntax-valid 40% trên bộ CVE 2024–2026 mới)."],
+             ["Đánh giá",
+              "Bộ độ đo BLEU-4/ROUGE-W/EM quen thuộc, dễ tái lập; có kiểm định Wilcoxon cho "
+              "ablation trong bài báo gốc.",
+              "Metric bề mặt không đo tính thực thi/an toàn; BLEU phụ thuộc implementation; "
+              "chưa có human evaluation; EM rất nhạy với một literal sai."],
+             ["Hiệu quả thực tiễn",
+              "Mô hình nhỏ gọn, sau khi sửa hard-code CUDA có thể chạy CPU và tích hợp vào demo, "
+              "validator như hệ sinh thái công cụ.",
+              "So với LLM zero-shot hiện đại, mô hình kém linh hoạt và bị giới hạn độ dài; phù "
+              "hợp nhất trong pipeline hybrid (LLM + template + validator)."]],
+            "Phân tích ưu và nhược điểm của phương pháp ExploitGen (tổng hợp từ Chương 3–4).",
+            widths=[2.7, 6.0, 5.9], font_size=9.2, header_size=9.5)
+    R.p("Tóm lại, ExploitGen có giá trị ở việc đưa tri thức cấu trúc vào quá trình sinh mã qua "
+        "template canonicalization và cơ chế attention/fusion, đổi lại là phụ thuộc slot map, "
+        "giới hạn độ dài và chi phí huấn luyện. Các hạn chế này chính là cơ sở cho những hướng "
+        "mở rộng ở Chương 4 (dữ liệu CVE dài, LLM zero-shot, validator).")

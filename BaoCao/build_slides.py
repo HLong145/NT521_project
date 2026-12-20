@@ -362,10 +362,10 @@ rows = [["RQ1", "So sánh ExploitGen với 7 mô hình (BLEU-4, ROUGE-W, EM)", "
 add_table(s, 0.55, 2.95, 7.55, ["Câu hỏi", "Nội dung", "Trạng thái"], rows, [1.0, 4.1, 2.6],
           row_h=0.62, font_size=11.0, header_size=10.5)
 card(s, 8.35, 2.95, 4.43, 2.35, "Quy trình đánh giá", [
-    "7 dòng baseline: tái tạo từ `post_result` của tác giả",
+    "7 dòng baseline: tính lại từ `post_result` với ref `test.csv` `raw_code`",
     "Dòng self: suy luận từ checkpoint tự huấn luyện trên Colab",
-    "`metrics_rq1.py` chạy lại khớp từng chữ số",
-    "Kiểm tra rò rỉ: **0 token** chỉ có ở mã tham chiếu"], accent=TEAL, body_size=11.0)
+    "ROUGE-W/EM khớp gần Paper Table 4; BLEU-4 là NLTK nhóm tự tính",
+    "`metrics_rq1.py` tái lập đúng tệp kết quả đã lưu"], accent=TEAL, body_size=10.6)
 banner(s, 0.55, 5.55, 12.23, 0.95,
        "Nhóm tập trung RQ1 + 4 hướng mở rộng TC4; RQ2/RQ3 được ghi nhận chưa tái hiện (thiếu cờ ablation + ngân sách GPU ~16–26h).",
        fill=PALE_ORANGE, bar=ORANGE, size=13, bold_prefix="Phạm vi trung thực:")
@@ -396,49 +396,50 @@ banner(s, 0.55, 5.95, 12.23, 0.72,
        fill=RGBColor(0xFE, 0xF2, 0xF2), bar=RED, size=12.3, bold_prefix="⚠")
 notes(s, "Trên Assembly, mô hình nhóm đạt 85,96 BLEU-4, 70,54 ROUGE-W và 55,08 EM. Như vậy xếp thứ hai ở BLEU-4 và ROUGE-W sau ExploitGen gốc, "
          "nhưng EM chỉ xếp thứ ba sau ExploitGen gốc 66,89 và CodeGPT_Adapted 61,31. Đây là điểm nhóm đã sửa lại so với nhận xét sơ bộ trước đây, "
-         "nhấn mạnh trung thực: không phải cứ có ngữ cảnh encoding tốt hơn là EM tăng. Cần lưu ý 7 baseline là số liệu tác giả công bố, không huấn luyện lại.")
+         "nhấn mạnh trung thực: không phải cứ có ngữ cảnh encoding tốt hơn là EM tăng. 7 dòng baseline được tính lại từ post_result; "
+         "ROUGE-W/EM khớp gần Paper Table 4, còn BLEU-4 là NLTK nhóm tự tính.")
 
 # ============================================================================ 07 RQ1 Python
-s = base_slide("Kết quả RQ1", "Python (N = 375): đứng đầu BLEU-4 & ROUGE-W, EM thứ 2", 7)
-rows = [["Seq2Seq", "15,93", "48,50", "27,47"], ["Transformer", "15,61", "49,88", "28,80"],
-        ["CodeBERT", "18,24", "54,10", "34,93"], ["CodeGPT", "18,85", "52,77", "30,67"],
-        ["CodeGPT_Adapted", "18,95", "54,08", "36,00"], ["DualSC", "18,17", "51,92", "33,60"],
-        ["ExploitGen (bài báo)", "19,82", "55,93", "38,13"],
-        ["ExploitGen (self — nhóm)", "30,01", "60,53", "36,27"]]
+s = base_slide("Kết quả RQ1", "Python (N = 375): thứ hai BLEU-4, thứ tư ROUGE-W và EM", 7)
+rows = [["Seq2Seq", "41,10", "60,13", "37,33"], ["Transformer", "57,77", "63,11", "41,07"],
+        ["CodeBERT", "73,43", "72,79", "59,47"], ["CodeGPT", "53,72", "67,19", "48,80"],
+        ["CodeGPT_Adapted", "68,24", "71,52", "62,67"], ["DualSC", "63,82", "67,16", "53,87"],
+        ["ExploitGen (bài báo)", "78,44", "75,68", "70,93"],
+        ["ExploitGen (self — nhóm)", "73,45", "70,69", "54,67"]]
 add_table(s, 0.55, 1.42, 7.35, ["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], rows,
           [2.45, 1.25, 1.3, 1.0], row_h=0.365, font_size=11.2, header_size=10.5, highlight_rows=(7,))
 card(s, 8.15, 1.42, 4.63, 2.15, "Đọc kết quả", [
-    "BLEU-4 30,01 & ROUGE-W 60,53: **#1**, vượt cả ExploitGen gốc",
-    "Hơn 6 baseline ở cả 3 độ đo (EM 36,27 > 36,00)",
-    "EM xếp #2 sau ExploitGen gốc 38,13 (chênh 1,86 điểm)"], accent=GREEN, body_size=11.3)
-card(s, 8.15, 3.72, 4.63, 2.0, "Giải thích & kiểm chứng rò rỉ", [
-    "Decanonicalize khôi phục literal/định danh đúng → BLEU tăng",
-    "938/938 token thêm ở Assembly, 276/435 (63,4%) ở Python có trong mô tả",
-    "**0 token** chỉ xuất hiện ở mã tham chiếu ⇒ không rò rỉ nhãn"], accent=TEAL, body_size=10.8)
+    "BLEU-4 73,45 (NLTK): **#2**, sau ExploitGen 78,44; hơn CodeBERT 0,02",
+    "ROUGE-W 70,69: **#4**, sau ExploitGen/CodeBERT/CodeGPT_Adapted",
+    "EM 54,67: **#4**, thấp hơn ExploitGen 70,93"], accent=ORANGE, body_size=11.2)
+card(s, 8.15, 3.72, 4.63, 2.0, "Vì sao thấp hơn paper?", [
+    "Dùng microsoft/codebert-base thay vì FG-CodeBERT",
+    "Không có DAPT/TAPT, không two-stage training",
+    "lr 5e-5/batch 16 vs paper 4e-5/batch 32"], accent=GREY, body_size=10.8)
 banner(s, 0.55, 5.95, 12.23, 0.72,
-       "Cùng điều kiện dữ liệu/độ đo; 7 dòng baseline là số liệu bài báo, dòng self là checkpoint nhóm — so sánh mang tính tham khảo có kiểm soát.",
-       fill=LIGHT, bar=BLUE, size=12.0, bold_prefix="Lưu ý:")
-notes(s, "Trên Python, mô hình nhóm đạt 30,01 BLEU-4, 60,53 ROUGE-W, 36,27 EM — đứng đầu BLEU-4 và ROUGE-W, vượt cả ExploitGen gốc 19,82/55,93; "
-         "EM xếp thứ hai sau 38,13 của bài báo nhưng cao hơn CodeGPT_Adapted. Mức BLEU tăng mạnh chủ yếu nhờ bước decanonicalize khôi phục đúng "
-         "literal và tên biến. Nhóm đã kiểm tra rò rỉ: mọi token được thêm bởi decanonicalize đều xuất hiện trong raw_nl; số token chỉ có ở mã tham chiếu là 0.")
+       "Baseline tính lại từ post_result: ROUGE-W/EM khớp gần Paper Table 4; BLEU-4 là NLTK nhóm tự tính (không so trực tiếp BLEU paper).",
+       fill=LIGHT, bar=BLUE, size=11.6, bold_prefix="Lưu ý:")
+notes(s, "Trên Python, mô hình nhóm đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W, 54,67 EM — xếp thứ hai BLEU-4 (sau ExploitGen 78,44, chỉ hơn CodeBERT 0,02) "
+         "nhưng thứ tư ROUGE-W/EM, thấp hơn ExploitGen paper 75,68/70,93. Nguyên nhân phù hợp: dùng microsoft/codebert-base thay FG-CodeBERT, "
+         "không có DAPT/TAPT/two-stage, lr/batch khác paper. BLEU-4 dùng NLTK smoothing method4, chỉ so tương đối.")
 
 # ============================================================================ 08 RQ1 chart
 s = base_slide("Kết quả RQ1", "Bức tranh tổng thể: 8 mô hình × 2 ngôn ngữ × 3 độ đo", 8)
 image_fit(s, "fig_rq1_metrics.png", 0.45, 1.30, 8.65, 5.55)
 card(s, 9.35, 1.45, 3.45, 1.75, "Nhìn nhanh", [
     "Assembly: ExploitGen gốc > self > baselines",
-    "Python: self **nhảy vọt** BLEU-4 (30,01)",
-    "EM ít cải thiện hơn BLEU/ROUGE"], accent=TEAL, body_size=10.8)
+    "Python: self thứ hai BLEU-4, thứ tư ROUGE-W/EM",
+    "EM thấp hơn paper do cấu hình huấn luyện"], accent=TEAL, body_size=10.8)
 card(s, 9.35, 3.35, 3.45, 1.65, "Vì sao chọn Python?", [
     "Ngôn ngữ phổ biến của PoC hiện đại",
     "Đủ dài để đánh giá sinh mã",
     "Dùng lại cho Hướng A (CVE mới)"], accent=BLUE, body_size=10.8)
 card(s, 9.35, 5.15, 3.45, 1.55, "Tái lập", [
-    "`metrics_rq1.py` chạy lại: diff rỗng",
+    "`metrics_rq1.py` tái lập đúng tệp đã lưu",
     "Lệnh đầy đủ ở Phụ lục A báo cáo"], accent=ORANGE, body_size=10.5)
 notes(s, "Biểu đồ tổng hợp toàn bộ kết quả RQ1. Điểm đáng chú ý: trên Assembly mô hình nhóm xếp sau ExploitGen gốc ở cả 3 độ đo; "
-         "trên Python mô hình nhóm vượt cả ExploitGen gốc ở BLEU-4 và ROUGE-W nhưng vẫn thua ở EM. "
-         "Nhóm chọn Python làm trọng tâm cho các phần mở rộng CVE mới và LLM benchmark vì Python là ngôn ngữ phổ biến của PoC hiện đại.")
+         "trên Python mô hình nhóm thứ hai BLEU-4 nhưng thứ tư ROUGE-W/EM, thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage và "
+         "siêu tham số khác. Nhóm chọn Python làm trọng tâm cho các phần mở rộng CVE mới và LLM benchmark vì Python là ngôn ngữ phổ biến của PoC hiện đại.")
 
 # ============================================================================ 09 Error analysis
 s = base_slide("Phân tích lỗi", "Lỗi ở đâu? Token cấu trúc (ASM) vs literal/định danh (PY)", 9)
@@ -452,21 +453,21 @@ card(s, 9.40, 3.65, 3.38, 2.1, "Python — 168/375 sai", [
     "Sai literal 46,4% · định danh 42,9%",
     "Thiếu token 22,0% · thừa token 12,5%",
     "Cặp: `b→bytes` 10, `( → \\x31` 10",
-    "EM token 55,20% vs pipeline 36,27%"], accent=ORANGE, body_size=10.5)
+    "EM token 55,20% vs pipeline 54,67%"], accent=ORANGE, body_size=10.5)
 banner(s, 0.55, 6.02, 8.65, 0.70,
-       "Gốc rễ: giới hạn 64 token + tokenizer fallback (code_tokenize 0.2.1 ≠ tree_sitter 0.26.0).",
+       "Gốc rễ: giới hạn 64 token; tokenizer đã pin đúng (tree-sitter 0.21.3 + grammar v0.21.0), còn 22/375 TokenizeFail.",
        fill=LIGHT, bar=RED, size=11.0, bold_prefix="Chú ý:")
 notes(s, "Nhóm viết error_analysis.py để phân loại 136 mẫu sai Assembly và 168 mẫu sai Python. Với Assembly, lỗi chủ yếu là token cấu trúc: "
          "thiếu/thừa lệnh, sai thanh ghi, sai nhãn nhảy — do giới hạn 64 token cắt mất shellcode dài. Với Python, lỗi chủ yếu sai literal và định danh: "
-         "mô hình sinh đúng khung nhưng chọn sai chuỗi byte hay tên hàm. Ngoài ra code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0 làm clean_code_python "
-         "rơi vào fallback, nên EM pipeline 36,27% thấp hơn EM token 55,20% do khác biệt khoảng trắng — nhóm báo cáo cả hai để minh bạch.")
+         "mô hình sinh đúng khung nhưng chọn sai chuỗi byte hay tên hàm. Tokenizer đã được pin đúng; còn 22/375 snippet fallback giữ nguyên chuỗi gốc, "
+         "nên EM pipeline 54,67% thấp hơn EM token 55,20% đúng 2 mẫu.")
 
 # ============================================================================ 10 Findings
 s = base_slide("Tái lập trung thực", "4 phát hiện kỹ thuật khi tái lập & cách xử lý", 10)
 cards = [
     ("01", "Hard-code CUDA", "`model.py` có 3 chỗ gọi `torch.cuda` (tensor zero, `Beam.tt`, `torch.load`). PyTorch local chỉ CPU.", "Sửa dùng `device` của encoder → beam search & demo chạy CPU.", RED),
-    ("02", "Tokenizer lệch phiên bản", "`clean_code_python` gọi code_tokenize 0.2.1 + tree_sitter 0.26.0 → AttributeError, fallback chuỗi thô.", "Ghi rõ và báo cáo song song EM pipeline (36,27%) & EM token (55,20%).", ORANGE),
-    ("03", "Thiếu loader & script", "Repo gốc thiếu `utils/__init__.py`, `run.py` trỏ đường dẫn máy tác giả.", "Viết lại loader + `train_exploitgen.py` CLI (early-stop, grad-accum, Colab).", BLUE),
+    ("02", "Tokenizer lệch phiên bản", "`clean_code_python` gọi code_tokenize 0.2.1 + tree_sitter 0.26.0 → AttributeError, fallback âm thầm.", "Pin tree-sitter 0.21.3 + grammar v0.21.0; đếm TokenizeFail; self Python 73,45/70,69/54,67.", ORANGE),
+    ("03", "Thiếu loader & sai thứ tự metric", "Repo gốc thiếu `utils/__init__.py`; `model.py` gọi `evaluate_list` ngược chiều.", "Viết lại loader + `train_exploitgen.py` CLI; sửa `evaluate_list(hyp, ref)`; thêm `decanonicalize_batch.py`.", BLUE),
     ("04", "Chặn ablation RQ2/RQ3", "Residual viết cứng ở `model.py`; script cố định `layer_attention=fusion=l2_norm=True`.", "Ghi nhận giới hạn; đề xuất cờ `--no_*` cho hướng phát triển.", TEAL),
 ]
 for i, (num, title, prob, fix, col) in enumerate(cards):
@@ -483,9 +484,11 @@ banner(s, 0.55, 6.15, 12.23, 0.62,
        "Mọi số liệu trong báo cáo đều có tệp nguồn trong `result/` và lệnh tái lập; không dùng demo mô phỏng regex như file demo cũ.",
        fill=PALE_ORANGE, bar=ORANGE, size=11.8, bold_prefix="Nguyên tắc:")
 notes(s, "Bốn phát hiện quan trọng khi tái lập. Một: model.py hard-code CUDA ba chỗ, nhóm đã sửa để inference CPU chạy được. "
-         "Hai: code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0, clean_code_python rơi vào fallback; nhóm không hạ cấp môi trường mà báo cáo cả EM pipeline và EM token. "
-         "Ba: repo gốc thiếu loader và script train dùng được, nhóm viết lại. Bốn: residual bị hard-code và script train cố định các cờ kiến trúc, "
-         "nên ablation RQ2/RQ3 chưa thể chạy — đây là lý do kỹ thuật rõ ràng. Mọi số liệu trong báo cáo đều có file nguồn và lệnh tái lập.")
+         "Hai: code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0, nhóm pin lại tree-sitter 0.21.3 + grammar v0.21.0, "
+         "đếm TokenizeFail và sửa số self Python lên 73,45/70,69/54,67. "
+         "Ba: repo gốc thiếu loader/script train, model.py gọi evaluate_list ngược chiều; nhóm viết lại và thêm decanonicalize_batch.py. "
+         "Bốn: residual bị hard-code và script train cố định các cờ kiến trúc, nên ablation RQ2/RQ3 chưa thể chạy — lý do kỹ thuật rõ ràng. "
+         "Mọi số liệu trong báo cáo đều có file nguồn và lệnh tái lập.")
 
 # ============================================================================ 11 Hướng A dataset
 s = base_slide("TC4 · Hướng A", "Bộ dữ liệu CVE mới 2024–2026 từ Exploit-DB (N = 30)", 11)
@@ -532,20 +535,20 @@ notes(s, "Đây là phát hiện quan trọng của Hướng A. Về phân phố
 s = base_slide("TC4 · Hướng B1", "LLM zero-shot (DeepSeek V4.1 Flash) vs ExploitGen", 13)
 image_fit(s, "fig_llm_benchmark.png", 0.45, 1.30, 8.55, 5.0)
 card(s, 9.20, 1.35, 3.58, 1.95, "Thiết kế benchmark", [
-    "DeepSeek V4.1 Flash qua 5 subagent song song",
+    "DeepSeek V4.1 Flash qua OpenCode subagent",
     "**Zero-shot, 1 lượt, không tool, không few-shot**",
     "30 CVE mới + 50 mẫu Python test (seed 42)"], accent=ORANGE, body_size=10.2, fill=PALE_ORANGE)
-card(s, 9.20, 3.42, 3.58, 2.0, "Python-50: LLM vượt", [
-    "DeepSeek: 38,82 / 68,69 / 56,00",
-    "ExploitGen: 24,49 / 56,31 / 24,00",
-    "Syntax-valid: 80,0% vs 76,0%"], accent=GREEN, body_size=10.3)
+card(s, 9.20, 3.42, 3.58, 2.0, "Python-50: trộn lẫn", [
+    "BLEU-4: self 72,87 vs DS 59,23",
+    "ROUGE-W/EM: self 66,29/36,00 vs DS 70,44/58,00",
+    "Syntax-valid: 76,0% vs 80,0%"], accent=TEAL, body_size=10.0)
 banner(s, 0.55, 6.04, 12.23, 0.66,
-       "Cả hai gần 0 trên CVE dài (EM=0); LLM hoàn chỉnh cú pháp hơn (76,7% vs 40%). Cảnh báo: 50/375 mẫu & nguy cơ contamination pretraining.",
-       fill=LIGHT, bar=RED, size=11.3, bold_prefix="CVE mới + lưu ý:")
+       "CVE dài: cả hai gần 0 (EM=0); DS syntax-valid 100% vs 40%. 22/30 ref và 7/30 pred fallback tokenizer.",
+       fill=LIGHT, bar=RED, size=11.0, bold_prefix="CVE mới + lưu ý:")
 notes(s, "Hướng B1: nhóm dùng DeepSeek V4.1 Flash zero-shot qua subagent, không tool và không few-shot, trên hai tập: 30 CVE mới và 50 mẫu Python test chọn theo seed 42. "
-         "Kết quả thẳng thắn: trên Python snippet ngắn, LLM vượt mô hình fine-tuned trên cả ba độ đo cộng syntax-valid — cho thấy mô hình 110M chuyên biệt không còn là lựa chọn tốt nhất về chất lượng thuần. "
-         "Tuy nhiên cần thận trọng: 50/375 mẫu là tập con, và LLM có nguy cơ đã thấy dữ liệu công khai khi pretraining. "
-         "Trên CVE dài, cả hai đều gần 0 về trùng khớp bề mặt, nhưng LLM sinh script hoàn chỉnh hơn nhiều (76,7% syntax-valid, 1.236 ký tự so với 40% và tối đa 64 token).")
+         "Kết quả thẳng thắn: trên Python snippet ngắn kết quả trộn lẫn — ExploitGen cao hơn BLEU-4 (72,87 vs 59,23) nhưng thấp hơn ROUGE-W/EM (66,29/36,00 vs 70,44/58,00) và syntax-valid (76% vs 80%). "
+         "Cần thận trọng: 50/375 mẫu là tập con, và LLM có nguy cơ đã thấy dữ liệu công khai khi pretraining. "
+         "Trên CVE dài, cả hai đều gần 0 về trùng khớp bề mặt, nhưng LLM sinh script hoàn chỉnh hơn nhiều (100% syntax-valid, 1.234,8 ký tự so với 40% và tối đa 64 token).")
 
 # ============================================================================ 14 Hướng B2
 s = base_slide("TC4 · Hướng B2", "Validator hai lớp: kiểm tra cú pháp tĩnh + sandbox cô lập", 14)
@@ -600,9 +603,9 @@ s = base_slide("Tổng kết", "Hạn chế và hướng phát triển", 16)
 card(s, 0.55, 1.42, 6.0, 5.15, "Hạn chế (nêu trung thực)", [
     "Chưa tái hiện **RQ2/RQ3** (thiếu cờ ablation, residual hard-code, ngân sách GPU ~16–26h)",
     "6 baseline lấy từ `post_result` của bài báo, chưa huấn luyện lại",
-    "Không có log loss/ppl theo epoch (chỉ có checkpoint + kết quả test)",
+    "Không có log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper",
     "Giới hạn 64 token → thất bại trên PoC CVE dài",
-    "Tokenize fallback (code_tokenize 0.2.1 ≠ tree_sitter 0.26.0): EM Python 36,27% vs EM token 55,20%",
+    "BLEU-4 là NLTK nhóm tự tính; EM Python 54,67% vs token 55,20% (22/375 TokenizeFail)",
     "Validator dừng ở cú pháp; Docker runtime chưa kiểm chứng; assembly đầu ra là fragment",
     "LLM benchmark: 1 LLM, 80 mẫu, nguy cơ contamination pretraining; bộ CVE 30 mẫu; chưa có human evaluation"],
     accent=RED, body_size=11.0, fill=RGBColor(0xFE, 0xF2, 0xF2))
@@ -614,7 +617,8 @@ card(s, 6.77, 1.42, 6.01, 5.15, "Hướng phát triển", [
     "So sánh nhiều LLM (mở/đóng, API/local), few-shot & template prompting",
     "Tự động theo dõi Exploit-DB/CVE; mở rộng Python, PHP, TypeScript, C; kiểm chứng Docker sandbox thực tế"], accent=GREEN, body_size=11.0)
 notes(s, "Nhóm nhấn mạnh các hạn chế: RQ2/RQ3 chưa làm do thiếu cờ ablation và ngân sách GPU; bảy baseline không huấn luyện lại mà lấy từ post_result; "
-         "không có log huấn luyện; giới hạn 64 token; tokenize fallback; validator dừng ở cú pháp; LLM benchmark chỉ một mô hình, 80 mẫu, có nguy cơ contamination; "
+         "cấu hình huấn luyện khác paper (codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác); "
+         "không có log huấn luyện; giới hạn 64 token; BLEU là NLTK nhóm tự tính; validator dừng ở cú pháp; LLM benchmark chỉ một mô hình, 80 mẫu, có nguy cơ contamination; "
          "chưa có human evaluation. Hướng phát triển trọng tâm: hoàn thiện ablation, xây dựng pipeline hybrid LLM–template–validator, mở rộng ngữ cảnh, "
          "bổ sung CodeBLEU và human evaluation, so sánh nhiều LLM, tự động hóa theo dõi CVE.")
 
@@ -625,8 +629,8 @@ rect(s, 0, 0, 0.18, SH, fill=ORANGE, shape=MSO_SHAPE.RECTANGLE)
 textbox(s, 0.85, 0.80, 11.8, 0.35, "KẾT LUẬN", size=14, color=ORANGE, bold=True)
 textbox(s, 0.85, 1.22, 11.8, 0.85, "Ba thông điệp nhóm mang về", size=34, color=WHITE, bold=True)
 msgs = [
-    ("01", "RQ1 tái hiện có kiểm chứng", "Assembly #2 BLEU/ROUGE nhưng EM #3; Python #1 BLEU/ROUGE & #2 EM. Số liệu tái lập chính xác, lộ trình minh bạch."),
-    ("02", "Giới hạn nằm ở dữ liệu & ngữ cảnh", "CVE mới dài gấp ~45× và vượt 64 token: ExploitGen zero-shot thất bại (EM=0). LLM zero-shot thắng in-domain Python nhưng vẫn thất bại trên CVE."),
+    ("01", "RQ1 tái hiện có kiểm chứng", "Assembly #2 BLEU/ROUGE nhưng #3 EM; Python #2 BLEU-4 nhưng #4 ROUGE-W/EM, thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage."),
+    ("02", "Giới hạn nằm ở dữ liệu & ngữ cảnh", "CVE mới dài gấp ~45× và vượt 64 token: ExploitGen zero-shot thất bại (EM=0). Python-50 trộn lẫn giữa self và LLM; CVE dài cả hai EM=0."),
     ("03", "Giá trị nằm ở hệ sinh thái", "Bộ CVE 2024–2026, validator 2 lớp, LLM benchmark và demo Streamlit 6 tab — nền tảng cho hướng hybrid có trách nhiệm."),
 ]
 for i, (num, title, body) in enumerate(msgs):
@@ -641,8 +645,8 @@ textbox(s, 0.85, 5.95, 11.5, 0.4, "Q & A  —  Sẵn sàng nhận câu hỏi và
 rect(s, 0.85, 6.55, 11.5, 0.015, fill=RGBColor(0x2D, 0x4E, 0x78), shape=MSO_SHAPE.RECTANGLE)
 textbox(s, 0.85, 6.70, 11.5, 0.35, "GitHub: github.com/HLong145/NT521_project  ·  D:\\Study\\NT521_LTAT\\project\\NT521_project",
         size=10, color=RGBColor(0x94, 0xA3, 0xB8))
-notes(s, "Kết luận ba điểm: một, nhóm tái hiện RQ1 có kiểm chứng: Assembly xếp thứ hai BLEU/ROUGE nhưng thứ ba EM, Python đứng đầu BLEU/ROUGE và thứ hai EM, số liệu tái lập chính xác. "
-         "Hai, giới hạn nằm ở dữ liệu và ngữ cảnh: PoC CVE mới dài gấp ~45 lần, vượt 64 token, khiến ExploitGen zero-shot thất bại; LLM zero-shot vượt trên Python ngắn nhưng cũng thất bại trên CVE. "
+notes(s, "Kết luận ba điểm: một, nhóm tái hiện RQ1 có kiểm chứng: Assembly xếp thứ hai BLEU/ROUGE nhưng thứ ba EM; Python thứ hai BLEU-4 nhưng thứ tư ROUGE-W/EM, thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage. "
+         "Hai, giới hạn nằm ở dữ liệu và ngữ cảnh: PoC CVE mới dài gấp ~45 lần, vượt 64 token, khiến ExploitGen zero-shot thất bại; trên Python-50 kết quả trộn lẫn giữa self và LLM, còn CVE dài cả hai EM=0. "
          "Ba, giá trị của đồ án nằm ở hệ sinh thái: bộ CVE 2024–2026, validator hai lớp, LLM benchmark và app demo sáu tab. "
          "Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt câu hỏi về RQ2/RQ3, provenance số liệu và contamination của LLM đã được chuẩn bị trong kịch bản Q&A.")
 

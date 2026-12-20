@@ -86,7 +86,7 @@ toml==0.10.2
 torch==2.1.2
 tqdm==4.70.1
 transformers==4.21.0
-tree-sitter==0.26.0
+tree-sitter==0.21.3
 typer==0.27.3
 typer-slim==0.24.0
 typing-inspection==0.4.4

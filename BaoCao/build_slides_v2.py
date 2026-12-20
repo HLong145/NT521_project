@@ -412,7 +412,7 @@ note(s, "Thiết kế bám đúng bài báo: 14.790 mẫu Python và 3.105 mẫu
 
 # =========================================================================== 06 Assembly
 s = page("Kết quả · Assembly", "Đứng nhì về BLEU và ROUGE, nhưng chỉ thứ ba về EM.", 7,
-         "7 dòng đầu tái tạo từ post_result của tác giả; dòng cuối là checkpoint nhóm train trên Colab.")
+         "7 dòng đầu tính lại từ post_result; BLEU-4 là NLTK nhóm tự tính · dòng cuối là checkpoint nhóm train trên Colab.")
 asm_rows = [["Seq2Seq", "33,03", "56,24", "32,13"],
             ["Transformer", "69,74", "59,43", "38,03"],
             ["CodeBERT", "81,70", "67,35", "51,80"],
@@ -439,45 +439,47 @@ note(s, "Trên Assembly, mô hình nhóm đạt 85,96 BLEU-4, 70,54 ROUGE-W và 
         "sơ bộ trước đây — không phải cứ thêm ngữ cảnh là EM tăng.")
 
 # =========================================================================== 07 Python
-s = page("Kết quả · Python", "Dẫn đầu BLEU và ROUGE; EM vẫn kém bản gốc 1,9 điểm.", 8,
-         "EM pipeline 36,27% · EM token 55,20% — do code_tokenize 0.2.1 lệch tree_sitter 0.26.0.")
-py_rows = [["Seq2Seq", "15,93", "48,50", "27,47"],
-           ["Transformer", "15,61", "49,88", "28,80"],
-           ["CodeBERT", "18,24", "54,10", "34,93"],
-           ["CodeGPT", "18,85", "52,77", "30,67"],
-           ["CodeGPT_Adapted", "18,95", "54,08", "36,00"],
-           ["DualSC", "18,17", "51,92", "33,60"],
-           ["ExploitGen (bài báo)", "19,82", "55,93", "38,13"],
-           ["ExploitGen (nhóm)", "30,01", "60,53", "36,27"]]
+s = page("Kết quả · Python", "Thứ hai BLEU-4; ROUGE-W và EM xếp thứ tư.", 8,
+         "7 dòng đầu tính lại từ post_result; BLEU-4 là NLTK nhóm tự tính · EM pipeline 54,67% vs EM token 55,20% (22/375 TokenizeFail).")
+py_rows = [["Seq2Seq", "41,10", "60,13", "37,33"],
+           ["Transformer", "57,77", "63,11", "41,07"],
+           ["CodeBERT", "73,43", "72,79", "59,47"],
+           ["CodeGPT", "53,72", "67,19", "48,80"],
+           ["CodeGPT_Adapted", "68,24", "71,52", "62,67"],
+           ["DualSC", "63,82", "67,16", "53,87"],
+           ["ExploitGen (bài báo)", "78,44", "75,68", "70,93"],
+           ["ExploitGen (nhóm)", "73,45", "70,69", "54,67"]]
 table(s, M, 1.72, 7.35, ["Mô hình", "BLEU-4", "ROUGE-W", "EM"], py_rows,
       [2.55, 1.15, 1.15, 1.0], font=12.2, header_size=10.2, row_h=0.42, highlight=(7,))
-highlights = [("#1", "BLEU-4 · 30,01", "bản gốc 19,82"),
-              ("#1", "ROUGE-W · 60,53", "bản gốc 55,93"),
-              ("#2", "EM · 36,27", "sau bản gốc 38,13")]
+highlights = [("#2", "BLEU-4 · 73,45", "sau ExploitGen 78,44; hơn CodeBERT 0,02"),
+              ("#4", "ROUGE-W · 70,69", "sau ExploitGen, CodeBERT, CodeGPT_Adapted"),
+              ("#4", "EM · 54,67", "sau ExploitGen 70,93, CodeGPT_Adapted, CodeBERT")]
 for i, (rank, head, sub) in enumerate(highlights):
     y = 1.72 + i * 1.38
     tx(s, 8.55, y, 0.75, 0.5, rank, size=22, color=ACCENT, font=TITLE_FONT, bold=True)
     tx(s, 9.25, y + 0.02, 3.5, 0.32, head, size=14.5, color=INK, bold=True)
     tx(s, 9.25, y + 0.38, 3.55, 0.6, sub, size=11.5, color=MUTED, spacing=1.25)
-tx(s, 8.55, 5.85, 4.2, 1.0,
-   "BLEU tăng nhờ decanonicalize khôi phục literal. Kiểm tra rò rỉ: **0 token** chỉ có trong mã tham chiếu.",
+tx(s, 8.55, 5.85, 4.2, 1.1,
+   "Thấp hơn paper do dùng `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage; lr/batch khác paper.",
    size=11.8, color=MUTED, spacing=1.3)
-note(s, "Trên Python, mô hình nhóm đạt 30,01 BLEU-4 và 60,53 ROUGE-W, đứng đầu và vượt cả bản gốc; "
-        "EM 36,27 xếp thứ hai sau 38,13. BLEU tăng mạnh vì decanonicalize khôi phục đúng chuỗi và tên "
-        "biến có trong mô tả. Nhóm đã kiểm tra: không có token nào chỉ xuất hiện ở mã tham chiếu, nên "
-        "không phải rò rỉ nhãn.")
+note(s, "Trên Python, mô hình nhóm đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và 54,67 EM. Theo BLEU-4 "
+        "xếp thứ hai (sau ExploitGen 78,44, chỉ hơn CodeBERT 0,02); theo ROUGE-W và EM xếp thứ tư, "
+        "thấp hơn ExploitGen của bài báo (75,68 / 70,93). Mức thấp hơn phù hợp với khác biệt huấn "
+        "luyện: dùng microsoft/codebert-base thay vì FG-CodeBERT, không có DAPT/TAPT/two-stage, "
+        "lr 5e-5/batch 16 thay vì 4e-5/batch 32. BLEU-4 là implementation NLTK của nhóm, không so "
+        "trực tiếp với BLEU trong paper.")
 
 # =========================================================================== 08 độ tin cậy
-s = page("Độ tin cậy", "Số của nhóm lệch bài báo — và lệch có lý do.", 9,
-         "Chạy lại metrics_rq1.py trên 7 dòng baseline cho kết quả khớp từng chữ số.")
-delta = [["Assembly", "−5,7", "−3,7", "−11,8"],
-         ["Python", "+10,2", "+4,6", "−1,9"]]
-table(s, M, 1.75, 7.1, ["", "BLEU-4", "ROUGE-W", "EM"], delta,
-      [1.6, 1.2, 1.2, 1.0], font=13.5, header_size=10.5, row_h=0.5)
+s = page("Độ tin cậy", "Số của nhóm thấp hơn paper — và có lý do.", 9,
+         "Baseline tính lại từ post_result: ROUGE-W/EM khớp gần Paper Table 4; BLEU-4 là NLTK nhóm tự tính.")
+delta = [["Assembly", "−2,74", "−3,71", "−11,81"],
+         ["Python", "−17,82", "−4,99", "−16,26"]]
+table(s, M, 1.75, 7.1, ["Self − ExploitGen paper", "BLEU-4", "ROUGE-W", "EM"], delta,
+      [2.6, 1.1, 1.2, 1.0], font=13.5, header_size=10.0, row_h=0.5)
 reasons = [
-    ("01", "Train một lần", "Colab T4, early-stop sau 3 lần eval, không có log loss để đối chiếu hội tụ."),
-    ("02", "Cắt ở 64 token", "44,6% mẫu Assembly sai, chủ yếu thiếu/thừa lệnh và sai thanh ghi."),
-    ("03", "Tokenizer lệch", "EM pipeline phạt cả khoảng trắng; EM token cao hơn 19 điểm ở Python."),
+    ("01", "Cấu hình huấn luyện", "Dùng microsoft/codebert-base, thiếu FG-CodeBERT, DAPT/TAPT, two-stage; lr 5e-5/batch 16 vs 4e-5/32."),
+    ("02", "Train một lần", "Colab T4, early-stop sau 3 lần eval, không có log loss để đối chiếu hội tụ."),
+    ("03", "Giới hạn 64 token", "44,6% mẫu Assembly sai, chủ yếu thiếu/thừa lệnh và sai thanh ghi; tokenizer đã pin đúng."),
 ]
 for i, (num, head, body) in enumerate(reasons):
     y = 1.72 + i * 1.55
@@ -485,17 +487,17 @@ for i, (num, head, body) in enumerate(reasons):
     tx(s, 8.62, y - 0.02, 3.9, 0.3, head, size=13.5, color=INK, bold=True)
     tx(s, 8.62, y + 0.33, 3.95, 0.95, body, size=11.5, color=MUTED, spacing=1.3)
 tx(s, M, 5.55, 7.1, 1.1,
-   "Khoảng cách lớn nhất là EM Assembly. Nó không nằm ở khâu tính điểm, mà ở chất lượng "
-   "một lần huấn luyện và giới hạn độ dài.",
+   "Khoảng cách lớn nhất ở EM Python và EM Assembly. Nguồn gốc là cấu hình huấn luyện khác paper "
+   "cùng giới hạn độ dài; BLEU còn khác implementation nên chỉ so tương đối.",
    size=12.5, color=MUTED, spacing=1.3)
-note(s, "Nhóm chủ động đưa slide này để trả lời trước câu hỏi về độ sát bài báo. ROUGE lệch 4–5 điểm; "
-        "EM Assembly lệch 11,8 điểm vì chỉ train một lần, early-stop, và bị cắt 64 token. Python BLEU "
-        "cao hơn nhờ decanonicalize. Điểm quan trọng: chạy lại 7 baseline khớp từng chữ số, nên không "
-        "phải lỗi metric.")
+note(s, "Slide này trả lời trước câu hỏi vì sao self thấp hơn paper. ROUGE-W/EM của baseline tính lại "
+        "khớp Paper Table 4, nên chênh lệch chủ yếu đến từ checkpoint tự huấn luyện: base model khác, "
+        "không có DAPT/TAPT/two-stage, lr/batch khác, train một lần, early-stop, cắt 64 token. BLEU-4 "
+        "dùng NLTK smoothing method4, không so trực tiếp với BLEU của paper.")
 
 # =========================================================================== 09 lỗi
 s = page("Phân tích lỗi", "Assembly sai cấu trúc; Python sai literal và định danh.", 10,
-         "Một mẫu có thể thuộc nhiều nhóm; EM token 55,41% (ASM) và 55,20% (PY).")
+         "Một mẫu có thể thuộc nhiều nhóm; EM token 55,41% (ASM) và 55,20% (PY); EM pipeline 55,08% / 54,67%.")
 fit_image(s, "fig_error_analysis.png", 0.5, 1.66, 8.05, 4.55)
 blocks = [("Assembly · 136/305",
            ["Thiếu token 27,9% · thừa token 22,8%",
@@ -512,18 +514,19 @@ for i, (head, lines) in enumerate(blocks):
        space_after=4)
 note(s, "Lỗi Assembly tập trung ở token cấu trúc: thiếu/thừa lệnh, sai thanh ghi, sai nhãn nhảy — hệ quả "
         "của việc cắt 64 token. Python sai literal và định danh: mô hình sinh đúng khung nhưng chọn sai "
-        "chuỗi byte hay tên hàm. Chỉ cần một literal sai là EM bằng 0, nên EM thấp hơn BLEU nhiều.")
+        "chuỗi byte hay tên hàm. Chỉ cần một literal sai là EM bằng 0, nên EM thấp hơn BLEU nhiều. "
+        "Python còn 22/375 snippet không parse được bằng tree-sitter (TokenizeFail) nên giữ nguyên chuỗi gốc.")
 
 # =========================================================================== 10 phát hiện
 s = page("Tái lập", "Bốn lỗi trong mã nguồn gốc — và cách nhóm xử lý.", 11,
-         "Chi tiết ở Bảng 3.7 của báo cáo; các sửa đổi đã commit vào kho mã.")
+         "Chi tiết ở Bảng 3.8 của báo cáo; các sửa đổi đã commit vào kho mã.")
 findings = [
     ("01", "Hard-code CUDA", "Ba chỗ gọi torch.cuda trong model.py khiến máy CPU không chạy được.",
      "Sửa theo device của encoder; beam search và demo chạy CPU."),
-    ("02", "Tokenizer lệch phiên bản", "code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0.",
-     "Giữ môi trường, báo cáo song song EM pipeline và EM token."),
-    ("03", "Thiếu loader và script", "Repo gốc thiếu utils/__init__.py; run.py trỏ đường dẫn máy tác giả.",
-     "Viết lại loader và train_exploitgen.py có CLI, early-stop."),
+    ("02", "Tokenizer lệch phiên bản", "code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0 → fallback âm thầm.",
+     "Pin tree-sitter 0.21.3 + grammar v0.21.0; đếm TokenizeFail; self Python 73,45/70,69/54,67."),
+    ("03", "Thiếu loader, sai thứ tự metric", "Repo gốc thiếu utils/__init__.py; model.py gọi evaluate_list ngược chiều.",
+     "Viết lại loader, train CLI, decanonicalize_batch.py; sửa evaluate_list(hyp, ref)."),
     ("04", "Chặn ablation", "Residual viết cứng; script cố định các cờ kiến trúc.",
      "Ghi nhận giới hạn; đề xuất cờ --no_* cho hướng phát triển."),
 ]
@@ -535,8 +538,9 @@ for i, (num, head, prob, fix) in enumerate(findings):
     tx(s, x + 0.5, y + 0.36, 5.2, 0.72, prob, size=11.5, color=MUTED, spacing=1.3)
     tx(s, x + 0.5, y + 1.12, 5.2, 0.72, "→ " + fix, size=11.5, color=BODY, spacing=1.3)
 note(s, "Bốn phát hiện khi tái lập. Một: model.py hard-code CUDA ba chỗ. Hai: xung đột tokenizer làm "
-        "clean_code_python rơi vào fallback. Ba: thiếu loader và script train dùng được. Bốn: residual "
-        "hard-code nên không thể tạo biến thể ablation — đây là lý do kỹ thuật của việc chưa làm RQ2/RQ3.")
+        "clean_code_python fallback âm thầm, đã pin đúng bộ và đếm TokenizeFail. Ba: thiếu loader, "
+        "evaluate_list gọi ngược chiều, chưa có script decanonicalize batch. Bốn: residual hard-code "
+        "nên không thể tạo biến thể ablation — lý do kỹ thuật của việc chưa làm RQ2/RQ3.")
 
 # =========================================================================== 11 divider
 s = prs.slides.add_slide(BLANK)
@@ -592,25 +596,26 @@ note(s, "Đây là phát hiện quan trọng nhất của Hướng A. Mô tả C
         "sang PoC dài; bộ dữ liệu là benchmark ngoài miền cho hướng hybrid.")
 
 # =========================================================================== 14 LLM
-s = page("Hướng B1", "LLM thắng trong miền ngắn; cả hai về 0 ở CVE dài.", 15,
+s = page("Hướng B1", "Python ngắn: kết quả trộn lẫn; CVE dài: cả hai về 0.", 15,
          "Zero-shot, một lượt, không tool · 50/375 mẫu · LLM có nguy cơ nhiễm dữ liệu công khai.")
-llm_rows = [["Python-50 · ExploitGen", "24,49", "56,31", "24,00", "76,0%"],
-            ["Python-50 · DeepSeek", "38,82", "68,69", "56,00", "80,0%"],
-            ["CVE-30 · ExploitGen", "0,00", "0,12", "0,00", "40,0%"],
-            ["CVE-30 · DeepSeek", "0,05", "3,33", "0,00", "76,7%"]]
+llm_rows = [["Python-50 · ExploitGen", "72,87", "66,29", "36,00", "76,0%"],
+            ["Python-50 · DeepSeek", "59,23", "70,44", "58,00", "80,0%"],
+            ["CVE-30 · ExploitGen", "0,00", "0,11", "0,00", "40,0%"],
+            ["CVE-30 · DeepSeek", "1,04", "1,85", "0,00", "100,0%"]]
 table(s, M, 1.75, 11.83, ["Tập dữ liệu / mô hình", "BLEU-4", "ROUGE-W", "EM", "Syntax-valid"],
       llm_rows, [4.6, 1.25, 1.35, 1.1, 1.6], font=12.2, header_size=10.2, row_h=0.46,
       highlight=(1,))
-tx(s, M, 4.45, 11.5, 0.9,
-   "Trên Python snippet ngắn, LLM vượt mô hình fine-tuned ở cả ba độ đo và độ hoàn chỉnh cú pháp. "
-   "Trên CVE dài, cả hai gần 0 về trùng khớp bề mặt — nhưng LLM vẫn sinh script dài hơn, hợp lệ hơn.",
+tx(s, M, 4.45, 11.5, 1.0,
+   "Trên Python snippet ngắn, kết quả trộn lẫn: ExploitGen cao hơn BLEU-4 (72,87 vs 59,23) nhưng thấp "
+   "hơn ROUGE-W/EM (66,29/36,00 vs 70,44/58,00) và syntax-valid (76% vs 80%).",
    size=12.5, color=MUTED, spacing=1.35)
 tx(s, M, 5.72, 11.5, 0.9,
-   "Vì vậy nhóm không kết luận “LLM giỏi hơn ExploitGen” nói chung: tập 50 mẫu chỉ chiếm 13,3% "
-   "test, và dữ liệu Exploit-DB/CodeXGLUE đều công khai.",
-   size=12.5, color=MUTED, spacing=1.35)
-note(s, "Hướng B1 dùng DeepSeek V4.1 Flash zero-shot. Trên 50 mẫu Python, LLM đạt 38,82 BLEU-4 và 56 EM, "
-        "vượt ExploitGen 24,49 và 24,00. Trên CVE dài, cả hai EM bằng 0; LLM chỉ hơn ở syntax-valid và "
+   "Trên CVE dài, cả hai gần 0 về trùng khớp bề mặt; DeepSeek syntax-valid 100% và sinh script dài "
+   "hơn (1.234,8 ký tự) so với ExploitGen 40% (≤64 token). 22/30 ref và 7/30 prediction fallback tokenizer.",
+   size=12.0, color=MUTED, spacing=1.35)
+note(s, "Hướng B1 dùng DeepSeek V4.1 Flash zero-shot. Trên 50 mẫu Python, kết quả trộn lẫn: ExploitGen "
+        "cao hơn BLEU-4 (72,87 vs 59,23) nhưng thấp hơn ROUGE-W (66,29 vs 70,44), EM (36,00 vs 58,00) và "
+        "syntax-valid (76% vs 80%). Trên CVE dài, cả hai EM bằng 0; DeepSeek hơn ở syntax-valid (100%) và "
         "độ dài. Nhóm nêu rõ hai hạn chế: cỡ mẫu nhỏ và nguy cơ contamination.")
 
 # =========================================================================== 15 validator
@@ -664,8 +669,8 @@ s = page("Giới hạn", "Những gì đồ án chưa làm được.", 18,
 limits = [
     ("01", "RQ2 và RQ3", "Thiếu cờ ablation, residual hard-code, ngân sách 16–26 giờ GPU."),
     ("02", "Baseline", "7 dòng lấy từ post_result của tác giả, chưa huấn luyện lại."),
-    ("03", "Huấn luyện", "Không có log loss/ppl theo epoch; không phân tích hội tụ."),
-    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; chưa có human evaluation."),
+    ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper."),
+    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU là NLTK nhóm tự tính; chưa có human evaluation."),
     ("05", "Mở rộng", "30 CVE, một LLM, 80 mẫu; validator mới dừng ở cú pháp."),
 ]
 for i, (num, head, body) in enumerate(limits):
@@ -676,13 +681,16 @@ for i, (num, head, body) in enumerate(limits):
     tx(s, x + 0.45, y + 0.32, 5.25, 0.8, body, size=11.5, color=MUTED, spacing=1.3)
 note(s, "Nhóm nêu năm hạn chế: RQ2/RQ3 chưa làm; baseline không huấn luyện lại; không có log huấn luyện; "
         "metric không đo thực thi và chưa có human evaluation; dữ liệu mở rộng còn nhỏ. Những điều này "
-        "đã ghi trong báo cáo, không phải chỉ nói khi bị hỏi.")
+        "đã ghi trong báo cáo, không phải chỉ nói khi bị hỏi. Về phương pháp ExploitGen: ưu điểm là "
+        "canonicalization + slot map thu hẹp không gian sinh mã, hai encoder + semantic attention + "
+        "residual khai thác cả raw_nl và template; nhược điểm là phụ thuộc slot map, giới hạn 64 token, "
+        "nặng khi huấn luyện/khó ablation và metric bề mặt không đo thực thi (Mục 2.6).")
 
 # =========================================================================== 18 kết luận
 s = page("Kết luận", "Ba điều nhóm mang về.", 19,
          "github.com/HLong145/NT521_project · Nhóm 04 · NT521")
 msgs = [("01", "RQ1 tái hiện có kiểm chứng",
-         "Assembly #2 BLEU/ROUGE nhưng #3 EM; Python #1 BLEU/ROUGE và #2 EM."),
+         "Assembly #2 BLEU/ROUGE nhưng #3 EM; Python #2 BLEU-4 nhưng #4 ROUGE-W/EM, thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage."),
         ("02", "Giới hạn nằm ở dữ liệu",
          "PoC CVE dài gấp 45 lần, vượt 64 token; zero-shot EM = 0."),
         ("03", "Giá trị nằm ở hệ sinh thái",

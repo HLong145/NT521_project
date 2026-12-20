@@ -107,13 +107,13 @@ def fig_architecture():
 
 # ------------------------------------------------------------------ RQ1
 def fig_rq1():
-    models = ["Seq2Seq", "Transformer", "CodeBERT", "CodeGPT", "CodeGPT*", "DualSC", "Paper", "Self"]
+    models = ["Seq2Seq", "Transformer", "CodeBERT", "CodeGPT", "CodeGPT*", "DualSC", "ExploitGen", "Self"]
     asm = {"BLEU-4": [33.03, 69.74, 81.70, 46.64, 22.67, 75.70, 91.65, 85.96],
            "ROUGE-W": [56.24, 59.43, 67.35, 66.51, 68.61, 64.70, 74.25, 70.54],
            "EM": [32.13, 38.03, 51.80, 48.20, 61.31, 50.16, 66.89, 55.08]}
-    py = {"BLEU-4": [15.93, 15.61, 18.24, 18.85, 18.95, 18.17, 19.82, 30.01],
-          "ROUGE-W": [48.50, 49.88, 54.10, 52.77, 54.08, 51.92, 55.93, 60.53],
-          "EM": [27.47, 28.80, 34.93, 30.67, 36.00, 33.60, 38.13, 36.27]}
+    py = {"BLEU-4": [41.10, 57.77, 73.43, 53.72, 68.24, 63.82, 78.44, 73.45],
+          "ROUGE-W": [60.13, 63.11, 72.79, 67.19, 71.52, 67.16, 75.68, 70.69],
+          "EM": [37.33, 41.07, 59.47, 48.80, 62.67, 53.87, 70.93, 54.67]}
     colors = {"BLEU-4": SAND, "ROUGE-W": NAVY, "EM": ACCENT}
     x = np.arange(len(models)); w = 0.26
     fig, axes = plt.subplots(2, 1, figsize=(13.2, 8.4))
@@ -220,7 +220,7 @@ def fig_llm():
                                    gridspec_kw={"width_ratios": [1, 1.55]})
     # trái: CVE — gần như 0, chỉ còn syntax-valid để so
     labels = ["ExploitGen", "DeepSeek"]
-    vals = [40.0, 76.7]
+    vals = [40.0, 100.0]
     bars = ax1.bar(labels, vals, width=0.45, color=[SAND, ACCENT], edgecolor="none")
     for b, v in zip(bars, vals):
         ax1.text(b.get_x() + b.get_width() / 2, v + 2, f"{v:.1f}%", ha="center", fontsize=10,
@@ -228,13 +228,13 @@ def fig_llm():
     ax1.set_ylim(0, 100); ax1.set_ylabel("Syntax-valid (%)", fontsize=9)
     ax1.text(0, 1.04, "CVE 2024–2026 (N = 30)", transform=ax1.transAxes, fontsize=10.5,
              color=INK, fontweight="bold")
-    ax1.text(0.02, 0.80, "BLEU-4: 0,00 → 0,05\nROUGE-W: 0,12 → 3,33\nEM: 0 → 0",
+    ax1.text(0.02, 0.78, "BLEU-4: 0,00 → 1,04\nROUGE-W: 0,11 → 1,85\nEM: 0 → 0",
              transform=ax1.transAxes, fontsize=9, color=MUTED, linespacing=1.6)
     clean(ax1)
 
     # phải: Python-50
     metrics = ["BLEU-4", "ROUGE-W", "EM"]
-    eg = [24.49, 56.31, 24.00]; ds = [38.82, 68.69, 56.00]
+    eg = [72.87, 66.29, 36.00]; ds = [59.23, 70.44, 58.00]
     x = np.arange(3); w = 0.3
     ax2.bar(x - w / 2, eg, w, label="ExploitGen (self)", color=SAND, edgecolor="none")
     b2 = ax2.bar(x + w / 2, ds, w, label="DeepSeek V4.1 Flash", color=ACCENT, edgecolor="none")
@@ -249,6 +249,7 @@ def fig_llm():
     ax2.legend(ncol=2, loc="upper left", fontsize=8.8, frameon=False)
     ax2.text(0.98, 0.72, "Syntax-valid\n76,0% → 80,0%", transform=ax2.transAxes, fontsize=8.8,
              color=MUTED, ha="right", linespacing=1.6)
+    # (giá trị cập nhật: BLEU 72,87/59,23; ROUGE-W 66,29/70,44; EM 36,00/58,00)
     clean(ax2)
     fig.tight_layout(w_pad=2.6)
     save(fig, "fig_llm_benchmark.png")

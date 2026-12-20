@@ -106,16 +106,16 @@ def fig_architecture():
 
 # ----------------------------------------------------------------------------- Hình 3.1: RQ1 metrics
 def fig_rq1():
-    models = ["Seq2Seq", "Transformer", "CodeBERT", "CodeGPT", "CodeGPT_\nAdapted", "DualSC", "ExploitGen\n(paper)", "ExploitGen\n(self)"]
+    models = ["Seq2Seq", "Transformer", "CodeBERT", "CodeGPT", "CodeGPT_\nAdapted", "DualSC", "ExploitGen\n(post_result)", "ExploitGen\n(self)"]
     asm = {
         "BLEU-4": [33.03, 69.74, 81.70, 46.64, 22.67, 75.70, 91.65, 85.96],
         "ROUGE-W": [56.24, 59.43, 67.35, 66.51, 68.61, 64.70, 74.25, 70.54],
         "EM": [32.13, 38.03, 51.80, 48.20, 61.31, 50.16, 66.89, 55.08],
     }
     py = {
-        "BLEU-4": [15.93, 15.61, 18.24, 18.85, 18.95, 18.17, 19.82, 30.01],
-        "ROUGE-W": [48.50, 49.88, 54.10, 52.77, 54.08, 51.92, 55.93, 60.53],
-        "EM": [27.47, 28.80, 34.93, 30.67, 36.00, 33.60, 38.13, 36.27],
+        "BLEU-4": [41.10, 57.77, 73.43, 53.72, 68.24, 63.82, 78.44, 73.45],
+        "ROUGE-W": [60.13, 63.11, 72.79, 67.19, 71.52, 67.16, 75.68, 70.69],
+        "EM": [37.33, 41.07, 59.47, 48.80, 62.67, 53.87, 70.93, 54.67],
     }
     colors = {"BLEU-4": BLUE, "ROUGE-W": TEAL, "EM": ORANGE}
     x = np.arange(len(models)); w = 0.27
@@ -131,7 +131,7 @@ def fig_rq1():
         ax.axvspan(6.55, 7.45, color="#FDE68A", alpha=0.35, zorder=0)
         ax.set_xticks(x); ax.set_xticklabels(models, fontsize=9.5)
         ax.set_ylim(0, 105); ax.set_ylabel("Điểm (%)", fontsize=10)
-        ax.set_title(f"{title} — 7 mô hình gốc của bài báo (post_result) + ExploitGen nhóm tự train",
+        ax.set_title(f"{title} — 7 mô hình gốc (post_result) + ExploitGen nhóm tự train; BLEU-4 là NLTK nhóm tự tính",
                      fontsize=12, fontweight="bold", color=NAVY, loc="left")
         ax.grid(axis="y", alpha=0.3, ls="--"); ax.set_axisbelow(True)
         ax.legend(ncol=3, loc="upper left", fontsize=9, frameon=False)
@@ -240,7 +240,7 @@ def fig_llm():
 
     # CVE
     ax = axes[0]
-    eg = [0.00, 0.11, 0.0]; ds = [0.05, 3.33, 0.0]
+    eg = [0.00, 0.11, 0.0]; ds = [1.04, 1.85, 0.0]
     x = np.arange(3); w = 0.34
     b1 = ax.bar(x - w / 2, eg, w, label="ExploitGen (self, zero-shot)", color=GREY)
     b2 = ax.bar(x + w / 2, ds, w, label="DeepSeek V4.1 Flash (zero-shot)", color=ORANGE)
@@ -252,9 +252,9 @@ def fig_llm():
     ax.set_ylim(0, 5.6); ax.set_title("CVE mới 2024–2026 (N = 30, ref raw_code)", fontsize=11,
                                       fontweight="bold", color=NAVY, loc="left")
     ax2 = ax.twinx()
-    ax2.bar([3.1, 3.9], [40.0, 76.7], width=0.55, color=[GREY, ORANGE], alpha=0.85)
+    ax2.bar([3.1, 3.9], [40.0, 100.0], width=0.55, color=[GREY, ORANGE], alpha=0.85)
     ax2.text(3.1, 41.5, "40.0%", ha="center", fontsize=8.5, color=NAVY)
-    ax2.text(3.9, 78.2, "76.7%", ha="center", fontsize=8.5, color=NAVY)
+    ax2.text(3.9, 101.5, "100.0%", ha="center", fontsize=8.5, color=NAVY)
     ax2.set_ylim(0, 120); ax2.set_ylabel("Syntax-valid (%)", fontsize=9)
     ax2.set_xticks([3.1, 3.9]); ax2.set_xticklabels(["Valid\nEG", "Valid\nDS"], fontsize=8)
     ax.set_xlim(-0.6, 4.6)
@@ -263,7 +263,7 @@ def fig_llm():
 
     # Python 50
     ax = axes[1]
-    eg = [24.49, 56.31, 24.00]; ds = [38.82, 68.69, 56.00]
+    eg = [72.87, 66.29, 36.00]; ds = [59.23, 70.44, 58.00]
     x = np.arange(3)
     b1 = ax.bar(x - w / 2, eg, w, label="ExploitGen (self)", color=GREY)
     b2 = ax.bar(x + w / 2, ds, w, label="DeepSeek V4.1 Flash (zero-shot)", color=ORANGE)
@@ -272,7 +272,7 @@ def fig_llm():
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.0, f"{b.get_height():.2f}",
                     ha="center", fontsize=8.5, color=NAVY)
     ax.set_xticks(x); ax.set_xticklabels(metrics, fontsize=10)
-    ax.set_ylim(0, 105); ax.set_title("Python test — 50 mẫu (seed 42, ref encoder-test.out)",
+    ax.set_ylim(0, 105); ax.set_title("Python test — 50 mẫu (seed 42, ref test.csv raw_code)",
                                       fontsize=11, fontweight="bold", color=NAVY, loc="left")
     ax2 = ax.twinx()
     ax2.bar([3.1, 3.9], [76.0, 80.0], width=0.55, color=[GREY, ORANGE], alpha=0.85)
