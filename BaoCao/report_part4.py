@@ -199,7 +199,7 @@ def appendices(R):
     R.code("# 1. Tạo môi trường + chuẩn bị tokenizer Python\n"
            "python -m venv .venv\n"
            ".venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt\n\n"
-           "# 2. RQ1: tính lại 7 mô hình gốc + thêm cột ExploitGen (self)\n"
+           "# 2. RQ1: tính lại 6 baseline + ExploitGen của bài báo, thêm cột ExploitGen (self)\n"
            "cd ExploitGen\n"
            "..\\.venv\\Scripts\\python.exe setup_tokenizer.py\n"
            "..\\.venv\\Scripts\\python.exe metrics_rq1.py\n"

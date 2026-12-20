@@ -145,8 +145,8 @@ def chapter3(R):
             "(lệch ≤ 0,33 điểm do làm tròn/tiền xử lý), BLEU-4 khác do implementation NLTK của nhóm.",
             widths=[2.8, 1.75, 1.85, 1.55, 1.75, 1.85, 1.55], font_size=8.6, header_size=8.6)
     R.figure("fig_rq1_metrics.png",
-             "So sánh ba độ đo RQ1 giữa 7 mô hình baseline (tính lại từ post_result) và ExploitGen "
-             "nhóm tự huấn luyện; BLEU-4 là NLTK nhóm tự tính.",
+             "So sánh ba độ đo RQ1 giữa 7 dòng mô hình (6 baseline + ExploitGen tính lại từ "
+             "post_result) và ExploitGen nhóm tự huấn luyện; BLEU-4 là NLTK nhóm tự tính.",
              width_cm=15.6)
     R.p("**Nhận xét về Assembly.** Mô hình do nhóm tự huấn luyện đạt 85,96 BLEU-4, 70,54 ROUGE-W "
         "và 55,08 EM, xếp thứ hai ở BLEU-4/ROUGE-W (chỉ sau ExploitGen tính lại từ post_result: "
