@@ -10,19 +10,19 @@ def chapter5(R):
         "lỗi CUDA, validator, dữ liệu CVE mới và JSON kết quả benchmark) nên vừa là công cụ minh "
         "họa, vừa là giao diện kiểm chứng toàn bộ kết quả trong báo cáo.")
     R.table(["Tab", "Chức năng chính", "Nguồn dữ liệu / mô-đun"],
-            [["🚀 Sinh mã", "Chọn ngôn ngữ (Assembly/Python), nhập mô tả NL hoặc chọn mẫu, chọn "
+            [["Sinh mã", "Chọn ngôn ngữ (Assembly/Python), nhập mô tả NL hoặc chọn mẫu, chọn "
                             "beam size; hiển thị `temp_nl`, slot map, `temp_code` rồi `raw_code` "
                             "sau decanonicalize, kèm trạng thái validator.", "`app.generate()` → `model.predict()`"],
-             ["🗂️ Slot Map / Canonical", "Trực quan hóa quá trình canonicalize/decanonicalize thật "
+             ["Slot Map / Canonical", "Trực quan hóa quá trình canonicalize/decanonicalize thật "
                                          "bằng OurCanonical: mô tả gốc → chuẩn hóa, mã gốc → mã template, "
                                          "slot map; không dùng mô phỏng regex.", "`utils/OurCanonical.py`"],
-             ["📊 Kết quả RQ1 & Phân tích lỗi", "Bảng điểm 8 mô hình × 3 metric cho Assembly/Python; "
+             ["Kết quả RQ1 & Phân tích lỗi", "Bảng điểm 8 mô hình × 3 metric cho Assembly/Python; "
                                               "bảng nhóm lỗi, top cặp thay thế và ví dụ đúng/sai.", "`result/RQ1_metrics.csv`, `result/error_analysis.md`"],
-             ["✅ Validator (cú pháp + sandbox)", "Dán mã hoặc chọn mẫu; chạy `ast.parse`/`nasm`, "
+             ["Validator (cú pháp + sandbox)", "Dán mã hoặc chọn mẫu; chạy `ast.parse`/`nasm`, "
                                                 "tuỳ chọn thực thi sandbox với timeout; hiển thị JSON kết quả.", "`validator.py`"],
-             ["🧪 CVE mới 2024–2026 (TC4)", "Bảng domain shift và metric zero-shot; chọn một CVE để "
+             ["CVE mới 2024–2026 (TC4)", "Bảng domain shift và metric zero-shot; chọn một CVE để "
                                             "xem metadata, mô tả CVE, PoC gốc; sinh mã zero-shot và kiểm tra cú pháp.", "`data/cve_new/*`, `result/cve_new_analysis.json`"],
-             ["🤖 LLM Benchmark (Hướng B1)", "Hai bảng so sánh DeepSeek V4.1 Flash với ExploitGen "
+             ["LLM Benchmark (Hướng B1)", "Hai bảng so sánh DeepSeek V4.1 Flash với ExploitGen "
                                              "trên CVE và Python-50; nhận xét trung thực và file Markdown đầy đủ.", "`result/llm_bench/*`"]],
             "Sáu tab chức năng của ứng dụng demo Streamlit.", widths=[3.1, 7.8, 4.4], font_size=9.6)
     R.h2("5.2. Luồng xử lý sinh mã và các điểm kỹ thuật")
