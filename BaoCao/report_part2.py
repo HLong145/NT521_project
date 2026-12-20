@@ -50,8 +50,8 @@ def chapter3(R):
            "  --lr 5e-5 --max_source_length 64 --max_target_length 64 --beam_size 10 --seed 42")
     R.p("Các siêu tham số chính: tối đa 50 epoch, batch size 16, learning rate 5×10⁻⁵, độ dài "
         "nguồn/đích tối đa 64 token, beam size 10 khi đánh giá; có tích lũy gradient cho trường "
-        "hợp hết bộ nhớ GPU, early stopping sau 3 lần eval không cải thiện (theo ppl), lưu "
-        "`checkpoint-last` và `checkpoint-best-rouge`. Hai tệp trọng số cuối cùng có cùng kích "
+        "hợp hết bộ nhớ GPU, early stopping sau 3 lần eval không cải thiện (theo ROUGE-W trên "
+        "tập dev), lưu `checkpoint-last` và `checkpoint-best-rouge`. Hai tệp trọng số cuối cùng có cùng kích "
         "thước 1.226.836.091 byte (~1,17 GiB) cho Assembly và Python; liên kết Google Drive được "
         "ghi trong README để tái lập.")
     R.p("**Khác biệt so với bài báo (có thể góp phần giải thích mức self thấp hơn).** Nhóm khởi tạo từ "
