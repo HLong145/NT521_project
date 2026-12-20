@@ -173,6 +173,47 @@ def chapter3(R):
         "dùng NLTK smoothing method4; do đó không thể so BLEU của nhóm với BLEU trong paper. "
         "Nhóm không huấn luyện lại 6 baseline vì giới hạn ngân sách GPU; checkpoint self cũng "
         "khác cấu hình tiền huấn luyện/siêu tham số so với paper. Hạn chế này được nêu ở Chương 6.")
+    R.p("**Kiểm định thống kê (Wilcoxon).** Bài báo dùng Wilcoxon signed-rank paired cho RQ1 "
+        "(Table 6) để so ExploitGen với ba baseline CodeGPT_Adapted, CodeBERT và Transformer trên "
+        "cả ba độ đo (18 test cho hai ngôn ngữ). `Wilcoxon.py` gốc chỉ phủ hai baseline và chỉ "
+        "tính ROUGE-W/EM từ `result/raw_result/`; nhóm bổ sung `wilcoxon_rq1.py` dùng đúng pipeline "
+        "`metrics_rq1.py` (reference `test.csv` cột `raw_code`, `post_result` cho baseline), tính "
+        "BLEU-4 cấp câu bằng NLTK `sentence_bleu` smoothing method4, ROUGE-W/EM bằng "
+        "`evaluate_single`, rồi gọi `scipy.stats.wilcoxon(..., zero_method='wilcox', "
+        "alternative='two-sided')` trên từng cặp mẫu. Nhóm hiệu chỉnh Holm–Bonferroni riêng cho "
+        "họ 18 test chính (ExploitGen) và 18 test bổ sung (ExploitGen self); mức ý nghĩa 0,05. "
+        "Lưu ý BLEU-4 cấp câu có giá trị trung bình khác corpus BLEU ở Bảng 3.3–3.4 (ExploitGen "
+        "Assembly 64,16 so với 91,65; Python 68,25 so với 78,44; self 59,17/60,78 so với "
+        "85,96/73,45), còn trung bình ROUGE-W/EM khớp tuyệt đối; vì vậy p-value BLEU-4 chỉ dùng "
+        "so sánh nội bộ, còn ROUGE-W/EM có thể đối chiếu trực tiếp Table 6.")
+    wilcoxon_rows = [
+        ["Python", "CodeGPT_Adapted", "1,91e−6 (1,33e−5)", "2,68e−5 (1,61e−4)", "4,11e−4 (1,23e−3)"],
+        ["Python", "CodeBERT", "1,82e−7 (1,64e−6)", "3,98e−5 (1,99e−4)", "2,26e−7 (1,81e−6)"],
+        ["Python", "Transformer", "7,22e−25 (1,30e−23)", "1,45e−24 (2,47e−23)", "3,67e−24 (5,87e−23)"],
+        ["Assembly", "CodeGPT_Adapted", "7,51e−3 (1,50e−2)", "4,69e−5 (1,99e−4)",
+         "**0,0527 (không đạt)**"],
+        ["Assembly", "CodeBERT", "3,52e−9 (3,88e−8)", "3,28e−10 (3,93e−9)", "8,92e−9 (8,92e−8)"],
+        ["Assembly", "Transformer", "4,86e−19 (6,80e−18)", "2,61e−20 (3,92e−19)", "2,95e−18 (3,84e−17)"],
+    ]
+    R.table(["Ngôn ngữ", "Baseline", "BLEU-4 p (Holm)", "ROUGE-W p (Holm)", "EM p (Holm)"],
+            wilcoxon_rows,
+            "Kiểm định Wilcoxon signed-rank paired cho RQ1: ExploitGen so với 3 baseline, p thô "
+            "(p hiệu chỉnh Holm trong ngoặc), 18 test chính. 17/18 test đạt p < 0,05 sau Holm; ô "
+            "Assembly–CodeGPT_Adapted–EM có p = 0,0527 không đạt (Paper Table 6 ghi 0,05).",
+            widths=[1.8, 3.1, 3.0, 3.0, 3.2], font_size=8.9, header_size=8.9)
+    R.p("**Kết quả Wilcoxon.** Sau hiệu chỉnh Holm, **17/18 test chính đạt p < 0,05**; ngoại lệ "
+        "duy nhất là Assembly–CodeGPT_Adapted–EM (p = 0,0527; Paper Table 6 ghi 0,05). Các "
+        "p-value ROUGE-W/EM khớp gần như chính xác Table 6 (ví dụ Python–CodeGPT_Adapted ROUGE-W "
+        "2,68e−5, EM 4,11e−4; Python–CodeBERT EM 2,26e−7; Assembly–CodeBERT ROUGE-W 3,28e−10; "
+        "Assembly–Transformer EM 2,95e−18 so với 4,85e−18 trong bài báo), xác nhận cùng công thức "
+        "và cùng prediction. p-value BLEU-4 khác Table 6 vì nhóm dùng NLTK cấp câu, nên chỉ đọc "
+        "theo hướng nội bộ (ExploitGen vẫn khác biệt có ý nghĩa so với cả ba baseline). Với "
+        "ExploitGen self, sau Holm chỉ khác biệt có ý nghĩa so với Transformer ở cả ba độ đo và "
+        "cả hai ngôn ngữ; so với CodeGPT_Adapted và CodeBERT thì không đạt sau Holm (một số p thô "
+        "< 0,05 nhưng p Holm > 0,05), phù hợp với việc xếp hạng self và hai baseline này sát nhau "
+        "ở Bảng 3.3–3.4. Kết luận: khác biệt của ExploitGen so với các baseline trong bài báo là "
+        "có ý nghĩa thống kê ở hầu hết các ô; riêng EM trên Assembly so với CodeGPT_Adapted chỉ "
+        "ở mức xu hướng (p = 0,0527).")
 
     # ------------------------------------------------------------------ 3.4
     R.h2("3.4. Phân tích lỗi")
@@ -222,7 +263,7 @@ def chapter3(R):
 
     # ------------------------------------------------------------------ 3.5
     R.h2("3.5. Các phát hiện kỹ thuật khi tái lập")
-    R.p("Quá trình tái lập phát hiện một số vấn đề trong mã nguồn và môi trường gốc. Bảng 3.8 "
+    R.p("Quá trình tái lập phát hiện một số vấn đề trong mã nguồn và môi trường gốc. Bảng 3.9 "
         "tóm tắt nguyên nhân, cách xử lý và ảnh hưởng; các sửa đổi đều được commit vào kho mã.")
     R.table(["#", "Vấn đề phát hiện", "Cách xử lý của nhóm", "Ảnh hưởng / ghi chú"],
             [["1", "`model.py` mã hóa cứng `torch.cuda` ở 3 chỗ (tensor `zero` trong nhánh "
@@ -260,7 +301,7 @@ def chapter3(R):
                    "kết luận Wilcoxon cứng (`p < 0.001`) khi thiếu scipy.",
               "Đổi tên thành `demo_legacy_exploitgen.py`, đánh dấu DEPRECATED trong README; "
               "`app.py` gọi `utils/OurCanonical.py` thật cho canonicalize/decanonicalize và "
-              "không hiển thị bảng Wilcoxon nếu chưa chạy kiểm định.",
+              "chỉ hiển thị số liệu có nguồn (không tự in kết luận kiểm định).",
               "Loại bỏ rủi ro trình bày số liệu chưa kiểm chứng trong demo."],
              ["7", "Môi trường bị chặn proxy khi tải dữ liệu NLTK; thiếu `wordnet`/`omw-1.4` "
                    "khiến `OurCanonical.stdz_intent` trả về slot rỗng.",
@@ -442,7 +483,8 @@ def chapter3(R):
         "`--no_attention`, `--no_fusion`, `--no_l2_norm` vào `train_exploitgen.py`/`model.py`; "
         "(2) huấn luyện các biến thể RQ4/RQ5 với cùng siêu tham số và early-stopping (không giảm "
         "epoch để bảo đảm công bằng); (3) đánh giá bằng `metrics_rq1.py` với tham số `--label` "
-        "cho từng biến thể và chạy lại `Wilcoxon.py` (Table 6) khi có đủ dữ liệu; (4) với RQ2, "
+        "cho từng biến thể và chạy lại `wilcoxon_rq1.py` (mở rộng tương tự cho biến thể ablation) "
+        "khi có đủ dữ liệu; (4) với RQ2, "
         "nếu mở rộng, bổ sung đánh giá mức chương trình đầy đủ và kiểm thử ngữ nghĩa bằng thực "
         "thi sandbox thay vì human review; (5) viết báo cáo cập nhật bảng ablation và vẽ biểu "
         "đồ đóng góp thành phần.")

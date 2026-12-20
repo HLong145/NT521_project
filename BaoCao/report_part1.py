@@ -188,10 +188,11 @@ def abstract(R: Report):
              ["Bảng 2.2", "Phân tích ưu và nhược điểm của phương pháp ExploitGen"],
              ["Bảng 3.1–3.2", "Môi trường thực nghiệm và thống kê bộ dữ liệu"],
              ["Bảng 3.3–3.5", "Kết quả RQ1 cho Assembly, Python và đối chiếu Paper Table 4"],
-             ["Bảng 3.6–3.7", "Phân loại lỗi của ExploitGen tự huấn luyện"],
-             ["Bảng 3.8", "Các phát hiện kỹ thuật khi tái lập và cách khắc phục"],
-             ["Bảng 3.9–3.10", "RQ2 (tự động): tỷ lệ syntax-valid trên Assembly và Python"],
-             ["Bảng 3.11–3.12", "RQ3: ROUGE-W nhóm ngắn/dài và tương quan Spearman"],
+             ["Bảng 3.6", "Kiểm định Wilcoxon RQ1 (ExploitGen vs 3 baseline, 18 test)"],
+             ["Bảng 3.7–3.8", "Phân loại lỗi của ExploitGen tự huấn luyện"],
+             ["Bảng 3.9", "Các phát hiện kỹ thuật khi tái lập và cách khắc phục"],
+             ["Bảng 3.10–3.11", "RQ2 (tự động): tỷ lệ syntax-valid trên Assembly và Python"],
+             ["Bảng 3.12–3.13", "RQ3: ROUGE-W nhóm ngắn/dài và tương quan Spearman"],
              ["Bảng 4.1–4.7", "Kết quả bốn phần mở rộng TC4"],
              ["Bảng 5.1–5.2", "Chức năng sáu tab demo và kết quả kiểm thử"]],
             "Danh mục bảng biểu trong báo cáo.", widths=[2.6, 11.1], font_size=10.5, numbered=False)
@@ -418,13 +419,13 @@ def chapter2(R: Report):
         "`nasm -f bin` cho Assembly trong validator, xem Mục 4.3). Đây là tín hiệu bổ trợ vì "
         "các metric bề mặt không đo được tính thực thi của mã.")
     R.p("**Kiểm định Wilcoxon:** bài báo dùng kiểm định dấu hạng Wilcoxon paired trong RQ1 "
-        "(Table 6) để so sánh ExploitGen với ba baseline CodeGPT-adapted, CodeBERT, Transformer "
-        "trên cả ba độ đo. `Wilcoxon.py` gốc chỉ tính ROUGE-W/EM cho hai baseline "
-        "CodeGPT-Adapted và CodeBERT từ `result/raw_result/` (thiếu Transformer và BLEU-4 "
-        "so với Table 6); các tệp `data/{encoder,decoder}-test.in/.out` có trong repo nhưng "
-        "môi trường tái lập hiện tại không cài `scipy`/`easy-rouge`/`nltk`, nên đồ án không "
-        "chạy lại kiểm định; báo cáo chỉ trình bày điểm trung bình và không tuyên bố ý nghĩa "
-        "thống kê.")
+        "(Table 6) để so sánh ExploitGen với ba baseline CodeGPT-Adapted, CodeBERT, Transformer "
+        "trên cả ba độ đo. `Wilcoxon.py` gốc chỉ tính ROUGE-W/EM cho hai baseline nên nhóm viết "
+        "`wilcoxon_rq1.py` (dùng `scipy.stats.wilcoxon`, hai phía, hiệu chỉnh Holm–Bonferroni) "
+        "để chạy đủ 18 test chính khớp Table 6 và 18 test bổ sung cho mô hình tự huấn luyện. Kết "
+        "quả chi tiết ở Mục 3.3: 17/18 test chính đạt p < 0,05 sau Holm (ngoại lệ duy nhất là "
+        "Assembly–CodeGPT_Adapted–EM, p = 0,0527), p ROUGE-W/EM khớp Table 6 còn p BLEU-4 dùng "
+        "NLTK cấp câu nên chỉ so nội bộ.")
 
     R.h2("2.5. Các nghiên cứu liên quan")
     R.bullets([

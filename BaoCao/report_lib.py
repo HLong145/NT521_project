@@ -229,12 +229,14 @@ class Report:
     def numbered(self, items):
         self.bullets(items, style="List Number")
 
-    def caption(self, text, before=2, after=8):
+    def caption(self, text, before=2, after=8, keep_with_next=False):
         para = self.doc.add_paragraph()
         para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         para.paragraph_format.space_before = Pt(before)
         para.paragraph_format.space_after = Pt(after)
         para.paragraph_format.line_spacing = 1.15
+        if keep_with_next:
+            para.paragraph_format.keep_with_next = True
         add_rich(para, text, size=11, italic=True, color=GREY)
 
     def figure(self, filename, caption, width_cm=16.0):
@@ -253,9 +255,9 @@ class Report:
         if numbered:
             self.tab_no += 1
             num = f"{self.chapter}.{self.tab_no}" if self.chapter else str(self.tab_no)
-            self.caption(f"**Bảng {num}.** {caption}", before=8, after=3)
+            self.caption(f"**Bảng {num}.** {caption}", before=8, after=3, keep_with_next=True)
         else:
-            self.caption(caption, before=8, after=3)
+            self.caption(caption, before=8, after=3, keep_with_next=True)
         t = self.doc.add_table(rows=1, cols=len(headers))
         t.style = "Table Grid"
         t.alignment = WD_TABLE_ALIGNMENT.CENTER

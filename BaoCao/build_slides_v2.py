@@ -600,7 +600,7 @@ note(s, "Trên Python, mô hình nhóm đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W
 
 # =========================================================================== 09 độ tin cậy
 s = page("Độ tin cậy", "Số của nhóm thấp hơn paper — và có thể do đâu.", 9,
-         "Delta so với ExploitGen tính lại từ post_result; BLEU-4 là NLTK nhóm tự tính, ROUGE-W/EM dùng evaluate_list gốc.")
+         "Delta so với ExploitGen tính lại từ post_result; Wilcoxon: wilcoxon_rq1.py; BLEU-4 là NLTK nhóm tự tính.")
 delta = [["Assembly", "−5,69", "−3,71", "−11,81"],
          ["Python", "−4,99", "−4,99", "−16,26"]]
 table(s, M, 1.9, 7.35, ["Self − ExploitGen (tính lại)", "BLEU-4", "ROUGE-W", "EM"], delta,
@@ -610,9 +610,9 @@ tx(s, M, 4.12, 7.35, 1.05,
    "Paper Table 4 ghi BLEU ExploitGen 88,70 (ASM) / 91,27 (PY) — khác implementation nên delta BLEU chỉ tham khảo.",
    size=15.2, color=BODY, spacing=1.2)
 card(s, M, 5.38, 7.35, 1.38, fill=SOFT_TEAL, line=None)
-tx(s, M + 0.25, 5.55, 6.85, 1.05,
-   "ROUGE-W/EM của baseline khớp gần Paper Table 4 (lệch ≤ 0,33), nên chênh lệch nhiều khả năng đến từ checkpoint tự huấn luyện (chưa ablation).",
-   size=15.5, color=INK, spacing=1.2)
+tx(s, M + 0.25, 5.52, 6.85, 1.12,
+   "ROUGE-W/EM baseline khớp gần Paper Table 4 (lệch ≤ 0,33); Wilcoxon 17/18 test chính đạt p < 0,05 sau Holm (1 ô Assembly–CodeGPT_Adapted–EM p = 0,0527).",
+   size=14.4, color=INK, spacing=1.16)
 reasons = [
     ("01", "Khác biệt huấn luyện",
      "Dùng `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage; lr 5e-5/batch 16 vs 4e-5/32 (khác biệt, chưa ablation)."),
@@ -631,7 +631,10 @@ note(s, "Slide này trả lời trước câu hỏi vì sao self thấp hơn pap
         "từ post_result: ROUGE-W/EM khớp Paper Table 4, nên chênh lệch chủ yếu đến từ checkpoint tự huấn "
         "luyện: base model khác, không có DAPT/TAPT/two-stage, lr/batch khác, train một lần, early-stop, "
         "cắt 64 token (đây là các giả thuyết chưa ablation riêng từng yếu tố). BLEU-4 dùng NLTK smoothing "
-        "method4; Paper Table 4 ghi BLEU 88,70 và 91,27 theo implementation khác nên không so trực tiếp.")
+        "method4; Paper Table 4 ghi BLEU 88,70 và 91,27 theo implementation khác nên không so trực tiếp. "
+        "Kiểm định Wilcoxon RQ1 bằng wilcoxon_rq1.py: 17/18 test chính đạt p < 0,05 sau hiệu chỉnh Holm, "
+        "ngoại lệ Assembly–CodeGPT_Adapted–EM p = 0,0527 (paper ghi 0,05); p ROUGE-W/EM khớp Table 6, p BLEU-4 "
+        "dùng NLTK cấp câu nên chỉ so nội bộ.")
 
 # =========================================================================== 10 lỗi
 s = page("Phân tích lỗi", "Assembly sai cấu trúc; Python sai literal và định danh.", 10,
@@ -715,7 +718,7 @@ note(s, "RQ3 tái hiện tinh thần Fig. 10 trên test in-domain: đo độ dà
 
 # =========================================================================== 13 phát hiện
 s = page("Tái lập", "Bốn phát hiện kỹ thuật chính — và cách nhóm xử lý.", 13,
-         "Chi tiết ở Bảng 3.8 của báo cáo; các sửa đổi đã commit vào kho mã.", title_size=28)
+         "Chi tiết ở Bảng 3.9 của báo cáo; các sửa đổi đã commit vào kho mã.", title_size=28)
 findings = [
     ("01", "Hard-code CUDA",
      "Ba chỗ gọi `torch.cuda` trong model.py khiến máy CPU không chạy được.",
@@ -903,7 +906,7 @@ limits = [
     ("01", "RQ4–RQ6 và ngữ nghĩa RQ2", "RQ2 chỉ kiểm tra cú pháp (không ngữ nghĩa); RQ3 mô tả vì ít mẫu dài; thiếu ablation RQ4–RQ5, APT/TST; ngân sách GPU."),
     ("02", "Baseline", "7 dòng lấy từ post_result của tác giả, chưa huấn luyện lại."),
     ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper (khác biệt, chưa ablation)."),
-    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU là NLTK nhóm tự tính; RQ2 chưa đánh giá ngữ nghĩa."),
+    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU NLTK khác paper; Wilcoxon 17/18 đạt (1 ô EM ASM p=0,0527); RQ2 chưa ngữ nghĩa."),
     ("05", "Mở rộng", "30 CVE, một LLM, 80 mẫu; validator mới dừng ở cú pháp."),
 ]
 for i, (num, head, body) in enumerate(limits):
@@ -923,7 +926,8 @@ tx(s, x + 0.76, y + 0.54, 4.9, 0.78,
    size=13.4, color=BODY, spacing=1.12)
 note(s, "Nhóm nêu năm hạn chế: RQ4–RQ6 và phần ngữ nghĩa của RQ2 chưa tái hiện trọn vẹn; RQ2 mới "
         "kiểm tra cú pháp, RQ3 mới mô tả vì ít mẫu dài; baseline không huấn luyện lại; không có log "
-        "huấn luyện; metric không đo thực thi; dữ liệu mở rộng còn nhỏ. Những điều này đã ghi trong "
+        "huấn luyện; metric không đo thực thi; Wilcoxon 17/18 test chính đạt p < 0,05 sau Holm, 1 ô "
+        "Assembly–CodeGPT_Adapted–EM p = 0,0527; dữ liệu mở rộng còn nhỏ. Những điều này đã ghi trong "
         "báo cáo, không phải chỉ nói khi bị hỏi. Về phương pháp ExploitGen: ưu điểm là canonicalization "
         "+ slot map thu hẹp không gian sinh mã, hai encoder + semantic attention + residual khai thác "
         "cả raw_nl và template; nhược điểm là phụ thuộc slot map, giới hạn 64 token, nặng khi huấn "
@@ -946,7 +950,8 @@ for i, (num, head, body) in enumerate(msgs):
     tx(s, M + 0.98, y + 0.58, 10.6, 0.55, body, size=16.2, color=BODY, spacing=1.15)
 tx(s, M, 6.14, 11.9, 0.45, "Cảm ơn thầy và các bạn đã lắng nghe.", size=24, color=INK, bold=True)
 tx(s, M, 6.62, 11.9, 0.32, "Q&A — nhóm sẵn sàng nhận câu hỏi và phản biện.", size=15.5, color=MUTED)
-note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng; RQ2 tự động 93,87%/92,79% và RQ3 tương quan "
+note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng (Wilcoxon 17/18 test chính đạt p < 0,05 sau Holm, "
+        "1 ô Assembly–CodeGPT_Adapted–EM p = 0,0527); RQ2 tự động 93,87%/92,79% và RQ3 tương quan "
         "âm bổ sung; khác biệt huấn luyện (FG-CodeBERT, DAPT/TAPT/two-stage) có thể góp phần giải thích "
         "mức thấp hơn paper nhưng chưa ablation riêng từng yếu tố; hai, giới hạn nằm ở độ dài dữ liệu "
         "và ngữ cảnh; ba, giá trị nằm ở hệ sinh thái đi kèm. Nhóm xin cảm ơn và sẵn sàng trả lời câu "

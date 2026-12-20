@@ -80,6 +80,10 @@ def chapter6(R):
         "baseline được tính lại từ `post_result` với reference `test.csv` cột `raw_code`, trong "
         "đó ROUGE-W/EM khớp gần Paper Table 4 còn BLEU-4 là NLTK nhóm tự tính (không so trực "
         "tiếp với BLEU của paper); cột (self) có ghi nguồn và dùng `--clean_pred`.",
+        "**Kiểm định Wilcoxon RQ1:** `wilcoxon_rq1.py` chạy đủ 18 test chính (ExploitGen vs 3 "
+        "baseline × 3 độ đo × 2 ngôn ngữ) theo Table 6 và 18 test bổ sung cho self; 17/18 test "
+        "chính đạt p < 0,05 sau hiệu chỉnh Holm (ngoại lệ Assembly–CodeGPT_Adapted–EM p = 0,0527, "
+        "paper ghi 0,05); p ROUGE-W/EM khớp Table 6 còn p BLEU-4 dùng NLTK cấp câu nên chỉ so nội bộ.",
         "**RQ2 (phần tự động) — độ đúng cú pháp:** `rq2_syntax.py` kiểm tra toàn bộ prediction "
         "của 6 baseline + ExploitGen + ExploitGen (self) + mã tham chiếu trên hai ngôn ngữ. "
         "ExploitGen self đạt 93,87% Python và 92,79% Assembly (fragment-tolerant; strict "
@@ -127,6 +131,11 @@ def chapter6(R):
         "fragment nên tỷ lệ NASM thấp phản ánh cả hạn chế dữ liệu lẫn mô hình (strict/raw "
         "76,8% Python và 56,07% Assembly; checker fragment-tolerant của RQ2 cho 93,87%/92,79%); "
         "sandbox chưa được kiểm định an toàn chuyên sâu (chỉ tắt mạng, giới hạn tài nguyên cơ bản).",
+        "**Kiểm định thống kê:** 17/18 test chính đạt p < 0,05 sau Holm; ô "
+        "Assembly–CodeGPT_Adapted–EM có p = 0,0527 không đạt (paper ghi 0,05). p-value BLEU-4 dùng "
+        "NLTK `sentence_bleu` cấp câu (trung bình khác corpus BLEU ở Bảng 3.3–3.4) nên không so "
+        "trực tiếp với Table 6; với ExploitGen self, sau Holm chỉ khác biệt có ý nghĩa so với "
+        "Transformer nên chưa đủ để khẳng định self hơn CodeBERT/CodeGPT_Adapted.",
         "**Kích thước dữ liệu mở rộng nhỏ:** 30 CVE và 50 mẫu Python con; chưa gồm PoC nhiều "
         "tệp, nhiều ngôn ngữ hay CVE chưa có PoC công khai.",
         "**Khác biệt huấn luyện so với bài báo:** nhóm dùng `microsoft/codebert-base` thay vì "
@@ -145,8 +154,9 @@ def chapter6(R):
         "`--no_fusion`, `--no_l2_norm` vào `model.py`/`train_exploitgen.py`; chạy ablation "
         "RQ4/RQ5, tiền huấn luyện thích ứng + hai giai đoạn (RQ6); mở rộng RQ3 với nhiều mẫu dài "
         "hơn hoặc phân tích thêm domain shift; mở rộng RQ2 từ cú pháp sang đánh giá ngữ "
-        "nghĩa/thực thi tự động trong sandbox (không cần human review); kiểm định Wilcoxon theo "
-        "Table 6; trả lời trọn vẹn câu hỏi về đóng góp của template, attention/fusion và chiến "
+        "nghĩa/thực thi tự động trong sandbox (không cần human review); mở rộng kiểm định "
+        "Wilcoxon cho các biến thể ablation và hiệu chỉnh đa so sánh; trả lời trọn vẹn câu hỏi "
+        "về đóng góp của template, attention/fusion và chiến " 
         "lược huấn luyện.",
         "**Kiến trúc hybrid LLM – template – validator:** dùng LLM sinh mã dài, chuẩn hóa/ghép "
         "template cho phần cấu trúc, rồi validator hai lớp lọc; có thể thêm cơ chế truy hồi "
@@ -229,6 +239,8 @@ def appendices(R):
            "# 2b. RQ2 (kiểm tra cú pháp tự động, không human review) + RQ3 (độ dài NL/mã)\n"
            "..\\.venv\\Scripts\\python.exe rq2_syntax.py\n"
            "..\\.venv\\Scripts\\python.exe rq3_length.py\n\n"
+           "# 2c. Wilcoxon RQ1 (18 test chính + 18 test self, hiệu chỉnh Holm)\n"
+           "..\\.venv\\Scripts\\python.exe wilcoxon_rq1.py\n\n"
            "# 3. Phân tích lỗi\n"
            "..\\.venv\\Scripts\\python.exe error_analysis.py\n\n"
            "# 4. Demo Streamlit + smoke test + validator\n"
@@ -262,6 +274,7 @@ def appendices(R):
              ["`ExploitGen/setup_tokenizer.py`", "Cài/compile grammar tree-sitter-python v0.21.0 cho code_tokenize 0.2.1"],
              ["`ExploitGen/decanonicalize_batch.py`", "Tái lập bước decanonicalize batch từ `test_hyp.csv` → `test_hyp_decanon.csv`"],
              ["`ExploitGen/error_analysis.py`", "Phân tích lỗi theo token; sinh `result/error_analysis.md`"],
+             ["`ExploitGen/wilcoxon_rq1.py`", "Wilcoxon signed-rank RQ1: 18 test chính + 18 test self, Holm; sinh `result/wilcoxon_rq1.csv/.md`"],
              ["`ExploitGen/rq2_syntax.py`", "RQ2 (tự động): tỷ lệ syntax-valid fragment-tolerant/strict trên 2 ngôn ngữ; không human review"],
              ["`ExploitGen/rq3_length.py`", "RQ3: ROUGE-W theo bucket độ dài NL/mã, ngưỡng bài báo, Spearman"],
              ["`ExploitGen/collect_cve.py`", "Hướng A: thu thập 30 PoC CVE 2024–2026 từ Exploit-DB + CVE API"],
@@ -274,6 +287,7 @@ def appendices(R):
              ["`ExploitGen/data/cve_new/`", "Bộ CVE mới: CSV 30 mẫu, PoC gốc, stats.json"],
              ["`ExploitGen/runs/<lang>/`", "Checkpoint (best-rouge) + test_output CSV + valid CSV"],
              ["`ExploitGen/result/RQ1_metrics.{csv,md}`", "Bảng RQ1 cuối cùng (8 mô hình × 2 ngôn ngữ)"],
+             ["`ExploitGen/result/wilcoxon_rq1.{csv,md}`", "Kiểm định Wilcoxon RQ1: p thô, p Holm, đối chiếu Table 6"],
              ["`ExploitGen/result/rq2_syntax.{csv,md}`", "Bảng RQ2 (tự động): syntax-valid 8 mô hình + reference"],
              ["`ExploitGen/result/rq3_length*`", "Bảng RQ3: theo độ dài chính xác, bucket, ngắn/dài + Spearman"],
              ["`ExploitGen/result/cve_new_analysis.{md,json}`", "Báo cáo Hướng A"],
