@@ -500,7 +500,7 @@ note(s, "Fig. 5 trong bài báo gốc mô tả chi tiết mô hình. Có hai enc
 
 # =========================================================================== 06 ví dụ input → output
 s = page("Ví dụ", "Một mô tả tiếng Anh → một dòng mã Python hoàn chỉnh.", 6,
-         "Ví dụ thật từ ExploitGen/data/python/test.csv (mẫu 42); đầu ra khớp mã tham chiếu khi chạy app.py.",
+         "Ví dụ thật từ ExploitGen/data/python/test.csv (mẫu 42); mã sinh ra khớp raw_code sau chuẩn hóa token.",
          title_size=28)
 card(s, M, 1.88, 5.65, 2.35, fill=SOFT_BLUE, line=None)
 tx(s, M + 0.28, 2.05, 5.1, 0.3, "ĐẦU VÀO · MÔ TẢ NGÔN NGỮ TỰ NHIÊN", size=11.5,
@@ -517,7 +517,7 @@ tx(s, 7.4, 2.05, 4.95, 0.3, "ĐẦU RA · MÃ PYTHON SINH RA", size=11.5,
    color=ACCENT, bold=True, spc=60)
 tx(s, 7.4, 2.62, 4.95, 0.7, "`Dec_hopcode = int(hopcode, 16)`", size=23,
    color=INK, bold=True)
-tx(s, 7.4, 3.42, 4.95, 0.6, "Khớp mã tham chiếu (`raw_code`) của mẫu 42.", size=14.5,
+tx(s, 7.4, 3.42, 4.95, 0.6, "Khớp `raw_code` của mẫu 42 sau chuẩn hóa token.", size=14.5,
    color=BODY, spacing=1.15)
 card(s, M, 4.5, 11.93, 1.95, fill=WHITE)
 tx(s, M + 0.25, 4.65, 11.4, 0.3, "BÊN TRONG MODEL · 3 BƯỚC", size=11.5,
@@ -536,7 +536,7 @@ tx(s, M, 6.55, 11.9, 0.34,
    size=14.5, color=MUTED, italic=True)
 note(s, "Ví dụ thật từ test.csv của Python, mẫu 42. Đầu vào là câu mô tả tiếng Anh; model nhận raw_nl và "
         "temp_nl, sinh Temp-Code 'var0 = int ( hopcode , 16 )', rồi decanonicalize từ slot_map "
-        "{Dec_hopcode: var0} thành 'Dec_hopcode = int(hopcode, 16)' — trùng mã tham chiếu. Nhóm đã chạy "
+        "{Dec_hopcode: var0} thành 'Dec_hopcode = int(hopcode, 16)' — trùng mã tham chiếu sau chuẩn hóa token. Nhóm đã chạy "
         "app.py --smoke_nl với đúng câu này và nhận kết quả trên; đây cũng là mẫu nên dùng khi demo.")
 
 # =========================================================================== 07 việc đã làm
@@ -934,7 +934,7 @@ tx(s, 7.38, 3.88, 4.95, 0.3, "Mã sinh ra:", size=13, color=MUTED, bold=True)
 tx(s, 7.38, 4.22, 4.95, 0.45, "`Dec_hopcode = int(hopcode, 16)`", size=19,
    color=INK, bold=True)
 tx(s, 7.38, 4.92, 4.95, 0.65,
-   "Mã canonical: `var0 = int ( hopcode , 16 )`\nKhớp ground truth của mẫu 42.",
+   "Mã canonical: `var0 = int ( hopcode , 16 )`\nKhớp ground truth mẫu 42 (sau chuẩn hóa token).",
    size=13.5, color=BODY, spacing=1.2)
 card(s, M, 6.05, 11.93, 0.78, fill=SOFT_AMBER, line=None)
 tx(s, M + 0.24, 6.18, 11.45, 0.55,
@@ -943,7 +943,7 @@ tx(s, M + 0.24, 6.18, 11.45, 0.55,
 note(s, "Demo chính chỉ chạy tab Sinh mã: chọn Python, beam_size=2, nhập câu mô tả hoặc chọn mẫu 42 "
         "trong test set, bấm Sinh mã (khoảng 30 giây trên CPU), xem mã canonical, mã sau khôi phục và "
         "ground truth; có thể bấm Kiểm thử cú pháp. Smoke test bằng app.py --smoke_nl với đúng câu này "
-        "cho kết quả Dec_hopcode = int ( hopcode , 16 ), khớp mã tham chiếu. Năm tab còn lại vẫn mở "
+        "cho kết quả Dec_hopcode = int(hopcode, 16), khớp mã tham chiếu sau chuẩn hóa token. Năm tab còn lại vẫn mở "
         "được nếu thầy hỏi nhưng không cần chạy trong phần demo chính.")
 
 # =========================================================================== 21 hạn chế
