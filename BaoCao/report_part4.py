@@ -71,9 +71,10 @@ def chapter6(R):
         "54,67% (N = 305 và 375). Trên Assembly, mô hình xếp thứ hai ở BLEU-4/ROUGE-W nhưng thứ "
         "ba ở EM (sau ExploitGen gốc 66,89% và CodeGPT_Adapted 61,31%). Trên Python, mô hình xếp "
         "thứ hai ở BLEU-4 (sát CodeBERT) nhưng thứ tư ở ROUGE-W/EM, thấp hơn ExploitGen của bài "
-        "báo (75,68 / 70,93). Mức thấp hơn paper phù hợp với việc nhóm dùng "
+        "báo (75,68 / 70,93). Mức thấp hơn paper có thể liên quan tới việc nhóm dùng "
         "`microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT, không có two-stage "
-        "training, và dùng lr 5×10⁻⁵ / batch 16 thay vì 4×10⁻⁵ / batch 32.",
+        "training, và dùng lr 5×10⁻⁵ / batch 16 thay vì 4×10⁻⁵ / batch 32 (các khác biệt này chưa "
+        "được ablation riêng từng yếu tố).",
         "**Minh bạch tái lập:** `metrics_rq1.py` chạy lại tái lập đúng các tệp kết quả đã lưu; "
         "baseline được tính lại từ `post_result` với reference `test.csv` cột `raw_code`, trong "
         "đó ROUGE-W/EM khớp gần Paper Table 4 còn BLEU-4 là NLTK nhóm tự tính (không so trực "
@@ -112,8 +113,9 @@ def chapter6(R):
         "tệp, nhiều ngôn ngữ hay CVE chưa có PoC công khai.",
         "**Khác biệt huấn luyện so với bài báo:** nhóm dùng `microsoft/codebert-base` thay vì "
         "FG-CodeBERT, không có DAPT/TAPT, không có two-stage training, và dùng lr 5×10⁻⁵ / batch "
-        "16 thay vì 4×10⁻⁵ / batch 32. Đây là nguyên nhân chính khiến self thấp hơn ExploitGen "
-        "gốc trên Python (đặc biệt ROUGE-W/EM) và EM trên Assembly.",
+        "16 thay vì 4×10⁻⁵ / batch 32. Đây là những khác biệt có thể góp phần giải thích việc self "
+        "thấp hơn ExploitGen gốc trên Python (đặc biệt ROUGE-W/EM) và EM trên Assembly; báo cáo "
+        "không khẳng định nhân quả vì chưa chạy ablation riêng từng yếu tố.",
         "**Tokenizer Python:** đã pin `tree-sitter==0.21.3` + `code_tokenize==0.2.1` + grammar "
         "`tree-sitter-python v0.21.0`; còn 22/375 snippet không parse được nên giữ nguyên chuỗi "
         "gốc (`TokenizeFail`), khiến EM pipeline 54,67% thấp hơn EM token 55,20% đúng 2 mẫu. "
