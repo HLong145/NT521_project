@@ -151,7 +151,8 @@ def abstract(R: Report):
              ["TC1–TC4", "Bốn tiêu chí đánh giá đồ án của môn học"]],
             "Các từ viết tắt được sử dụng trong báo cáo.", widths=[3.2, 9.5], font_size=10.5, numbered=False)
     R.table(["Ký hiệu", "Tên đầy đủ / nội dung"],
-            [["Hình 2.1", "Kiến trúc ExploitGen tích hợp template canonicalization"],
+            [["Hình 2.1", "Framework of ExploitGen — trích nguyên Fig. 2 từ bài báo gốc [1]"],
+             ["Hình 2.2", "Kiến trúc mô hình chi tiết — trích nguyên Fig. 5 từ bài báo gốc [1]"],
              ["Hình 3.1", "So sánh BLEU-4 / ROUGE-W / EM của 8 mô hình trên Assembly và Python"],
              ["Hình 3.2", "Phân bố nhóm lỗi của ExploitGen tự huấn luyện"],
              ["Hình 4.1", "Thống kê bộ dữ liệu 30 CVE 2024–2026"],
@@ -301,10 +302,22 @@ def chapter2(R: Report):
     R.p("ExploitGen được xây dựng trên nền CodeBERT-base [2] (mã nguồn mở tại "
         "`microsoft/codebert-base`). Mô hình nhận vào ba trường dữ liệu: mô tả gốc `raw_nl` "
         "(source), mô tả canonical `temp_nl` (similarity) và mã canonical `temp_code` (target). "
-        "Kiến trúc gồm các thành phần sau (Hình 2.1):")
-    R.figure("fig_architecture.png",
-             "Kiến trúc ExploitGen tích hợp template canonicalization (vẽ lại theo mô tả bài báo [1]).",
+        "Kiến trúc gồm các thành phần sau (Hình 2.1 và Hình 2.2):")
+    R.figure("paper_fig2_framework.png",
+             "Framework of ExploitGen — trích nguyên Fig. 2 từ bài báo gốc [1] (Yang et al., JSS 197, 2023).",
              width_cm=16.4)
+    R.p("Hình 2.1 cho thấy toàn bộ quy trình gồm ba phần: **(a) Data Processing** — Template Parse "
+        "biến cặp `<NL, CODE>` thành `Temp-Code`, `Raw-NL`, `Temp-NL`; **(b) Model Architecture** — "
+        "hai encoder CodeBERT (Raw Encoder và Temp Encoder), Semantic Attention, Fusion, residual "
+        "và Transformer Decoder; **(c) Model Application** — khi suy luận, Template Parse sinh "
+        "`Raw-NL`, `Temp-NL`, `Slot-map`, mô hình đã huấn luyện sinh `Temp-Code` bằng Beam Search "
+        "rồi khôi phục `Raw-Code`. Hình 2.2 mô tả chi tiết mô hình bên trong: hai encoder cùng khởi "
+        "tạo từ CodeBERT nhưng không chia sẻ trọng số, semantic attention tổng hợp hidden state của "
+        "cả 12 lớp, fusion kết hợp hai biểu diễn và decoder sinh mã từng token.")
+    R.figure("paper_fig5_model.png",
+             "Kiến trúc mô hình chi tiết — trích nguyên Fig. 5 từ bài báo gốc [1]: Raw/Temp Encoder, "
+             "Semantic Attention Layer, Fusion Layer và Transformer Decoder.",
+             width_cm=13.6)
     R.bullets([
         "**Hai bộ mã hóa CodeBERT:** một nhánh mã hóa mô tả gốc `raw_nl` (raw encoder), nhánh thứ "
         "hai nhận cặp `(temp_nl, temp_code)` phục vụ cơ chế chú ý ngữ nghĩa; cả hai khởi tạo từ "

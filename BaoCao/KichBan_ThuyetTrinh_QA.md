@@ -1,32 +1,37 @@
 # Kịch bản thuyết trình & Ngân hàng Q&A — Nhóm 04 (NT521)
 
 > Thời lượng đề xuất: **10–12 phút trình bày + 5–8 phút Q&A**.
-> File slide: `NT521_Nhom04_Slide.pptx` (17 slide). Báo cáo đầy đủ: `NT521_Nhom04_BaoCao.pdf` (38 trang).
+> File slide: `NT521_Nhom04_Slide.pptx` (19 slide). Báo cáo đầy đủ: `NT521_Nhom04_BaoCao.pdf` (39 trang).
 
 ## 1. Phân bổ thời gian
 
 | Slide | Nội dung | Thời lượng gợi ý |
 |---|---|---|
 | 1 | Mở đầu, giới thiệu nhóm | 0:30 |
-| 2–4 | Bối cảnh, phương pháp canonicalization, kiến trúc | 2:00 |
-| 5 | Thiết kế thực nghiệm & phạm vi (RQ1 tái hiện; RQ2/RQ3 chưa làm) | 1:00 |
-| 6–8 | Kết quả RQ1 (Assembly, Python, biểu đồ) | 2:30 |
-| 9–10 | Phân tích lỗi & phát hiện kỹ thuật khi tái lập | 1:15 |
-| 11–12 | Hướng A: bộ CVE 2024–2026, domain shift, zero-shot | 1:30 |
-| 13 | Hướng B1: LLM benchmark DeepSeek V4.1 Flash | 1:00 |
-| 14 | Hướng B2: Validator cú pháp + sandbox | 0:45 |
-| 15 | Demo Streamlit 6 tab (có thể chiếu trực tiếp nếu thời gian cho phép) | 0:45 |
-| 16 | Hạn chế & hướng phát triển | 0:45 |
-| 17 | Kết luận & mời Q&A | 0:30 |
+| 2 | Đặt vấn đề (mô tả gần, mã khai thác xa) | 0:45 |
+| 3 | Phương pháp canonicalization (ví dụ + Fig. 3 từ bài báo) | 1:15 |
+| 4 | Kiến trúc tổng quan — Fig. 2 trích từ bài báo | 1:00 |
+| 5 | Kiến trúc chi tiết — Fig. 5 trích từ bài báo | 1:00 |
+| 6 | Thiết kế thực nghiệm & phạm vi (RQ1 tái hiện; RQ2/RQ3 chưa làm) | 0:45 |
+| 7–9 | Kết quả RQ1 (Assembly, Python, độ tin cậy) | 2:15 |
+| 10–11 | Phân tích lỗi & phát hiện kỹ thuật khi tái lập | 1:15 |
+| 12 | Divider Phần hai — ba hướng mở rộng | 0:15 |
+| 13–14 | Hướng A: bộ CVE 2024–2026, domain shift, zero-shot | 1:30 |
+| 15 | Hướng B1: LLM benchmark DeepSeek V4.1 Flash | 1:00 |
+| 16 | Hướng B2: Validator cú pháp + sandbox | 0:45 |
+| 17 | Demo Streamlit 6 tab (có thể chiếu trực tiếp nếu thời gian cho phép) | 0:45 |
+| 18 | Hạn chế & hướng phát triển | 0:45 |
+| 19 | Kết luận & mời Q&A | 0:30 |
 
 > Ghi chú: mỗi slide đã có speaker notes tương ứng trong file PPTX (chế độ Notes Page / trình bày Presenter View).
+> Slide 3 dùng ví dụ canonicalization và Fig. 3 (token hóa Assembly) trích từ bài báo; slide 4–5 dùng nguyên Fig. 2 và Fig. 5 trích từ PDF bài báo gốc (Yang et al., JSS 197, 2023).
 
 ## 2. Mở đầu & kết thúc (câu mẫu)
 
 **Mở đầu (slide 1):**
 “Kính chào thầy Phan Thế Duy và các bạn. Nhóm 04 gồm bốn thành viên: Nguyễn Hoàng Long, Lâm Tú Lan, Nguyễn Lê Thành Nam và Dương Phạm Trần Nguyên. Hôm nay nhóm trình bày việc tái hiện và mở rộng phương pháp ExploitGen — sinh mã khai thác dựa trên CodeBERT với template augmentation, công bố trên Journal of Systems and Software năm 2023. Trình bày gồm: kết quả tái hiện RQ1 có kiểm chứng, phân tích lỗi, bốn phần mở rộng ở Tiêu chí 4 và bản demo chạy trên CPU. Nhóm cũng nêu thẳng những phần chưa làm được.”
 
-**Kết thúc (slide 17):**
+**Kết thúc (slide 19):**
 “Ba thông điệp nhóm muốn gửi lại: một, RQ1 đã tái hiện có kiểm chứng với số liệu tái lập chính xác — Assembly xếp thứ hai BLEU/ROUGE nhưng thứ ba EM, Python đứng đầu BLEU/ROUGE và thứ hai EM. Hai, giới hạn của phương pháp nằm ở độ dài dữ liệu và ngữ cảnh: PoC CVE mới dài gấp khoảng 45 lần và vượt ngưỡng 64 token nên mô hình thất bại zero-shot. Ba, giá trị của đồ án nằm ở hệ sinh thái đi kèm: bộ CVE 2024–2026, validator hai lớp, benchmark LLM và demo Streamlit sáu tab. Nhóm xin cảm ơn và sẵn sàng nhận câu hỏi.”
 
 ## 3. Ngân hàng Q&A (câu hỏi thường gặp & câu trả lời gợi ý)
@@ -81,4 +86,4 @@
 - **Khi bị hỏi khó về số liệu:** trả lời theo công thức “số liệu — nguồn tệp — tái lập bằng lệnh — hạn chế đã công bố”; mở Phụ lục A của báo cáo nếu cần.
 - **Nếu chưa biết câu trả lời:** “Đây là câu hỏi nhóm chưa có dữ liệu; nhóm xin ghi nhận và trả lời trong báo cáo chỉnh sửa” — không đoán.
 - **Demo:** chuẩn bị sẵn 2 terminal: (1) `..\.venv\Scripts\streamlit.exe run app.py` trong `ExploitGen/`, (2) `..\.venv\Scripts\python.exe app.py --smoke python 0 --beam_size 2` dự phòng nếu Streamlit lỗi thời gian.
-- **Thời lượng:** nếu trễ giờ, gộp slide 8 và 13 (nhấn mạnh bảng, bỏ đọc biểu đồ).
+- **Thời lượng:** nếu trễ giờ, gộp slide 9 và 15 (nhấn mạnh bảng, bỏ đọc biểu đồ).
