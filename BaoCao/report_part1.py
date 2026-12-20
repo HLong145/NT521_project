@@ -403,10 +403,13 @@ def chapter2(R: Report):
         "`nasm -f bin` cho Assembly trong validator, xem Mục 4.3). Đây là tín hiệu bổ trợ vì "
         "các metric bề mặt không đo được tính thực thi của mã.")
     R.p("**Kiểm định Wilcoxon:** bài báo dùng kiểm định dấu hạng Wilcoxon paired trong RQ1 "
-        "(Table 6) để so sánh ExploitGen với ba baseline CodeGPT-adapted, CodeBERT, Transformer. "
-        "`Wilcoxon.py` gốc chỉ tính ROUGE-W/EM từ `raw_result/` và đọc `data/decoder-test.in` "
-        "không có trong repo, nên đồ án không chạy lại kiểm định; báo cáo chỉ trình bày điểm "
-        "trung bình và không tuyên bố ý nghĩa thống kê.")
+        "(Table 6) để so sánh ExploitGen với ba baseline CodeGPT-adapted, CodeBERT, Transformer "
+        "trên cả ba độ đo. `Wilcoxon.py` gốc chỉ tính ROUGE-W/EM cho hai baseline "
+        "CodeGPT-Adapted và CodeBERT từ `result/raw_result/` (thiếu Transformer và BLEU-4 "
+        "so với Table 6); các tệp `data/{encoder,decoder}-test.in/.out` có trong repo nhưng "
+        "môi trường tái lập hiện tại không cài `scipy`/`easy-rouge`/`nltk`, nên đồ án không "
+        "chạy lại kiểm định; báo cáo chỉ trình bày điểm trung bình và không tuyên bố ý nghĩa "
+        "thống kê.")
 
     R.h2("2.5. Các nghiên cứu liên quan")
     R.bullets([
