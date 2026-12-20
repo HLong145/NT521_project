@@ -1,7 +1,7 @@
 # Kịch bản thuyết trình & Ngân hàng Q&A — Nhóm 04 (NT521)
 
 > Thời lượng đề xuất: **10–12 phút trình bày + 5–8 phút Q&A**.
-> File slide: `NT521_Nhom04_Slide.pptx` (19 slide). Báo cáo đầy đủ: `NT521_Nhom04_BaoCao.pdf` (41 trang).
+> File slide: `NT521_Nhom04_Slide.pptx` (19 slide). Báo cáo đầy đủ: `NT521_Nhom04_BaoCao.pdf` (42 trang).
 
 ## 1. Phân bổ thời gian
 

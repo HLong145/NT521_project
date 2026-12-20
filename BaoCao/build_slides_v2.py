@@ -597,7 +597,7 @@ note(s, "Trên Python, mô hình nhóm đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W
         "trực tiếp với BLEU trong paper (Paper Table 4 ghi 91,27).")
 
 # =========================================================================== 09 độ tin cậy
-s = page("Độ tin cậy", "Số của nhóm thấp hơn paper — và có lý do.", 9,
+s = page("Độ tin cậy", "Số của nhóm thấp hơn paper — và có thể do đâu.", 9,
          "Delta so với ExploitGen tính lại từ post_result; BLEU-4 là NLTK nhóm tự tính, ROUGE-W/EM dùng evaluate_list gốc.")
 delta = [["Assembly", "−5,69", "−3,71", "−11,81"],
          ["Python", "−4,99", "−4,99", "−16,26"]]

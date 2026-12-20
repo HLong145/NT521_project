@@ -370,21 +370,21 @@ def chapter2(R: Report):
     R.table(["Câu hỏi", "Nội dung", "Cách đánh giá của bài báo", "Trạng thái đồ án"],
             [["RQ1", "ExploitGen có hiệu quả so với các mô hình sinh mã hiện có trong sinh mã khai "
                      "thác không?", "So sánh BLEU-4, ROUGE-W, EM với 6 baseline trên Assembly và "
-                     "Python; kiểm định Wilcoxon (Table 6)", "✅ Đã tái hiện (Chương 3)"],
+                     "Python; kiểm định Wilcoxon (Table 6)", "Đã tái hiện (Chương 3)"],
              ["RQ2", "ExploitGen đúng cú pháp và ngữ nghĩa ở mức nào?",
               "Phân tích tĩnh cho cú pháp + human evaluation cho ngữ nghĩa (Fig. 9)",
-              "⚠ Một phần: validator cú pháp (Chương 4); chưa có human evaluation"],
+              "Một phần: validator cú pháp (Chương 4); chưa có human evaluation"],
              ["RQ3", "Độ dài mô tả (NL) và mã ảnh hưởng thế nào?",
               "Phân tích ROUGE-W theo các khoảng độ dài NL/mã (Fig. 10)",
-              "⛔ Chưa tái hiện; có phân tích domain shift CVE dài (Mục 4.1)"],
+              "Chưa tái hiện; có phân tích domain shift CVE dài (Mục 4.1)"],
              ["RQ4", "Định dạng đầu vào (raw/template) ảnh hưởng thế nào?",
               "Ablation 4 định dạng Raw→Raw, Raw→Temp, Temp→Temp, Dual→Temp (Table 7)",
-              "⛔ Chưa tái hiện (xem 3.6)"],
+              "Chưa tái hiện (xem 3.6)"],
              ["RQ5", "Semantic Attention và Fusion đóng góp bao nhiêu?",
-              "Ablation 4 tổ hợp SEM/FUS (Table 8)", "⛔ Chưa tái hiện (xem 3.6)"],
+              "Ablation 4 tổ hợp SEM/FUS (Table 8)", "Chưa tái hiện (xem 3.6)"],
              ["RQ6", "Adaptive Pretraining và Two-Stage Training đóng góp gì?",
               "Ablation 4 tổ hợp APT/TST (Table 9)",
-              "⛔ Chưa tái hiện; self dùng `codebert-base` không APT/TST (Chương 3)"]],
+              "Chưa tái hiện; self dùng `codebert-base` không APT/TST (Chương 3)"]],
             "Tóm tắt sáu câu hỏi nghiên cứu của ExploitGen [1] và trạng thái tái hiện.",
             widths=[1.3, 3.7, 4.7, 3.5], font_size=9.4)
 
