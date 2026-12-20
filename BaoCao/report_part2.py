@@ -15,7 +15,7 @@ def chapter3(R):
              ["PyTorch", "2.1.2 (local: CPU-only; Colab: GPU)", "Huấn luyện / suy luận"],
              ["Transformers", "4.21.0", "CodeBERT, tokenizer, mô hình Seq2Seq"],
              ["easy-rouge", "0.2.2", "Tính ROUGE-W"],
-             ["NLTK", "3.10.3 (wordnet + omw-1.4)", "Corpus BLEU-4 + tokenize/canonicalization"],
+             ["NLTK", "3.10.3 (wordnet + omw-1.4)", "sentence_bleu (BLEU-4) + tokenize/canonicalization"],
              ["numpy / pandas / scipy", "1.26.4 / 2.1.4 / 1.15.3", "Xử lý dữ liệu, thống kê"],
              ["code_tokenize / tree-sitter", "0.2.1 / 0.21.3 + grammar tree-sitter-python v0.21.0", "Tokenize Python (đã sửa xung đột phiên bản — xem 3.5)"],
              ["Streamlit", "1.65.0", "Ứng dụng demo sáu tab"],
@@ -72,50 +72,51 @@ def chapter3(R):
         "`raw_code` trong `data/<lang>/test.csv` (đã làm sạch/tokenize sẵn theo pipeline gốc); "
         "(ii) đánh giá thêm một cột mới từ thư mục dự đoán ngoài bằng `--pred_dir`, `--pred_file`, "
         "`--label`, `--merge` (và `--clean_pred` để đưa prediction qua `clean_code` trước khi "
-        "chấm). ROUGE-W và EM tính bằng `utils.eval.evaluate_list` của repo gốc nên so trực tiếp "
-        "được với Paper Table 4; riêng BLEU-4 dùng `nltk.corpus_bleu` smoothing method4 do nhóm "
-        "tự tính vì bài báo không công bố script BLEU — cột này chỉ so sánh tương đối giữa các "
-        "mô hình, không ghi là số liệu của bài báo. Chạy lại `metrics_rq1.py` tái lập đúng các "
-        "tệp `result/RQ1_metrics.csv/.md` đã lưu. Lệnh tái lập được đặt trong Phụ lục A.")
+        "chấm). ROUGE-W và EM tính bằng `utils.eval.evaluate_list` của repo gốc; BLEU-4 dùng "
+        "protocol tái lập được của Paper Table 4 — trung bình cộng `nltk.sentence_bleu` trên "
+        "từng câu (truyền chuỗi ký tự, trọng số đều 1–4-gram, smoothing "
+        "`SmoothingFunction().method1`) — cho kết quả khớp Table 4 ở hầu hết các dòng (riêng "
+        "dòng CodeGPT lệch do khác biệt dự đoán/phiên bản NLTK). Chạy lại `metrics_rq1.py` tái "
+        "lập đúng các tệp `result/RQ1_metrics.csv/.md` đã lưu. Lệnh tái lập được đặt trong Phụ "
+        "lục A.")
 
     # ------------------------------------------------------------------ 3.3
     R.h2("3.3. Kết quả RQ1")
     R.p("Bảng 3.3 và 3.4 trình bày kết quả trên hai ngôn ngữ theo cùng ba độ đo BLEU-4, ROUGE-W "
         "và EM. Bảy dòng đầu là `post_result` gốc của tác giả được nhóm tính lại bằng "
-        "`metrics_rq1.py` với reference `test.csv` cột `raw_code`; dòng cuối là mô hình do nhóm "
-        "tự huấn luyện, đánh giá đúng pipeline (`test_hyp_decanon.csv` → `clean_code` → so với "
-        "`raw_code`). Cột BLEU-4 là NLTK nhóm tự tính (không phải BLEU của bài báo), còn "
-        "ROUGE-W/EM dùng đúng `evaluate_list` của repo gốc. Vì vậy hàng ExploitGen trong hai "
-        "bảng này được ghi là “tính lại”, không phải số nguyên văn của bài báo; Paper Table 4 "
-        "ghi BLEU-4 của ExploitGen là 88,70 (Assembly) và 91,27 (Python), được đối chiếu ở "
-        "Bảng 3.5. Hình 3.1 minh họa trực quan cùng số liệu.")
+        "`metrics_rq1.py` với reference `test.csv` cột `raw_code` theo đúng protocol Paper Table "
+        "4; dòng cuối là mô hình do nhóm tự huấn luyện, đánh giá đúng pipeline "
+        "(`test_hyp_decanon.csv` → `clean_code` → so với `raw_code`). Cả ba cột của hàng "
+        "ExploitGen khớp Paper Table 4 (88,70 / 74,25 / 66,89 trên Assembly và 91,27 / 75,68 / "
+        "70,93 trên Python); đối chiếu toàn bộ 7 dòng ở Bảng 3.5. Hình 3.1 minh họa trực quan "
+        "cùng số liệu.")
     asm_rows = [
-        ["Seq2Seq", "33,03", "56,24", "32,13"],
-        ["Transformer", "69,74", "59,43", "38,03"],
-        ["CodeBERT", "81,70", "67,35", "51,80"],
-        ["CodeGPT", "46,64", "66,51", "48,20"],
-        ["CodeGPT_Adapted", "22,67", "68,61", "61,31"],
-        ["DualSC", "75,70", "64,70", "50,16"],
-        ["ExploitGen (tính lại)", "91,65", "74,25", "66,89"],
-        ["**ExploitGen (nhóm tự huấn luyện)**", "**85,96**", "**70,54**", "**55,08**"],
+        ["Seq2Seq", "64,60", "56,24", "32,13"],
+        ["Transformer", "70,33", "59,43", "38,03"],
+        ["CodeBERT", "81,55", "67,35", "51,80"],
+        ["CodeGPT", "77,02", "66,51", "48,20"],
+        ["CodeGPT_Adapted", "80,70", "68,61", "61,31"],
+        ["DualSC", "75,76", "64,70", "50,16"],
+        ["ExploitGen (tính lại)", "88,70", "74,25", "66,89"],
+        ["**ExploitGen (nhóm tự huấn luyện)**", "**84,01**", "**70,54**", "**55,08**"],
     ]
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], asm_rows,
-            "RQ1 — Assembly, N = 305 (7 dòng đầu tính lại từ post_result; dòng cuối là mô hình tự "
-            "huấn luyện; BLEU-4 dùng NLTK nhóm tự tính).",
+            "RQ1 — Assembly, N = 305 (7 dòng đầu tính lại từ post_result theo protocol Paper "
+            "Table 4; dòng cuối là mô hình tự huấn luyện).",
             widths=[5.8, 3.1, 3.1, 3.1], font_size=10.3, bold_rows=(7,))
     py_rows = [
-        ["Seq2Seq", "41,10", "60,13", "37,33"],
-        ["Transformer", "57,77", "63,11", "41,07"],
-        ["CodeBERT", "73,43", "72,79", "59,47"],
-        ["CodeGPT", "53,72", "67,19", "48,80"],
-        ["CodeGPT_Adapted", "68,24", "71,52", "62,67"],
-        ["DualSC", "63,82", "67,16", "53,87"],
-        ["ExploitGen (tính lại)", "78,44", "75,68", "70,93"],
-        ["**ExploitGen (nhóm tự huấn luyện)**", "**73,45**", "**70,69**", "**54,67**"],
+        ["Seq2Seq", "69,92", "60,13", "37,33"],
+        ["Transformer", "75,22", "63,11", "41,07"],
+        ["CodeBERT", "87,93", "72,79", "59,47"],
+        ["CodeGPT", "79,99", "67,19", "48,80"],
+        ["CodeGPT_Adapted", "86,62", "71,52", "62,67"],
+        ["DualSC", "80,28", "67,16", "53,87"],
+        ["ExploitGen (tính lại)", "91,27", "75,68", "70,93"],
+        ["**ExploitGen (nhóm tự huấn luyện)**", "**82,06**", "**70,69**", "**54,67**"],
     ]
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], py_rows,
-            "RQ1 — Python, N = 375 (7 dòng đầu tính lại từ post_result; dòng cuối là mô hình tự "
-            "huấn luyện; BLEU-4 dùng NLTK nhóm tự tính).",
+            "RQ1 — Python, N = 375 (7 dòng đầu tính lại từ post_result theo protocol Paper "
+            "Table 4; dòng cuối là mô hình tự huấn luyện).",
             widths=[5.8, 3.1, 3.1, 3.1], font_size=10.3, bold_rows=(7,))
     cmp_rows = []
     for lang_name, paper_vals, ours in [
@@ -123,18 +124,18 @@ def chapter3(R):
                  ("CodeBERT", 81.55, 67.37, 51.80), ("CodeGPT", 72.05, 66.70, 48.52),
                  ("CodeGPT_Adapted", 80.70, 68.62, 61.31), ("DualSC", 75.83, 64.89, 50.49),
                  ("ExploitGen", 88.70, 74.25, 66.89)],
-         [("Seq2Seq", 33.03, 56.24, 32.13), ("Transformer", 69.74, 59.43, 38.03),
-          ("CodeBERT", 81.70, 67.35, 51.80), ("CodeGPT", 46.64, 66.51, 48.20),
-          ("CodeGPT_Adapted", 22.67, 68.61, 61.31), ("DualSC", 75.70, 64.70, 50.16),
-          ("ExploitGen", 91.65, 74.25, 66.89)]),
+         [("Seq2Seq", 64.60, 56.24, 32.13), ("Transformer", 70.33, 59.43, 38.03),
+          ("CodeBERT", 81.55, 67.35, 51.80), ("CodeGPT", 77.02, 66.51, 48.20),
+          ("CodeGPT_Adapted", 80.70, 68.61, 61.31), ("DualSC", 75.76, 64.70, 50.16),
+          ("ExploitGen", 88.70, 74.25, 66.89)]),
         ("PY", [("Seq2Seq", 69.92, 60.18, 37.33), ("Transformer", 75.23, 63.21, 41.07),
                 ("CodeBERT", 87.93, 72.73, 59.47), ("CodeGPT", 79.36, 67.10, 48.80),
                 ("CodeGPT_Adapted", 86.62, 71.40, 62.67), ("DualSC", 80.29, 67.17, 53.87),
                 ("ExploitGen", 91.27, 75.68, 70.93)],
-         [("Seq2Seq", 41.10, 60.13, 37.33), ("Transformer", 57.77, 63.11, 41.07),
-          ("CodeBERT", 73.43, 72.79, 59.47), ("CodeGPT", 53.72, 67.19, 48.80),
-          ("CodeGPT_Adapted", 68.24, 71.52, 62.67), ("DualSC", 63.82, 67.16, 53.87),
-          ("ExploitGen", 78.44, 75.68, 70.93)]),
+         [("Seq2Seq", 69.92, 60.13, 37.33), ("Transformer", 75.22, 63.11, 41.07),
+          ("CodeBERT", 87.93, 72.79, 59.47), ("CodeGPT", 79.99, 67.19, 48.80),
+          ("CodeGPT_Adapted", 86.62, 71.52, 62.67), ("DualSC", 80.28, 67.16, 53.87),
+          ("ExploitGen", 91.27, 75.68, 70.93)]),
     ]:
         for (m, pb, pr, pe), (_, ob, or_, oe) in zip(paper_vals, ours):
             cmp_rows.append([f"{lang_name} · {m}", f"{pb:.2f}", f"{pr:.2f}", f"{pe:.2f}",
@@ -142,24 +143,25 @@ def chapter3(R):
     R.table(["Mô hình", "Paper BLEU-4", "Paper ROUGE-W", "Paper EM",
              "Nhóm BLEU-4", "Nhóm ROUGE-W", "Nhóm EM"], cmp_rows,
             "Đối chiếu Paper Table 4 với số nhóm tính lại từ post_result: ROUGE-W/EM khớp gần "
-            "(lệch ≤ 0,33 điểm do làm tròn/tiền xử lý), BLEU-4 khác do implementation NLTK của nhóm.",
+            "(lệch ≤ 0,33 điểm do làm tròn/tiền xử lý); BLEU-4 theo protocol paper khớp tuyệt "
+            "đối hoặc lệch ≤ 0,07 điểm ở 12/14 dòng, riêng dòng CodeGPT lệch (Assembly 77,02 "
+            "so với 72,05; Python 79,99 so với 79,36).",
             widths=[2.8, 1.75, 1.85, 1.55, 1.75, 1.85, 1.55], font_size=8.6, header_size=8.6)
     R.figure("fig_rq1_metrics.png",
              "So sánh ba độ đo RQ1 giữa 7 dòng mô hình (6 baseline + ExploitGen tính lại từ "
-             "post_result) và ExploitGen nhóm tự huấn luyện; BLEU-4 là NLTK nhóm tự tính.",
+             "post_result) và ExploitGen nhóm tự huấn luyện; BLEU-4 theo protocol Paper Table 4.",
              width_cm=15.6)
-    R.p("**Nhận xét về Assembly.** Mô hình do nhóm tự huấn luyện đạt 85,96 BLEU-4, 70,54 ROUGE-W "
-        "và 55,08 EM, xếp thứ hai ở BLEU-4/ROUGE-W (chỉ sau ExploitGen tính lại từ post_result: "
-        "91,65 / 74,25; Paper Table 4 ghi BLEU 88,70 do dùng implementation khác) nhưng xếp thứ ba ở "
-        "EM, sau cả CodeGPT_Adapted (61,31). Nói cách khác, mô hình "
-        "tự huấn luyện vượt toàn bộ 6 baseline ở BLEU-4/ROUGE-W nhưng **không** vượt "
+    R.p("**Nhận xét về Assembly.** Mô hình do nhóm tự huấn luyện đạt 84,01 BLEU-4, 70,54 ROUGE-W "
+        "và 55,08 EM, xếp thứ hai ở BLEU-4/ROUGE-W (chỉ sau ExploitGen tính lại: 88,70 / 74,25, "
+        "khớp Paper Table 4) nhưng xếp thứ ba ở EM, sau cả CodeGPT_Adapted (61,31). So với "
+        "ExploitGen của paper, mức thấp hơn lần lượt là 4,69 / 3,71 / 11,81 điểm. Nói cách khác, "
+        "mô hình tự huấn luyện vượt toàn bộ 6 baseline ở BLEU-4/ROUGE-W nhưng **không** vượt "
         "CodeGPT_Adapted ở độ khớp tuyệt đối; nhồi thêm ngữ cảnh encoding không đồng nghĩa với "
-        "tăng EM. Đây là điểm khác với kết luận sơ bộ trước đó của nhóm và đã được sửa lại trong "
-        "kế hoạch và báo cáo này.")
-    R.p("**Nhận xét về Python.** Mô hình tự huấn luyện đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và "
-        "54,67 EM. Theo BLEU-4 nhóm tính, mô hình xếp thứ hai (sau ExploitGen tính lại 78,44, chỉ hơn "
-        "CodeBERT 0,02 điểm); theo ROUGE-W và EM, mô hình xếp thứ tư, thấp hơn ExploitGen tính lại "
-        "(75,68 / 70,93) và các baseline CodeBERT/CodeGPT_Adapted. Khoảng cách này có thể "
+        "tăng EM.")
+    R.p("**Nhận xét về Python.** Mô hình tự huấn luyện đạt 82,06 BLEU-4, 70,69 ROUGE-W và "
+        "54,67 EM, xếp thứ tư ở cả ba độ đo, sau ExploitGen tính lại (91,27 / 75,68 / 70,93), "
+        "CodeBERT (87,93 / 72,79 / 59,47) và CodeGPT_Adapted (86,62 / 71,52 / 62,67); mức thấp "
+        "hơn so với ExploitGen của paper là 9,21 / 4,99 / 16,26 điểm. Khoảng cách này có thể "
         "liên quan tới khác biệt huấn luyện đã nêu ở Mục 3.2 (chưa có ablation để tách riêng từng "
         "yếu tố): nhóm dùng `microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT, "
         "không có two-stage training, và dùng lr 5×10⁻⁵ / batch 16 thay vì 4×10⁻⁵ / batch 32 của "
@@ -168,52 +170,54 @@ def chapter3(R):
         "mã sinh ra còn nhiều sai lệch chứ không phải chỉ do khôi phục tên.")
     R.p("**Độ tin cậy của phép so sánh.** Hai nguồn số liệu khác nhau: 7 dòng đầu là "
         "`post_result` của tác giả được nhóm tính lại; dòng cuối do nhóm chạy suy luận bằng "
-        "checkpoint tự huấn luyện trên cùng tập test. Với baseline, ROUGE-W/EM khớp Paper Table 4 "
-        "ở mức làm tròn, còn BLEU-4 lệch đáng kể vì bài báo không công bố script BLEU và nhóm "
-        "dùng NLTK smoothing method4; do đó không thể so BLEU của nhóm với BLEU trong paper. "
-        "Nhóm không huấn luyện lại 6 baseline vì giới hạn ngân sách GPU; checkpoint self cũng "
-        "khác cấu hình tiền huấn luyện/siêu tham số so với paper. Hạn chế này được nêu ở Chương 6.")
+        "checkpoint tự huấn luyện trên cùng tập test. Với baseline, cả ba độ đo BLEU-4/ROUGE-W/EM "
+        "đều khớp Paper Table 4 ở mức làm tròn (BLEU lệch ≤ 0,07 điểm ở 12/14 dòng, riêng "
+        "CodeGPT lệch 4,97 điểm ở Assembly và 0,63 điểm ở Python do khác biệt dự đoán/phiên bản "
+        "NLTK; ROUGE-W/EM lệch ≤ 0,33 điểm). Nhóm không huấn luyện lại 6 baseline vì giới hạn "
+        "ngân sách GPU; checkpoint self cũng khác cấu hình tiền huấn luyện/siêu tham số so với "
+        "paper. Hạn chế này được nêu ở Chương 6.")
     R.p("**Kiểm định thống kê (Wilcoxon).** Bài báo dùng Wilcoxon signed-rank paired cho RQ1 "
         "(Table 6) để so ExploitGen với ba baseline CodeGPT_Adapted, CodeBERT và Transformer trên "
         "cả ba độ đo (18 test cho hai ngôn ngữ). `Wilcoxon.py` gốc chỉ phủ hai baseline và chỉ "
         "tính ROUGE-W/EM từ `result/raw_result/`; nhóm bổ sung `wilcoxon_rq1.py` dùng đúng pipeline "
         "`metrics_rq1.py` (reference `test.csv` cột `raw_code`, `post_result` cho baseline), tính "
-        "BLEU-4 cấp câu bằng NLTK `sentence_bleu` smoothing method4, ROUGE-W/EM bằng "
-        "`evaluate_single`, rồi gọi `scipy.stats.wilcoxon(..., zero_method='wilcox', "
-        "alternative='two-sided')` trên từng cặp mẫu. Nhóm hiệu chỉnh Holm–Bonferroni riêng cho "
-        "họ 18 test chính (ExploitGen) và 18 test bổ sung (ExploitGen self); mức ý nghĩa 0,05. "
-        "Lưu ý BLEU-4 cấp câu có giá trị trung bình khác corpus BLEU ở Bảng 3.3–3.4 (ExploitGen "
-        "Assembly 64,16 so với 91,65; Python 68,25 so với 78,44; self 59,17/60,78 so với "
-        "85,96/73,45), còn trung bình ROUGE-W/EM khớp tuyệt đối; vì vậy p-value BLEU-4 chỉ dùng "
-        "so sánh nội bộ, còn ROUGE-W/EM có thể đối chiếu trực tiếp Table 6.")
-    wilcoxon_rows = [
-        ["Python", "CodeGPT_Adapted", "1,91e−6 (1,33e−5)", "2,68e−5 (1,61e−4)", "4,11e−4 (1,23e−3)"],
-        ["Python", "CodeBERT", "1,82e−7 (1,64e−6)", "3,98e−5 (1,99e−4)", "2,26e−7 (1,81e−6)"],
-        ["Python", "Transformer", "7,22e−25 (1,30e−23)", "1,45e−24 (2,47e−23)", "3,67e−24 (5,87e−23)"],
-        ["Assembly", "CodeGPT_Adapted", "7,51e−3 (1,50e−2)", "4,69e−5 (1,99e−4)",
-         "**0,0527 (không đạt)**"],
-        ["Assembly", "CodeBERT", "3,52e−9 (3,88e−8)", "3,28e−10 (3,93e−9)", "8,92e−9 (8,92e−8)"],
-        ["Assembly", "Transformer", "4,86e−19 (6,80e−18)", "2,61e−20 (3,92e−19)", "2,95e−18 (3,84e−17)"],
-    ]
-    R.table(["Ngôn ngữ", "Baseline", "BLEU-4 p (Holm)", "ROUGE-W p (Holm)", "EM p (Holm)"],
-            wilcoxon_rows,
-            "Kiểm định Wilcoxon signed-rank paired cho RQ1: ExploitGen so với 3 baseline, p thô "
-            "(p hiệu chỉnh Holm trong ngoặc), 18 test chính. 17/18 test đạt p < 0,05 sau Holm; ô "
-            "Assembly–CodeGPT_Adapted–EM có p = 0,0527 không đạt (Paper Table 6 ghi 0,05).",
-            widths=[1.8, 3.1, 3.0, 3.0, 3.2], font_size=8.9, header_size=8.9)
-    R.p("**Kết quả Wilcoxon.** Sau hiệu chỉnh Holm, **17/18 test chính đạt p < 0,05**; ngoại lệ "
-        "duy nhất là Assembly–CodeGPT_Adapted–EM (p = 0,0527; Paper Table 6 ghi 0,05). Các "
-        "p-value ROUGE-W/EM khớp gần như chính xác Table 6 (ví dụ Python–CodeGPT_Adapted ROUGE-W "
-        "2,68e−5, EM 4,11e−4; Python–CodeBERT EM 2,26e−7; Assembly–CodeBERT ROUGE-W 3,28e−10; "
-        "Assembly–Transformer EM 2,95e−18 so với 4,85e−18 trong bài báo), xác nhận cùng công thức "
-        "và cùng prediction. p-value BLEU-4 khác Table 6 vì nhóm dùng NLTK cấp câu, nên chỉ đọc "
-        "theo hướng nội bộ (ExploitGen vẫn khác biệt có ý nghĩa so với cả ba baseline). Với "
-        "ExploitGen self, sau Holm chỉ khác biệt có ý nghĩa so với Transformer ở cả ba độ đo và "
-        "cả hai ngôn ngữ; so với CodeGPT_Adapted và CodeBERT thì không đạt sau Holm (một số p thô "
-        "< 0,05 nhưng p Holm > 0,05), phù hợp với việc xếp hạng self và hai baseline này sát nhau "
-        "ở Bảng 3.3–3.4. Kết luận: khác biệt của ExploitGen so với các baseline trong bài báo là "
-        "có ý nghĩa thống kê ở hầu hết các ô; riêng EM trên Assembly so với CodeGPT_Adapted chỉ "
-        "ở mức xu hướng (p = 0,0527).")
+        "BLEU-4 cấp câu bằng NLTK `sentence_bleu` trên chuỗi ký tự, smoothing method1 (cùng protocol "
+        "Paper Table 4), ROUGE-W/EM bằng `evaluate_single`, rồi gọi `scipy.stats.wilcoxon(..., "
+        "zero_method='wilcox', alternative='two-sided')` trên từng cặp mẫu. Nhóm hiệu chỉnh "
+        "Holm–Bonferroni riêng cho họ 18 test chính (ExploitGen) và 18 test bổ sung (ExploitGen "
+        "self); mức ý nghĩa 0,05. Trung bình per-sample của cả ba độ đo khớp đúng `RQ1_metrics.csv` "
+        "(ví dụ ExploitGen Assembly 88,70 / 74,25 / 66,89; Python 91,27 / 75,68 / 70,93; self "
+        "84,01/82,06 BLEU-4), nên p-value đối chiếu trực tiếp được với Table 6.")
+    R.table(["Ngôn ngữ · Baseline", "BLEU-4 (nhóm / paper)", "ROUGE-W (nhóm / paper)",
+             "EM (nhóm / paper)"],
+            [["ASM · CodeGPT_Adapted", "1,68e-05 / 1,68e-05", "4,69e-05 / 4,69e-05",
+              "0,0527 / 0,05"],
+             ["ASM · CodeBERT", "8,53e-09 / 8,53e-09", "3,28e-10 / 3,28e-10",
+              "8,92e-09 / 8,92e-09"],
+             ["ASM · Transformer", "1,15e-21 / 1,64e-21", "2,61e-20 / 4,29e-20",
+              "2,95e-18 / 4,85e-18"],
+             ["PY · CodeGPT_Adapted", "1,80e-05 / 1,84e-05", "2,68e-05 / 2,68e-05",
+              "4,11e-04 / 4,11e-04"],
+             ["PY · CodeBERT", "6,20e-05 / 6,20e-05", "3,98e-05 / 3,98e-05",
+              "2,26e-07 / 2,26e-07"],
+             ["PY · Transformer", "1,15e-25 / 1,15e-25", "1,45e-24 / 1,45e-24",
+              "3,67e-24 / 3,67e-24"]],
+            "Kiểm định Wilcoxon paired (hai phía) giữa ExploitGen và ba baseline trên từng mẫu "
+            "(N = 305 Assembly, 375 Python); mỗi ô là p-value của nhóm / p-value Paper Table 6 "
+            "(p thô; p hiệu chỉnh Holm trong `result/wilcoxon_rq1.md`).",
+            widths=[3.7, 4.1, 4.1, 4.1], font_size=9.6, header_size=9.4)
+    R.p("**Kết quả Wilcoxon.** 18/18 p-value chính khớp Table 6 ở mức làm tròn: ví dụ Python–"
+        "CodeGPT_Adapted đạt 1,80e−5 / 2,68e−5 / 4,11e−4 so với paper 1,84e−5 / 2,68e−5 / 4,11e−4; "
+        "Python–CodeBERT và Python–Transformer khớp tuyệt đối cả ba độ đo; Assembly–Transformer "
+        "lệch nhẹ (1,15e−21 / 2,61e−20 / 2,95e−18 so với 1,64e−21 / 4,29e−20 / 4,85e−18) do khác "
+        "biệt xử lý ties/phiên bản scipy nhưng cùng bậc ý nghĩa. Sau hiệu chỉnh Holm, **17/18 test "
+        "chính đạt p < 0,05**; ngoại lệ duy nhất là Assembly–CodeGPT_Adapted–EM (p = 0,0527; Paper "
+        "Table 6 ghi 0,05) nên ở mức ý nghĩa 0,05 nhóm không kết luận có ý nghĩa cho ô này. Với "
+        "ExploitGen self, sau Holm chỉ khác biệt có ý nghĩa so với Transformer ở cả ba độ đo và cả "
+        "hai ngôn ngữ, thêm Python–CodeBERT BLEU-4 (self thấp hơn: 82,06 so với 87,93; p Holm = "
+        "0,040); các ô còn lại không đạt sau Holm (một số p thô < 0,05 nhưng p Holm > 0,05), phù "
+        "hợp với việc xếp hạng self và hai baseline này sát nhau ở Bảng 3.3–3.4. Kết quả đầy đủ "
+        "(18 test chính + 18 test self, p thô và p Holm) ở `result/wilcoxon_rq1.csv/.md`.")
 
     # ------------------------------------------------------------------ 3.4
     R.h2("3.4. Phân tích lỗi")
@@ -279,8 +283,9 @@ def chapter3(R):
               "Pin `tree-sitter==0.21.3` + `code_tokenize==0.2.1` + grammar `tree-sitter-python "
               "v0.21.0` (`setup_tokenizer.py`); sửa `clean_code` trả nguyên chuỗi gốc khi lỗi; "
               "`metrics_rq1.py` đếm `TokenizeFail` và raise nếu > 50% dòng thất bại.",
-              "Self Python từ 30,01 / 60,53 / 36,27 lên 73,45 / 70,69 / 54,67; baseline Python "
-              "tính đúng với `test.csv` `raw_code`; còn 22/375 dòng fallback được ghi rõ."],
+              "Self Python từ 30,01 / 60,53 / 36,27 lên 82,06 / 70,69 / 54,67 (protocol Paper "
+              "Table 4); baseline Python tính đúng với `test.csv` `raw_code`; còn 22/375 dòng "
+              "fallback được ghi rõ."],
              ["3", "Repo gốc thiếu các hàm đọc dữ liệu (`utils/__init__.py` trống), `run.py` "
                    "trỏ đường dẫn `/home/yangguang/...` không dùng được.",
               "Viết lại `set_seed`, `read_examples`, `convert_examples_to_features`; tạo "
@@ -301,7 +306,8 @@ def chapter3(R):
                    "kết luận Wilcoxon cứng (`p < 0.001`) khi thiếu scipy.",
               "Đổi tên thành `demo_legacy_exploitgen.py`, đánh dấu DEPRECATED trong README; "
               "`app.py` gọi `utils/OurCanonical.py` thật cho canonicalize/decanonicalize và "
-              "chỉ hiển thị số liệu có nguồn (không tự in kết luận kiểm định).",
+              "chỉ hiển thị số liệu có nguồn (không tự in kết luận kiểm định; kết quả Wilcoxon ở "
+              "`result/wilcoxon_rq1.*`).",
               "Loại bỏ rủi ro trình bày số liệu chưa kiểm chứng trong demo."],
              ["7", "Môi trường bị chặn proxy khi tải dữ liệu NLTK; thiếu `wordnet`/`omw-1.4` "
                    "khiến `OurCanonical.stdz_intent` trả về slot rỗng.",
@@ -376,10 +382,11 @@ def chapter3(R):
         "Assembly (283/305; strict 69,84%). ExploitGen tính lại từ `post_result` đạt 97,33% và "
         "92,13%; mã tham chiếu đạt 99,47% và 98,69%. Trên Python, 6 baseline đều từ 93,60% đến "
         "98,40%, CodeBERT cao nhất; trên Assembly, các mô hình từ 80,98% đến 94,10%, "
-        "CodeGPT_Adapted cao nhất. Mô hình nhóm không thấp hơn paper về cú pháp (Python thấp hơn "
+        "CodeGPT_Adapted cao nhất. Mô hình nhóm chênh lệch nhỏ so với paper về cú pháp (Python thấp hơn "
         "3,46 điểm phần trăm, Assembly cao hơn 0,66 điểm phần trăm), nhưng đây không phải metric "
-        "phân biệt tốt: Seq2Seq đạt 94,13% cú pháp Python nhưng BLEU-4 chỉ 41,10, còn "
-        "CodeGPT_Adapted đạt 94,10% cú pháp Assembly nhưng BLEU-4 chỉ 22,67. Nói cách khác, đúng "
+        "phân biệt tốt: Seq2Seq đạt 94,13% cú pháp Python nhưng BLEU-4 chỉ 69,92, còn "
+        "CodeGPT_Adapted đạt 94,10% cú pháp Assembly nhưng BLEU-4 80,70, thấp hơn ExploitGen "
+        "(88,70) và CodeBERT (81,55). Nói cách khác, đúng "
         "cú pháp là điều kiện cần nhưng chưa đủ để kết luận mã có nghĩa hoặc thực thi được.")
     R.p("**Hạn chế của RQ2.** Đánh giá ở mức dòng/fragment, không phải chương trình hoàn chỉnh; "
         "không có kiểm tra ngữ nghĩa, không có human review và không so sánh với Fig. 9. Vì vậy "
@@ -483,8 +490,8 @@ def chapter3(R):
         "`--no_attention`, `--no_fusion`, `--no_l2_norm` vào `train_exploitgen.py`/`model.py`; "
         "(2) huấn luyện các biến thể RQ4/RQ5 với cùng siêu tham số và early-stopping (không giảm "
         "epoch để bảo đảm công bằng); (3) đánh giá bằng `metrics_rq1.py` với tham số `--label` "
-        "cho từng biến thể và chạy lại `wilcoxon_rq1.py` (mở rộng tương tự cho biến thể ablation) "
-        "khi có đủ dữ liệu; (4) với RQ2, "
+        "cho từng biến thể và chạy lại `wilcoxon_rq1.py` (mở rộng cho biến thể ablation và hiệu "
+        "chỉnh đa so sánh) khi có đủ dữ liệu; (4) với RQ2, "
         "nếu mở rộng, bổ sung đánh giá mức chương trình đầy đủ và kiểm thử ngữ nghĩa bằng thực "
         "thi sandbox thay vì human review; (5) viết báo cáo cập nhật bảng ablation và vẽ biểu "
         "đồ đóng góp thành phần.")

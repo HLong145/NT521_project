@@ -56,8 +56,8 @@ def chapter5(R):
             "Kết quả kiểm thử tự động và smoke test ứng dụng demo.", widths=[4.6, 9.8], font_size=10)
     R.p("Toàn bộ lệnh tái lập RQ1, phân tích lỗi, thu thập CVE, benchmark LLM và validator được "
         "liệt kê ở Phụ lục A. Kho mã còn có `README.md` mô tả từng chức năng cùng lưu ý rủi ro "
-        "trình bày số liệu: ứng dụng chỉ hiển thị kết quả có tệp nguồn trong `result/`, không in "
-        "giá trị Wilcoxon khi chưa chạy kiểm định thực sự.")
+        "trình bày số liệu: ứng dụng chỉ hiển thị kết quả có tệp nguồn trong `result/`; kết quả "
+        "kiểm định Wilcoxon đã chạy lại nằm ở `result/wilcoxon_rq1.*`.")
 
 
 def chapter6(R):
@@ -68,22 +68,26 @@ def chapter6(R):
         "đồng thời xây dựng được bộ công cụ mở rộng bao gồm dữ liệu, đánh giá, validator và demo:")
     R.bullets([
         "**Tái hiện RQ1:** checkpoint tự huấn luyện trên Google Colab cho hai ngôn ngữ; kết quả "
-        "Assembly 85,96 / 70,54 / 55,08% (BLEU-4 / ROUGE-W / EM) và Python 73,45 / 70,69 / "
+        "Assembly 84,01 / 70,54 / 55,08% (BLEU-4 / ROUGE-W / EM) và Python 82,06 / 70,69 / "
         "54,67% (N = 305 và 375). Trên Assembly, mô hình xếp thứ hai ở BLEU-4/ROUGE-W nhưng thứ "
         "ba ở EM (sau ExploitGen gốc 66,89% và CodeGPT_Adapted 61,31%). Trên Python, mô hình xếp "
-        "thứ hai ở BLEU-4 (sát CodeBERT) nhưng thứ tư ở ROUGE-W/EM, thấp hơn ExploitGen của bài "
-        "báo (75,68 / 70,93). Mức thấp hơn paper có thể liên quan tới việc nhóm dùng "
+        "thứ tư ở cả ba độ đo, thấp hơn ExploitGen của bài báo (91,27 / 75,68 / 70,93) và các "
+        "baseline CodeBERT/CodeGPT_Adapted. Mức thấp hơn paper có thể liên quan tới việc nhóm dùng "
         "`microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT, không có two-stage "
         "training, và dùng lr 5×10⁻⁵ / batch 16 thay vì 4×10⁻⁵ / batch 32 (các khác biệt này chưa "
         "được ablation riêng từng yếu tố).",
         "**Minh bạch tái lập:** `metrics_rq1.py` chạy lại tái lập đúng các tệp kết quả đã lưu; "
-        "baseline được tính lại từ `post_result` với reference `test.csv` cột `raw_code`, trong "
-        "đó ROUGE-W/EM khớp gần Paper Table 4 còn BLEU-4 là NLTK nhóm tự tính (không so trực "
-        "tiếp với BLEU của paper); cột (self) có ghi nguồn và dùng `--clean_pred`.",
+        "baseline được tính lại từ `post_result` với reference `test.csv` cột `raw_code` theo "
+        "đúng protocol Paper Table 4 (cả BLEU-4, ROUGE-W, EM khớp Table 4 ở mức làm tròn, riêng "
+        "dòng CodeGPT lệch nhỏ); kiểm định Wilcoxon paired cũng được chạy lại bằng "
+        "`wilcoxon_rq1.py` (18 test chính + 18 test self, hiệu chỉnh Holm) và khớp Paper Table 6 "
+        "ở cả ba độ đo (`result/wilcoxon_rq1.*`); cột (self) có ghi nguồn và dùng `--clean_pred`.",
         "**Kiểm định Wilcoxon RQ1:** `wilcoxon_rq1.py` chạy đủ 18 test chính (ExploitGen vs 3 "
         "baseline × 3 độ đo × 2 ngôn ngữ) theo Table 6 và 18 test bổ sung cho self; 17/18 test "
         "chính đạt p < 0,05 sau hiệu chỉnh Holm (ngoại lệ Assembly–CodeGPT_Adapted–EM p = 0,0527, "
-        "paper ghi 0,05); p ROUGE-W/EM khớp Table 6 còn p BLEU-4 dùng NLTK cấp câu nên chỉ so nội bộ.",
+        "paper ghi 0,05); p-value cả ba độ đo khớp Table 6 ở mức làm tròn (lệch nhỏ ở "
+        "Assembly–Transformer do ties/scipy); với self, sau Holm chỉ khác biệt có ý nghĩa so với "
+        "Transformer (cả ba độ đo, hai ngôn ngữ) và Python–CodeBERT BLEU-4 (self thấp hơn).",
         "**RQ2 (phần tự động) — độ đúng cú pháp:** `rq2_syntax.py` kiểm tra toàn bộ prediction "
         "của 6 baseline + ExploitGen + ExploitGen (self) + mã tham chiếu trên hai ngôn ngữ. "
         "ExploitGen self đạt 93,87% Python và 92,79% Assembly (fragment-tolerant; strict "
@@ -100,10 +104,10 @@ def chapter6(R):
         "**Khắc phục lỗi kỹ thuật:** sửa hard-code CUDA để suy luận CPU; sửa thứ tự tham số "
         "`evaluate_list` trong `model.py`; pin `tree-sitter==0.21.3` + grammar "
         "`tree-sitter-python v0.21.0` để tokenizer Python chạy thật, đếm `TokenizeFail` và sửa "
-        "số self Python từ 30,01 / 60,53 / 36,27 lên 73,45 / 70,69 / 54,67.",
+        "số self Python từ 30,01 / 60,53 / 36,27 lên 82,06 / 70,69 / 54,67.",
         "**Bốn sản phẩm TC4:** bộ 30 CVE 2024–2026 (25/30 mới 2025–2026) + đánh giá OOD; "
-        "benchmark LLM DeepSeek V4.1 Flash (Python-50 kết quả trộn lẫn; CVE syntax-valid 100% "
-        "nhưng EM 0%); validator hai lớp; ứng dụng Streamlit 6 tab.",
+        "benchmark LLM DeepSeek V4.1 Flash (Python-50 DeepSeek vượt ở cả bốn chỉ số; CVE BLEU-4 "
+        "6,64, syntax-valid 100% nhưng EM 0%); validator hai lớp; ứng dụng Streamlit 6 tab.",
         "**Tính trung thực:** các hạn chế và phần chưa làm (RQ4–RQ6 và phần ngữ nghĩa của RQ2) "
         "được nêu rõ, không suy diễn quá mức từ metric bề mặt; demo không hiển thị số liệu chưa "
         "kiểm chứng.",
@@ -132,21 +136,25 @@ def chapter6(R):
         "76,8% Python và 56,07% Assembly; checker fragment-tolerant của RQ2 cho 93,87%/92,79%); "
         "sandbox chưa được kiểm định an toàn chuyên sâu (chỉ tắt mạng, giới hạn tài nguyên cơ bản).",
         "**Kiểm định thống kê:** 17/18 test chính đạt p < 0,05 sau Holm; ô "
-        "Assembly–CodeGPT_Adapted–EM có p = 0,0527 không đạt (paper ghi 0,05). p-value BLEU-4 dùng "
-        "NLTK `sentence_bleu` cấp câu (trung bình khác corpus BLEU ở Bảng 3.3–3.4) nên không so "
-        "trực tiếp với Table 6; với ExploitGen self, sau Holm chỉ khác biệt có ý nghĩa so với "
-        "Transformer nên chưa đủ để khẳng định self hơn CodeBERT/CodeGPT_Adapted.",
+        "Assembly–CodeGPT_Adapted–EM có p = 0,0527 không đạt (paper ghi 0,05). p-value cả ba độ "
+        "đo khớp Table 6 ở mức làm tròn (lệch nhỏ ở Assembly–Transformer do ties/scipy); với "
+        "ExploitGen self, sau Holm chỉ khác biệt có ý nghĩa so với Transformer ở cả ba độ đo và "
+        "hai ngôn ngữ, thêm Python–CodeBERT BLEU-4 (self thấp hơn: 82,06 so với 87,93; p Holm = "
+        "0,040), nên chưa đủ để khẳng định self hơn CodeBERT/CodeGPT_Adapted.",
         "**Kích thước dữ liệu mở rộng nhỏ:** 30 CVE và 50 mẫu Python con; chưa gồm PoC nhiều "
         "tệp, nhiều ngôn ngữ hay CVE chưa có PoC công khai.",
         "**Khác biệt huấn luyện so với bài báo:** nhóm dùng `microsoft/codebert-base` thay vì "
         "FG-CodeBERT, không có DAPT/TAPT, không có two-stage training, và dùng lr 5×10⁻⁵ / batch "
         "16 thay vì 4×10⁻⁵ / batch 32. Đây là những khác biệt có thể góp phần giải thích việc self "
-        "thấp hơn ExploitGen gốc trên Python (đặc biệt ROUGE-W/EM) và EM trên Assembly; báo cáo "
-        "không khẳng định nhân quả vì chưa chạy ablation riêng từng yếu tố.",
+        "thấp hơn ExploitGen gốc trên cả ba độ đo ở Python (đặc biệt EM) và BLEU-4/ROUGE-W/EM ở "
+        "Assembly; báo cáo không khẳng định nhân quả vì chưa chạy ablation riêng từng yếu tố.",
         "**Tokenizer Python:** đã pin `tree-sitter==0.21.3` + `code_tokenize==0.2.1` + grammar "
         "`tree-sitter-python v0.21.0`; còn 22/375 snippet không parse được nên giữ nguyên chuỗi "
-        "gốc (`TokenizeFail`), khiến EM pipeline 54,67% thấp hơn EM token 55,20% đúng 2 mẫu. "
-        "BLEU-4 là implementation NLTK của nhóm, không so trực tiếp được với BLEU trong paper.",
+        "gốc (`TokenizeFail`), khiến EM pipeline 54,67% thấp hơn EM token 55,20% đúng 2 mẫu.",
+        "**Sai lệch nhỏ ở một số ô tham chiếu:** dòng CodeGPT lệch BLEU-4 so với Paper Table 4 "
+        "(77,02 so với 72,05 ở Assembly; 79,99 so với 79,36 ở Python) và p-value Wilcoxon của "
+        "Assembly Transformer lệch nhẹ do khác biệt xử lý ties/phiên bản scipy, dù cùng mức ý "
+        "nghĩa thống kê.",
     ])
     R.h2("6.3. Hướng phát triển")
     R.bullets([
@@ -156,8 +164,7 @@ def chapter6(R):
         "hơn hoặc phân tích thêm domain shift; mở rộng RQ2 từ cú pháp sang đánh giá ngữ "
         "nghĩa/thực thi tự động trong sandbox (không cần human review); mở rộng kiểm định "
         "Wilcoxon cho các biến thể ablation và hiệu chỉnh đa so sánh; trả lời trọn vẹn câu hỏi "
-        "về đóng góp của template, attention/fusion và chiến " 
-        "lược huấn luyện.",
+        "về đóng góp của template, attention/fusion và chiến lược huấn luyện.",
         "**Kiến trúc hybrid LLM – template – validator:** dùng LLM sinh mã dài, chuẩn hóa/ghép "
         "template cho phần cấu trúc, rồi validator hai lớp lọc; có thể thêm cơ chế truy hồi "
         "(RAG) mẫu tương tự từ Exploit-DB.",
@@ -236,10 +243,10 @@ def appendices(R):
            "   --pred_file test_hyp_decanon.csv --clean_pred --label \"ExploitGen (self)\" --merge\n"
            "# Tái lập decanonicalize batch từ test_hyp.csv (cần đủ spaCy/NLTK/astor/words2num)\n"
            "..\\.venv\\Scripts\\python.exe decanonicalize_batch.py\n\n"
-           "# 2b. RQ2 (kiểm tra cú pháp tự động, không human review) + RQ3 (độ dài NL/mã)\n"
+           "# 2a. RQ2 (kiểm tra cú pháp tự động, không human review) + RQ3 (độ dài NL/mã)\n"
            "..\\.venv\\Scripts\\python.exe rq2_syntax.py\n"
            "..\\.venv\\Scripts\\python.exe rq3_length.py\n\n"
-           "# 2c. Wilcoxon RQ1 (18 test chính + 18 test self, hiệu chỉnh Holm)\n"
+           "# 2b. Wilcoxon RQ1 (18 test chính + 18 test self, hiệu chỉnh Holm)\n"
            "..\\.venv\\Scripts\\python.exe wilcoxon_rq1.py\n\n"
            "# 3. Phân tích lỗi\n"
            "..\\.venv\\Scripts\\python.exe error_analysis.py\n\n"
@@ -270,7 +277,8 @@ def appendices(R):
             [["`ExploitGen/model.py`", "Kiến trúc Seq2Seq/ExploitGen trên CodeBERT (đã sửa hard-code CUDA)"],
              ["`ExploitGen/train_exploitgen.py`", "Script huấn luyện CLI (early-stop, grad-accum, Colab)"],
              ["`ExploitGen/train_exploitgen_colab.ipynb`", "Notebook huấn luyện trên Google Colab"],
-             ["`ExploitGen/metrics_rq1.py`", "Tính BLEU-4 (NLTK), ROUGE-W, EM; tham số hóa nguồn prediction, `--clean_pred`, `--merge`, đếm `TokenizeFail`"],
+             ["`ExploitGen/metrics_rq1.py`", "Tính BLEU-4 theo protocol Paper Table 4 (`sentence_bleu` theo câu trên chuỗi ký tự, method1), ROUGE-W, EM; tham số hóa nguồn prediction, `--clean_pred`, `--merge`, đếm `TokenizeFail`"],
+             ["`ExploitGen/Wilcoxon.py`", "Script Wilcoxon gốc của bài báo (chỉ 2 baseline CodeGPT-Adapted/CodeBERT, ROUGE-W/EM); giữ làm tham chiếu"],
              ["`ExploitGen/setup_tokenizer.py`", "Cài/compile grammar tree-sitter-python v0.21.0 cho code_tokenize 0.2.1"],
              ["`ExploitGen/decanonicalize_batch.py`", "Tái lập bước decanonicalize batch từ `test_hyp.csv` → `test_hyp_decanon.csv`"],
              ["`ExploitGen/error_analysis.py`", "Phân tích lỗi theo token; sinh `result/error_analysis.md`"],
@@ -287,7 +295,7 @@ def appendices(R):
              ["`ExploitGen/data/cve_new/`", "Bộ CVE mới: CSV 30 mẫu, PoC gốc, stats.json"],
              ["`ExploitGen/runs/<lang>/`", "Checkpoint (best-rouge) + test_output CSV + valid CSV"],
              ["`ExploitGen/result/RQ1_metrics.{csv,md}`", "Bảng RQ1 cuối cùng (8 mô hình × 2 ngôn ngữ)"],
-             ["`ExploitGen/result/wilcoxon_rq1.{csv,md}`", "Kiểm định Wilcoxon RQ1: p thô, p Holm, đối chiếu Table 6"],
+             ["`ExploitGen/result/wilcoxon_rq1.{csv,md}`", "Kiểm định Wilcoxon RQ1: p thô, p Holm, đối chiếu Table 6 (18 test chính + 18 self)"],
              ["`ExploitGen/result/rq2_syntax.{csv,md}`", "Bảng RQ2 (tự động): syntax-valid 8 mô hình + reference"],
              ["`ExploitGen/result/rq3_length*`", "Bảng RQ3: theo độ dài chính xác, bucket, ngắn/dài + Spearman"],
              ["`ExploitGen/result/cve_new_analysis.{md,json}`", "Báo cáo Hướng A"],

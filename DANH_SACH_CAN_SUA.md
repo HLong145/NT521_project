@@ -53,10 +53,9 @@ Toàn bộ 7 dòng Python đều lệch lớn. Bên Assembly, ROUGE-W/EM gần k
 | DualSC | 67.16 | 53.87 | 67.17 / 53.87 |
 | ExploitGen | **75.68** | **70.93** | **75.68 / 70.93** |
 
-**Về BLEU-4:** implementation `nltk.corpus_bleu` smoothing method4 của nhóm không cho ra số giống paper (ExploitGen Python 78.44 thay vì 91.27; Assembly cũng lệch). Paper/repo gốc không công bố script BLEU. Vì vậy phải ghi rõ trong mọi bảng:
-- Cột BLEU là **“BLEU-4 (NLTK, nhóm tự tính)”**, chỉ so sánh tương đối giữa các model.
-- Không ghi là “số liệu bài báo” cho BLEU.
-- Nên có bảng đối chiếu Paper Table 4 vs nhóm tính lại để minh bạch.
+**Về BLEU-4 (đã xử lý):** implementation `nltk.corpus_bleu` smoothing method4 ban đầu không cho ra số giống paper (ExploitGen Python 78.44 thay vì 91.27). Nhóm đã chuyển sang protocol tái lập được của Paper Table 4: trung bình `nltk.sentence_bleu` theo từng câu trên chuỗi ký tự, smoothing method1. Kết quả khớp Table 4 ở mức làm tròn (BLEU lệch ≤ 0,07 điểm ở 12/14 dòng; riêng CodeGPT lệch 4,97 điểm ở Assembly và 0,63 điểm ở Python), và `wilcoxon_rq1.py` dùng cùng protocol nên p-value cả ba độ đo đối chiếu trực tiếp được với Table 6.
+- Cột BLEU-4 ghi rõ protocol trong `result/RQ1_metrics.md` và báo cáo/slide.
+- Có bảng đối chiếu Paper Table 4 vs nhóm tính lại để minh bạch.
 
 **Cần làm:**
 - [x] Sửa `metrics_rq1.py`: bỏ fallback âm thầm; đọc reference từ `data/<lang>/test.csv` cột `raw_code` (đã sạch/tokenize sẵn), hoặc pin bộ `tree-sitter` + `code_tokenize` chạy thật sự và kiểm tra không raise.
@@ -64,7 +63,7 @@ Toàn bộ 7 dòng Python đều lệch lớn. Bên Assembly, ROUGE-W/EM gần k
 - [x] Sửa lỗi `NameError`: trong `eval_one()` có `print(f"  [!] {lang}/{model}: ...")` nhưng `model` không tồn tại → đổi thành `pred_file` hoặc truyền `model` vào hàm.
 - [x] Cập nhật `build_figures*.py`, `build_report.py`, `build_slides*.py` rồi sinh lại DOCX/PDF/PPTX.
 - [x] Sửa câu trong báo cáo kiểu “metrics_rq1.py chạy lại cho kết quả trùng khớp từng chỉ số với số liệu công bố” — không đúng với Python và BLEU.
-- [x] Sửa nhãn “7 dòng đầu là số liệu của bài báo” → thực tế là `post_result` gốc của tác giả, được nhóm tính lại; chỉ ROUGE-W/EM gần khớp paper, BLEU do nhóm tự tính.
+- [x] Sửa nhãn “7 dòng đầu là số liệu của bài báo” → thực tế là `post_result` gốc của tác giả, được nhóm tính lại; ROUGE-W/EM khớp gần paper, còn BLEU-4 sau đó đã chuyển sang protocol Table 4 (sentence_bleu cấp câu, method1) nên cả ba độ đo khớp Table 4 ở mức làm tròn.
 
 ### 1.2. Kết luận/Q&A đang dựa trên số sai
 

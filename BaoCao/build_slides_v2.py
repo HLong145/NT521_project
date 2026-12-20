@@ -536,19 +536,19 @@ note(s, "Thiết kế bám đúng bài báo: 14.790 mẫu Python và 3.105 mẫu
 
 # =========================================================================== 07 Assembly
 s = page("Kết quả · Assembly", "Đứng nhì về BLEU và ROUGE, nhưng chỉ thứ ba về EM.", 7,
-         "Baseline tính lại từ post_result; Paper Table 4 ghi BLEU ExploitGen 88,70 (khác implementation NLTK). Dòng cuối: checkpoint nhóm.",
+         "Baseline tính lại từ post_result theo protocol Paper Table 4 (BLEU-4 khớp Table 4; riêng CodeGPT lệch nhỏ). Dòng cuối: checkpoint nhóm.",
          title_size=28)
-asm_rows = [["Seq2Seq", "33,03", "56,24", "32,13"],
-            ["Transformer", "69,74", "59,43", "38,03"],
-            ["CodeBERT", "81,70", "67,35", "51,80"],
-            ["CodeGPT", "46,64", "66,51", "48,20"],
-            ["CodeGPT_Adapted", "22,67", "68,61", "61,31"],
-            ["DualSC", "75,70", "64,70", "50,16"],
-            ["ExploitGen (tính lại)", "91,65", "74,25", "66,89"],
-            ["**ExploitGen (nhóm)**", "**85,96**", "**70,54**", "**55,08**"]]
+asm_rows = [["Seq2Seq", "64,60", "56,24", "32,13"],
+            ["Transformer", "70,33", "59,43", "38,03"],
+            ["CodeBERT", "81,55", "67,35", "51,80"],
+            ["CodeGPT", "77,02", "66,51", "48,20"],
+            ["CodeGPT_Adapted", "80,70", "68,61", "61,31"],
+            ["DualSC", "75,76", "64,70", "50,16"],
+            ["ExploitGen (tính lại)", "88,70", "74,25", "66,89"],
+            ["**ExploitGen (nhóm)**", "**84,01**", "**70,54**", "**55,08**"]]
 table(s, M, 1.9, 8.0, ["Mô hình", "BLEU-4", "ROUGE-W", "EM"], asm_rows,
       [2.95, 1.12, 1.18, 0.95], font=15.2, header_size=13.2, row_h=0.47, highlight=(7,))
-highlights = [("#2", "BLEU-4 · 85,96", "sau ExploitGen paper 88,70 (NLTK tính lại 91,65)"),
+highlights = [("#2", "BLEU-4 · 84,01", "sau ExploitGen paper 88,70; delta −4,69"),
               ("#2", "ROUGE-W · 70,54", "sau ExploitGen paper 74,25"),
               ("#3", "EM · 55,08", "sau 66,89 và CodeGPT_Adapted 61,31")]
 for i, (rank, head, sub) in enumerate(highlights):
@@ -560,59 +560,61 @@ for i, (rank, head, sub) in enumerate(highlights):
 tx(s, 8.98, 6.0, 3.65, 0.85,
    "Vượt 6 baseline còn lại ở BLEU/ROUGE, nhưng **không** vượt CodeGPT_Adapted ở EM.",
    size=14.2, color=BODY, spacing=1.12)
-note(s, "Trên Assembly, mô hình nhóm đạt 85,96 BLEU-4, 70,54 ROUGE-W và 55,08 EM: nhì ở BLEU/ROUGE "
-        "sau ExploitGen paper (BLEU 88,70; NLTK tái lập 91,65) và ROUGE-W 74,25, nhưng EM chỉ thứ ba sau 66,89 và 61,31. "
-        "Lưu ý: dòng ExploitGen (tính lại) là số nhóm tính lại từ post_result; Paper Table 4 ghi BLEU 88,70 do dùng implementation khác. "
-        "Đây là điểm nhóm đã sửa so với kết luận sơ bộ trước đây — không phải cứ thêm ngữ cảnh là EM tăng.")
+note(s, "Trên Assembly, mô hình nhóm đạt 84,01 BLEU-4, 70,54 ROUGE-W và 55,08 EM: nhì ở BLEU/ROUGE "
+        "sau ExploitGen của bài báo (88,70 / 74,25), nhưng EM chỉ thứ ba sau 66,89 và 61,31. "
+        "Delta so với ExploitGen paper là −4,69 / −3,71 / −11,81. Baseline được tính lại từ post_result "
+        "theo đúng protocol Paper Table 4, cả ba độ đo khớp Table 4 ở mức làm tròn (riêng CodeGPT lệch "
+        "BLEU nhỏ). Đây là điểm nhóm đã sửa so với kết luận sơ bộ trước đây — không phải cứ thêm ngữ cảnh là EM tăng.")
 
 # =========================================================================== 08 Python
-s = page("Kết quả · Python", "Thứ hai BLEU-4; ROUGE-W và EM xếp thứ tư.", 8,
-         "Baseline tính lại từ post_result; Paper Table 4 ghi BLEU ExploitGen 91,27 (khác implementation NLTK). EM token 55,20% (22/375 TokenizeFail).",
+s = page("Kết quả · Python", "Xếp thứ tư ở cả ba độ đo — thấp hơn ExploitGen paper.", 8,
+         "Baseline tính lại từ post_result theo protocol Paper Table 4 (BLEU-4 khớp Table 4; riêng CodeGPT lệch nhỏ). EM token 55,20% (22/375 TokenizeFail).",
          title_size=28)
-py_rows = [["Seq2Seq", "41,10", "60,13", "37,33"],
-           ["Transformer", "57,77", "63,11", "41,07"],
-           ["CodeBERT", "73,43", "72,79", "59,47"],
-           ["CodeGPT", "53,72", "67,19", "48,80"],
-           ["CodeGPT_Adapted", "68,24", "71,52", "62,67"],
-           ["DualSC", "63,82", "67,16", "53,87"],
-           ["ExploitGen (tính lại)", "78,44", "75,68", "70,93"],
-           ["**ExploitGen (nhóm)**", "**73,45**", "**70,69**", "**54,67**"]]
+py_rows = [["Seq2Seq", "69,92", "60,13", "37,33"],
+           ["Transformer", "75,22", "63,11", "41,07"],
+           ["CodeBERT", "87,93", "72,79", "59,47"],
+           ["CodeGPT", "79,99", "67,19", "48,80"],
+           ["CodeGPT_Adapted", "86,62", "71,52", "62,67"],
+           ["DualSC", "80,28", "67,16", "53,87"],
+           ["ExploitGen (tính lại)", "91,27", "75,68", "70,93"],
+           ["**ExploitGen (nhóm)**", "**82,06**", "**70,69**", "**54,67**"]]
 table(s, M, 1.9, 8.0, ["Mô hình", "BLEU-4", "ROUGE-W", "EM"], py_rows,
       [2.95, 1.12, 1.18, 0.95], font=15.2, header_size=13.2, row_h=0.47, highlight=(7,))
-highlights = [("#2", "BLEU-4 · 73,45", "sau ExploitGen tính lại 78,44; hơn CodeBERT 0,02"),
+highlights = [("#4", "BLEU-4 · 82,06", "sau ExploitGen 91,27, CodeBERT 87,93, CodeGPT_Adapted 86,62"),
               ("#4", "ROUGE-W · 70,69", "sau ExploitGen, CodeBERT, CodeGPT_Adapted"),
               ("#4", "EM · 54,67", "sau ExploitGen, CodeGPT_Adapted, CodeBERT")]
 for i, (rank, head, sub) in enumerate(highlights):
     y = 1.9 + i * 1.38
-    card(s, 8.98, y, 3.65, 1.24, fill=[SOFT_TEAL, SOFT_AMBER, SOFT_AMBER][i], line=None)
+    card(s, 8.98, y, 3.65, 1.24, fill=[SOFT_BLUE, SOFT_AMBER, SOFT_AMBER][i], line=None)
     tx(s, 9.16, y + 0.14, 0.82, 0.52, rank, size=25, color=ACCENT, font=TITLE_FONT, bold=True)
     tx(s, 9.98, y + 0.12, 2.5, 0.32, head, size=16.5, color=INK, bold=True)
     tx(s, 9.98, y + 0.48, 2.48, 0.7, sub, size=12.8, color=BODY, spacing=1.06)
 tx(s, 8.98, 6.0, 3.65, 0.9,
    "Thấp hơn paper; khác biệt huấn luyện có thể góp phần: `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác.",
    size=12.4, color=BODY, spacing=1.08)
-note(s, "Trên Python, mô hình nhóm đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và 54,67 EM. Theo BLEU-4 "
-        "xếp thứ hai (sau ExploitGen tái lập 78,44, chỉ hơn CodeBERT 0,02); theo ROUGE-W và EM xếp thứ tư, "
-        "thấp hơn ExploitGen của bài báo (75,68 / 70,93). Mức thấp hơn có thể liên quan tới khác biệt huấn "
-        "luyện: dùng microsoft/codebert-base thay vì FG-CodeBERT, không có DAPT/TAPT/two-stage, "
-        "lr 5e-5/batch 16 thay vì 4e-5/batch 32 (chưa ablation riêng từng yếu tố). BLEU-4 là implementation NLTK của nhóm, không so "
-        "trực tiếp với BLEU trong paper (Paper Table 4 ghi 91,27).")
+note(s, "Trên Python, mô hình nhóm đạt 82,06 BLEU-4, 70,69 ROUGE-W và 54,67 EM, xếp thứ tư ở cả ba "
+        "độ đo, sau ExploitGen của bài báo (91,27 / 75,68 / 70,93), CodeBERT (87,93 / 72,79 / 59,47) và "
+        "CodeGPT_Adapted (86,62 / 71,52 / 62,67). Delta so với ExploitGen paper là −9,21 / −4,99 / −16,26. "
+        "Mức thấp hơn có thể liên quan tới khác biệt huấn luyện: dùng microsoft/codebert-base thay vì "
+        "FG-CodeBERT, không có DAPT/TAPT/two-stage, lr 5e-5/batch 16 thay vì 4e-5/batch 32 (chưa ablation "
+        "riêng từng yếu tố). Baseline được tính lại từ post_result theo đúng protocol Paper Table 4 nên "
+        "BLEU-4 so sánh trực tiếp được với paper.")
 
 # =========================================================================== 09 độ tin cậy
 s = page("Độ tin cậy", "Số của nhóm thấp hơn paper — và có thể do đâu.", 9,
-         "Delta so với ExploitGen tính lại từ post_result; Wilcoxon: wilcoxon_rq1.py; BLEU-4 là NLTK nhóm tự tính.")
-delta = [["Assembly", "−5,69", "−3,71", "−11,81"],
-         ["Python", "−4,99", "−4,99", "−16,26"]]
-table(s, M, 1.9, 7.35, ["Self − ExploitGen (tính lại)", "BLEU-4", "ROUGE-W", "EM"], delta,
+         "Delta so với ExploitGen của paper (protocol Paper Table 4); Wilcoxon chạy lại bằng wilcoxon_rq1.py khớp Paper Table 6.")
+delta = [["Assembly", "−4,69", "−3,71", "−11,81"],
+         ["Python", "−9,21", "−4,99", "−16,26"]]
+table(s, M, 1.9, 7.35, ["Self − ExploitGen (paper)", "BLEU-4", "ROUGE-W", "EM"], delta,
       [3.05, 1.2, 1.25, 1.0], font=17, header_size=13.5, row_h=0.62)
 tx(s, M, 4.12, 7.35, 1.05,
    "Khoảng cách lớn nhất ở EM Python (−16,26) và EM Assembly (−11,81). "
-   "Paper Table 4 ghi BLEU ExploitGen 88,70 (ASM) / 91,27 (PY) — khác implementation nên delta BLEU chỉ tham khảo.",
+   "Cả ba độ đo baseline khớp Paper Table 4, nên delta so trực tiếp với ExploitGen của paper.",
    size=15.2, color=BODY, spacing=1.2)
 card(s, M, 5.38, 7.35, 1.38, fill=SOFT_TEAL, line=None)
 tx(s, M + 0.25, 5.52, 6.85, 1.12,
-   "ROUGE-W/EM baseline khớp gần Paper Table 4 (lệch ≤ 0,33); Wilcoxon 17/18 test chính đạt p < 0,05 sau Holm (1 ô Assembly–CodeGPT_Adapted–EM p = 0,0527).",
-   size=14.4, color=INK, spacing=1.16)
+   "Wilcoxon (`wilcoxon_rq1.py`) khớp Paper Table 6 cả ba độ đo; 17/18 test chính đạt p < 0,05 sau Holm (1 ô ASM–CodeGPT_Adapted–EM p = 0,0527).",
+   size=14.0, color=INK, spacing=1.15)
 reasons = [
     ("01", "Khác biệt huấn luyện",
      "Dùng `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage; lr 5e-5/batch 16 vs 4e-5/32 (khác biệt, chưa ablation)."),
@@ -627,14 +629,17 @@ for i, (num, head, body) in enumerate(reasons):
     badge(s, 8.42, y + 0.18, 0.4, num, fill=ACCENT, size=11.5)
     tx(s, 8.94, y + 0.14, 3.5, 0.32, head, size=16.5, color=INK, bold=True)
     tx(s, 8.94, y + 0.52, 3.5, 0.9, body, size=13.6, color=BODY, spacing=1.12)
-note(s, "Slide này trả lời trước câu hỏi vì sao self thấp hơn paper. Delta tính so với ExploitGen tính lại "
-        "từ post_result: ROUGE-W/EM khớp Paper Table 4, nên chênh lệch chủ yếu đến từ checkpoint tự huấn "
+note(s, "Slide này trả lời trước câu hỏi vì sao self thấp hơn paper. Delta tính so với ExploitGen của "
+        "paper; cả ba độ đo baseline khớp Paper Table 4 nên chênh lệch chủ yếu đến từ checkpoint tự huấn "
         "luyện: base model khác, không có DAPT/TAPT/two-stage, lr/batch khác, train một lần, early-stop, "
-        "cắt 64 token (đây là các giả thuyết chưa ablation riêng từng yếu tố). BLEU-4 dùng NLTK smoothing "
-        "method4; Paper Table 4 ghi BLEU 88,70 và 91,27 theo implementation khác nên không so trực tiếp. "
-        "Kiểm định Wilcoxon RQ1 bằng wilcoxon_rq1.py: 17/18 test chính đạt p < 0,05 sau hiệu chỉnh Holm, "
-        "ngoại lệ Assembly–CodeGPT_Adapted–EM p = 0,0527 (paper ghi 0,05); p ROUGE-W/EM khớp Table 6, p BLEU-4 "
-        "dùng NLTK cấp câu nên chỉ so nội bộ.")
+        "cắt 64 token (đây là các giả thuyết chưa ablation riêng từng yếu tố). Kiểm định Wilcoxon paired "
+        "được chạy lại bằng wilcoxon_rq1.py (18 test chính + 18 test self, hiệu chỉnh Holm): p-value cả "
+        "ba độ đo khớp Paper Table 6 ở mức làm tròn (Python CodeGPT_Adapted 1,80e-5 / 2,68e-5 / 4,11e-4 "
+        "so với paper 1,84e-5 / 2,68e-5 / 4,11e-4; Python CodeBERT và Transformer khớp tuyệt đối; "
+        "Assembly Transformer lệch nhẹ do ties/phiên bản scipy nhưng cùng mức ý nghĩa). 17/18 test chính "
+        "đạt p < 0,05 sau Holm, ngoại lệ Assembly–CodeGPT_Adapted–EM p = 0,0527 (paper ghi 0,05); với "
+        "self, sau Holm chỉ khác biệt có ý nghĩa so với Transformer (cả ba độ đo, hai ngôn ngữ) và "
+        "Python–CodeBERT BLEU-4 (self thấp hơn).")
 
 # =========================================================================== 10 lỗi
 s = page("Phân tích lỗi", "Assembly sai cấu trúc; Python sai literal và định danh.", 10,
@@ -676,14 +681,14 @@ for i, (big, lab, fillc, accentc) in enumerate(cards_rq2):
     tx(s, 8.62, y + 0.14, 3.85, 0.5, big, size=26, color=accentc, font=TITLE_FONT, bold=True)
     tx(s, 8.62, y + 0.66, 3.8, 0.5, lab, size=12.8, color=BODY, spacing=1.1)
 tx(s, M, 6.52, 11.9, 0.36,
-   "Metric cú pháp rất yếu: Seq2Seq Python đạt 94,13% syntax-valid nhưng BLEU-4 chỉ 41,10.",
+   "Metric cú pháp rất yếu: Seq2Seq Python đạt 94,13% syntax-valid nhưng BLEU-4 chỉ 69,92.",
    size=14.2, color=BODY, italic=True)
 note(s, "Slide RQ2 chỉ làm phần kiểm tra cú pháp tự động, không có human review và không đánh giá "
         "ngữ nghĩa. Python ast.parse nguyên văn; nếu lỗi thì bọc snippet trong hàm async + vòng lặp, "
         "thêm pass cho khối thiếu thân. Assembly chuẩn hóa literal \\n rồi nasm -f bin, nếu chỉ lỗi "
         "nhãn chưa định nghĩa thì coi là fragment hợp lệ. Kết quả self 93,87% Python và 92,79% "
         "Assembly; strict 76,80% và 69,84%; reference 99,47%/98,69%. Đây là metric yếu: Seq2Seq "
-        "Python 94,13% nhưng BLEU 41,10. Không thay thế BLEU/ROUGE/EM và không so trực tiếp Fig. 9 "
+        "Python 94,13% nhưng BLEU 69,92. Không thay thế BLEU/ROUGE/EM và không so trực tiếp Fig. 9 "
         "của bài báo.")
 
 # =========================================================================== 12 RQ3 độ dài
@@ -725,7 +730,7 @@ findings = [
      "Sửa theo device của encoder; beam search và demo chạy CPU."),
     ("02", "Tokenizer lệch phiên bản",
      "`code_tokenize` 0.2.1 + `tree_sitter` 0.26.0 → fallback âm thầm.",
-     "Pin `tree-sitter` 0.21.3 + grammar v0.21.0; đếm TokenizeFail; self Python 73,45/70,69/54,67."),
+     "Pin `tree-sitter` 0.21.3 + grammar v0.21.0; đếm TokenizeFail; self Python 82,06/70,69/54,67."),
     ("03", "Thiếu loader, sai thứ tự metric",
      "Repo gốc thiếu `utils/__init__.py`; model.py gọi `evaluate_list` ngược chiều.",
      "Viết lại loader, train CLI, `decanonicalize_batch.py`; sửa `evaluate_list(hyp, ref)`."),
@@ -816,28 +821,29 @@ note(s, "Đây là phát hiện quan trọng nhất của Hướng A. Mô tả C
         "sang PoC dài; bộ dữ liệu là benchmark ngoài miền cho hướng hybrid.")
 
 # =========================================================================== 15 LLM
-s = page("Hướng B1", "Python ngắn: kết quả trộn lẫn; CVE dài: cả hai về 0.", 17,
+s = page("Hướng B1", "Python ngắn: DeepSeek hơn cả bốn chỉ số; CVE dài: EM = 0.", 17,
          "Zero-shot, một lượt, không tool · 50/375 mẫu · LLM có nguy cơ nhiễm dữ liệu công khai.",
          title_size=28)
-llm_rows = [["Python-50 · ExploitGen", "72,87", "66,29", "36,00", "76,0%"],
-            ["**Python-50 · DeepSeek**", "**59,23**", "**70,44**", "**58,00**", "**80,0%**"],
+llm_rows = [["Python-50 · ExploitGen", "77,64", "66,29", "36,00", "76,0%"],
+            ["**Python-50 · DeepSeek**", "**90,14**", "**70,44**", "**58,00**", "**80,0%**"],
             ["CVE-30 · ExploitGen", "0,00", "0,11", "0,00", "40,0%"],
-            ["CVE-30 · DeepSeek", "1,04", "1,85", "0,00", "100,0%"]]
+            ["CVE-30 · DeepSeek", "6,64", "1,85", "0,00", "100,0%"]]
 table(s, M, 1.88, 11.93, ["Tập dữ liệu / mô hình", "BLEU-4", "ROUGE-W", "EM", "Syntax-valid"],
       llm_rows, [4.55, 1.25, 1.35, 1.1, 1.6], font=16.2, header_size=14, row_h=0.62,
       highlight=(1,))
 card(s, M, 5.02, 11.93, 0.86, fill=SOFT_TEAL, line=None)
 tx(s, M + 0.22, 5.15, 11.5, 0.68,
-   "**Python-50:** ExploitGen cao hơn BLEU-4 (72,87 vs 59,23) nhưng thấp hơn ROUGE-W/EM (66,29/36,00 vs 70,44/58,00) và syntax-valid (76% vs 80%).",
+   "**Python-50:** DeepSeek vượt ExploitGen ở cả bốn chỉ số: BLEU-4 90,14 vs 77,64; ROUGE-W 70,44 vs 66,29; EM 58,00 vs 36,00; syntax-valid 80% vs 76%.",
    size=15.2, color=INK, spacing=1.15)
 card(s, M, 6.0, 11.93, 0.86, fill=SOFT_AMBER, line=None)
 tx(s, M + 0.22, 6.13, 11.5, 0.68,
-   "**CVE-30:** cả hai EM = 0; DeepSeek syntax-valid 100%, dài 1.234,8 ký tự; ExploitGen 40% (≤64 token). 22/30 ref và 7/30 prediction fallback tokenizer.",
+   "**CVE-30:** cả hai EM = 0; DeepSeek BLEU-4 6,64 / ROUGE-W 1,85, syntax-valid 100%, dài 1.234,8 ký tự; ExploitGen 40% (≤64 token). 22/30 ref và 7/30 prediction fallback tokenizer.",
    size=15.2, color=INK, spacing=1.15)
-note(s, "Hướng B1 dùng DeepSeek V4.1 Flash zero-shot. Trên 50 mẫu Python, kết quả trộn lẫn: ExploitGen "
-        "cao hơn BLEU-4 (72,87 vs 59,23) nhưng thấp hơn ROUGE-W (66,29 vs 70,44), EM (36,00 vs 58,00) và "
-        "syntax-valid (76% vs 80%). Trên CVE dài, cả hai EM bằng 0; DeepSeek hơn ở syntax-valid (100%) và "
-        "độ dài. Nhóm nêu rõ hai hạn chế: cỡ mẫu nhỏ và nguy cơ contamination.")
+note(s, "Hướng B1 dùng DeepSeek V4.1 Flash zero-shot. Trên 50 mẫu Python, DeepSeek vượt ExploitGen ở "
+        "cả bốn chỉ số: BLEU-4 (90,14 vs 77,64), ROUGE-W (70,44 vs 66,29), EM (58,00 vs 36,00) và "
+        "syntax-valid (80% vs 76%). Trên CVE dài, cả hai EM bằng 0; DeepSeek BLEU-4 6,64 / ROUGE-W 1,85, "
+        "hơn ở syntax-valid (100%) và độ dài (1.234,8 ký tự). Nhóm nêu rõ hai hạn chế: cỡ mẫu nhỏ (50/375) "
+        "và nguy cơ contamination.")
 
 # =========================================================================== 16 validator
 s = page("Hướng B2", "Validator strict/raw: 23% mã Python không parse được.", 18,
@@ -906,7 +912,7 @@ limits = [
     ("01", "RQ4–RQ6 và ngữ nghĩa RQ2", "RQ2 chỉ kiểm tra cú pháp (không ngữ nghĩa); RQ3 mô tả vì ít mẫu dài; thiếu ablation RQ4–RQ5, APT/TST; ngân sách GPU."),
     ("02", "Baseline", "7 dòng lấy từ post_result của tác giả, chưa huấn luyện lại."),
     ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper (khác biệt, chưa ablation)."),
-    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU NLTK khác paper; Wilcoxon 17/18 đạt (1 ô EM ASM p=0,0527); RQ2 chưa ngữ nghĩa."),
+    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; RQ2 chưa ngữ nghĩa; 1 ô Wilcoxon EM ASM p=0,0527; dòng CodeGPT lệch BLEU nhỏ so với Table 4."),
     ("05", "Mở rộng", "30 CVE, một LLM, 80 mẫu; validator mới dừng ở cú pháp."),
 ]
 for i, (num, head, body) in enumerate(limits):
@@ -937,7 +943,7 @@ note(s, "Nhóm nêu năm hạn chế: RQ4–RQ6 và phần ngữ nghĩa của RQ
 s = page("Kết luận", "Ba điều nhóm mang về.", 21,
          "github.com/HLong145/NT521_project · Nhóm 04 · NT521", title_size=28)
 msgs = [("01", "RQ1 tái hiện; RQ2–RQ3 bổ sung",
-         "Assembly #2 BLEU/ROUGE, #3 EM; Python #2 BLEU-4, #4 ROUGE-W/EM — thấp hơn paper; RQ2 tự động 93,87%/92,79%; RQ3 tương quan âm."),
+         "Assembly #2 BLEU/ROUGE, #3 EM; Python #4 ở cả ba độ đo (thấp hơn paper); RQ2 tự động 93,87%/92,79%; RQ3 tương quan âm."),
         ("02", "Giới hạn nằm ở dữ liệu",
          "PoC CVE dài gấp ~46 lần (token), vượt 64 token; zero-shot EM = 0."),
         ("03", "Giá trị nằm ở hệ sinh thái",

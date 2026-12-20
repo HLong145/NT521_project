@@ -110,42 +110,42 @@ def chapter4(R):
            "python llm_benchmark.py --score --dataset python_test50 \\\n"
            "  --answers result\\llm_bench\\deepseek_python_test50.jsonl --label \"DeepSeek V4.1 Flash (subagent)\"\n"
            "python llm_benchmark.py --score_self   # ExploitGen (self) trên cùng 50 mẫu seed 42")
-    R.p("**Kết quả trên 30 CVE mới (N = 30, tham chiếu `raw_code`).**")
+    R.p("**Kết quả trên 30 CVE mới** (N = 30, tham chiếu `raw_code`).")
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)", "Syntax-valid (%)", "Ký tự TB"],
             [["ExploitGen (self) canonical vs `temp_code`", "0,00", "0,12", "0,0", "40,0", "— (≤64 token)"],
              ["ExploitGen (self) decanonical vs `raw_code`", "0,00", "0,11", "0,0", "40,0", "— (≤64 token)"],
-             ["**DeepSeek V4.1 Flash (zero-shot)**", "**1,04**", "**1,85**", "**0,00**", "**100,0 (30/30)**", "**1.234,8**"]],
+             ["**DeepSeek V4.1 Flash (zero-shot)**", "**6,64**", "**1,85**", "**0,00**", "**100,0 (30/30)**", "**1.234,8**"]],
             "Hướng B1 — So sánh ExploitGen tự huấn luyện và DeepSeek V4.1 Flash zero-shot trên bộ CVE 2024–2026. "
             "Khi chấm DeepSeek trên CVE, tokenizer fallback ở reference 22/30 và prediction 7/30 dòng (giữ nguyên chuỗi gốc).",
             widths=[5.0, 1.9, 2.0, 1.7, 2.4, 2.2], font_size=9.8)
-    R.p("**Kết quả trên 50 mẫu Python test (seed = 42, tham chiếu `data/python/test.csv` cột `raw_code`).**")
+    R.p("**Kết quả trên 50 mẫu Python test** (seed = 42, tham chiếu `data/python/test.csv` cột `raw_code`).")
     R.table(["Mô hình", "N", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)", "Syntax-valid", "Ký tự TB"],
-            [["ExploitGen (self) — cùng 50 mẫu", "50", "**72,87**", "66,29", "36,00", "76,0%", "32,4"],
-             ["**DeepSeek V4.1 Flash (zero-shot)**", "50", "59,23", "**70,44**", "**58,00**",
+            [["ExploitGen (self) — cùng 50 mẫu", "50", "77,64", "66,29", "36,00", "76,0%", "32,4"],
+             ["**DeepSeek V4.1 Flash (zero-shot)**", "50", "**90,14**", "**70,44**", "**58,00**",
               "**80,0%**", "37,1"],
-             ["ExploitGen (self) — toàn 375 mẫu (RQ1, tham khảo)", "375", "73,45", "70,69", "54,67",
+             ["ExploitGen (self) — toàn 375 mẫu (RQ1, tham khảo)", "375", "82,06", "70,69", "54,67",
               "—", "—"]],
             "Hướng B1 — So sánh trên tập Python test (50 mẫu chọn cố định seed 42).",
             widths=[4.6, 1.0, 1.9, 2.0, 1.7, 2.0, 1.6], font_size=9.8)
     R.figure("fig_llm_benchmark.png",
-             "Benchmark LLM zero-shot: trên CVE dài cả hai gần như thất bại về so khớp bề mặt; trên "
-             "Python snippet ngắn kết quả trộn lẫn (ExploitGen cao hơn BLEU-4, DeepSeek cao hơn "
-             "ROUGE-W/EM).",
+             "Benchmark LLM zero-shot: trên CVE dài cả hai gần như thất bại về so khớp bề mặt "
+             "(DeepSeek BLEU-4 6,64 nhưng EM = 0); trên Python snippet ngắn DeepSeek vượt "
+             "ExploitGen ở cả bốn chỉ số (BLEU-4 90,14 vs 77,64; ROUGE-W 70,44 vs 66,29; EM "
+             "58,00 vs 36,00; syntax-valid 80% vs 76%).",
              width_cm=16.0)
-    R.p("**Nhận xét trung thực.** (1) Trong miền Python snippet ngắn, kết quả **trộn lẫn**: "
-        "ExploitGen tự huấn luyện cao hơn BLEU-4 (72,87 vs 59,23) nhưng thấp hơn ROUGE-W (66,29 "
-        "vs 70,44), EM (36,00 vs 58,00) và syntax-valid (76% vs 80%). Không thể kết luận một bên "
-        "thắng tuyệt đối; BLEU-4 nhạy với trùng khớp n-gram ngắn, còn ROUGE-W/EM phản ánh cấu "
-        "trúc/khớp tuyệt đối. (2) Hai lưu ý phương pháp luận: 50/375 mẫu (13,3%) là tập con nên "
-        "metric có thể dao động; và LLM có nguy cơ nhiễm dữ liệu tiền huấn luyện "
-        "(ExploitGen/CodeXGLUE/Exploit-DB đều công khai trên Internet). (3) Trên CVE dài OOD, cả "
-        "hai mô hình đều gần 0 về trùng khớp bề mặt (EM = 0; ExploitGen 0,00 / 0,11, DeepSeek "
-        "1,04 / 1,85; lưu ý 22/30 ref và 7/30 prediction fallback tokenizer), nhưng LLM có lợi "
-        "thế rõ rệt về độ hoàn chỉnh cú pháp (100% so với 40%) và độ dài output (1.234,8 ký tự "
-        "so với ≤ 64 token). Điều này cho thấy BLEU/ROUGE/EM không đủ phản ánh chất lượng mã dài; "
-        "cần bổ sung syntax-valid, thực thi sandbox và đánh giá ngữ nghĩa có thể kiểm chứng tự động "
-        "trong tương lai. (4) Benchmark chỉ dùng một LLM; so sánh nhiều LLM (đóng/mở, API/trọng "
-        "số mở) là hướng phát triển tiếp theo.")
+    R.p("**Nhận xét trung thực.** (1) Trong miền Python snippet ngắn, DeepSeek zero-shot vượt "
+        "ExploitGen tự huấn luyện ở cả bốn chỉ số: BLEU-4 (90,14 vs 77,64), ROUGE-W (70,44 vs "
+        "66,29), EM (58,00 vs 36,00) và syntax-valid (80% vs 76%). Điều này cho thấy lợi thế của "
+        "LLM ở miền snippet ngắn, dù cần lưu ý 50/375 mẫu (13,3%) là tập con nên metric có thể "
+        "dao động và LLM có nguy cơ nhiễm dữ liệu tiền huấn luyện (ExploitGen/CodeXGLUE/Exploit-DB "
+        "đều công khai trên Internet). (2) Trên CVE dài OOD, cả hai mô hình đều gần 0 về trùng "
+        "khớp bề mặt (EM = 0; ExploitGen 0,00 / 0,11, DeepSeek 6,64 / 1,85; lưu ý 22/30 ref và "
+        "7/30 prediction fallback tokenizer), nhưng LLM có lợi thế rõ rệt về độ hoàn chỉnh cú "
+        "pháp (100% so với 40%) và độ dài output (1.234,8 ký tự so với ≤ 64 token). Điều này cho "
+        "thấy BLEU/ROUGE/EM không đủ phản ánh chất lượng mã dài; cần bổ sung syntax-valid, thực "
+        "thi sandbox và đánh giá ngữ nghĩa có thể kiểm chứng tự động trong tương lai. (3) "
+        "Benchmark chỉ dùng một LLM; so sánh nhiều LLM (đóng/mở, API/trọng số mở) là hướng phát "
+        "triển tiếp theo.")
 
     # ------------------------------------------------------------------ 4.3
     R.h2("4.3. Hướng B2 — Validator cú pháp và sandbox")
@@ -198,7 +198,7 @@ def chapter4(R):
               "30 PoC thật; canonical 30/30; roundtrip 0,9776; domain shift ×46 token; zero-shot EM = 0%; syntax 40%",
               "`data/cve_new/*`, `result/cve_new_analysis.md/.json`"],
              ["B1 — LLM benchmark",
-              "DeepSeek V4.1 Flash zero-shot: Python-50 kết quả trộn lẫn (BLEU-4 59,23 vs 72,87; ROUGE-W/EM 70,44/58,00 vs 66,29/36,00); CVE: EM 0%, syntax 100%",
+              "DeepSeek V4.1 Flash zero-shot: Python-50 vượt ExploitGen ở cả bốn chỉ số (BLEU-4 90,14 vs 77,64; ROUGE-W/EM 70,44/58,00 vs 66,29/36,00; syntax 80% vs 76%); CVE: BLEU-4 6,64, EM 0%, syntax 100%",
               "`result/llm_bench/*`, `llm_benchmark.py`"],
              ["B2 — Validator/sandbox",
               "ast.parse: 76,8% Python; nasm: 56,07% Assembly; sandbox subprocess timeout 5s, Docker tuỳ chọn",
