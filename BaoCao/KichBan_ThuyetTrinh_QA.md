@@ -1,7 +1,7 @@
 # Kịch bản thuyết trình & Ngân hàng Q&A — Nhóm 04 (NT521)
 
 > Thời lượng đề xuất: **10–12 phút trình bày + 5–8 phút Q&A**.
-> File slide: `NT521_Nhom04_Slide.pptx` (21 slide). Báo cáo đầy đủ: `NT521_Nhom04_BaoCao.pdf` (48 trang).
+> File slide: `NT521_Nhom04_Slide.pptx` (22 slide). Báo cáo đầy đủ: `NT521_Nhom04_BaoCao.pdf` (48 trang).
 
 ## 1. Phân bổ thời gian
 
@@ -12,29 +12,30 @@
 | 3 | Phương pháp canonicalization (ví dụ trích từ bài báo) | 1:15 |
 | 4 | Kiến trúc tổng quan — Fig. 2 trích từ bài báo | 1:00 |
 | 5 | Kiến trúc chi tiết — Fig. 5 trích từ bài báo | 1:00 |
-| 6 | Thiết kế thực nghiệm & phạm vi (RQ1 tái hiện; RQ2–RQ3 bổ sung; RQ4–RQ6 chưa) | 0:45 |
-| 7–9 | Kết quả RQ1 (Assembly, Python, độ tin cậy + Wilcoxon 17/18 test) | 2:15 |
-| 10 | Phân tích lỗi | 0:45 |
-| 11 | RQ2 (tự động): kiểm tra cú pháp | 0:40 |
-| 12 | RQ3: ảnh hưởng độ dài NL/mã tới ROUGE-W | 0:40 |
-| 13 | Phát hiện kỹ thuật khi tái lập | 0:45 |
-| 14 | Divider Phần hai — ba hướng mở rộng | 0:15 |
-| 15–16 | Hướng A: bộ CVE 2024–2026, domain shift, zero-shot | 1:30 |
-| 17 | Hướng B1: LLM benchmark DeepSeek V4.1 Flash | 1:00 |
-| 18 | Hướng B2: Validator cú pháp + sandbox (strict/raw) | 0:45 |
-| 19 | Demo Streamlit 6 tab (có thể chiếu trực tiếp nếu thời gian cho phép) | 0:45 |
-| 20 | Hạn chế & hướng phát triển | 0:45 |
-| 21 | Kết luận & mời Q&A | 0:30 |
+| 6 | Ví dụ input → output (mẫu 42: mô tả NL → mã Python) | 0:45 |
+| 7 | Những việc nhóm đã làm (liệt kê đơn giản, không theo RQ) | 0:45 |
+| 8–10 | Kết quả (Assembly, Python, độ tin cậy + Wilcoxon 17/18 test) | 2:15 |
+| 11 | Phân tích lỗi | 0:45 |
+| 12 | RQ2 (tự động): kiểm tra cú pháp | 0:40 |
+| 13 | RQ3: ảnh hưởng độ dài NL/mã tới ROUGE-W | 0:40 |
+| 14 | Phát hiện kỹ thuật khi tái lập | 0:45 |
+| 15 | Divider Phần hai — ba hướng mở rộng | 0:15 |
+| 16–17 | Hướng A: bộ CVE 2024–2026, domain shift, zero-shot | 1:30 |
+| 18 | Hướng B1: LLM benchmark DeepSeek V4.1 Flash | 1:00 |
+| 19 | Hướng B2: Validator cú pháp + sandbox (strict/raw) | 0:45 |
+| 20 | Demo: tab Sinh mã (chạy thật trên CPU, mẫu 42) | 0:45 |
+| 21 | Giới hạn & điểm mạnh phương pháp | 0:45 |
+| 22 | Kết luận & mời Q&A | 0:30 |
 
 > Ghi chú: mỗi slide đã có speaker notes tương ứng trong file PPTX (chế độ Notes Page / trình bày Presenter View).
-> Slide 3 dùng ví dụ canonicalization trích từ bài báo; slide 4–5 dùng nguyên Fig. 2 và Fig. 5 trích từ PDF bài báo gốc (Yang et al., JSS 197, 2023). Slide 11–12 trình bày kết quả RQ2 (chỉ kiểm tra cú pháp tự động, không human review) và RQ3 (phân tích mô tả theo độ dài).
+> Slide 3 dùng ví dụ canonicalization trích từ bài báo; slide 4–5 dùng nguyên Fig. 2 và Fig. 5 trích từ PDF bài báo gốc (Yang et al., JSS 197, 2023). Slide 6 là ví dụ input → output thật (mẫu 42); slide 7 liệt kê các việc đã làm; slide 12–13 trình bày kết quả RQ2 (chỉ kiểm tra cú pháp tự động, không human review) và RQ3 (phân tích mô tả theo độ dài).
 
 ## 2. Mở đầu & kết thúc (câu mẫu)
 
 **Mở đầu (slide 1):**
 “Kính chào thầy Phan Thế Duy và các bạn. Nhóm 04 gồm bốn thành viên: Nguyễn Hoàng Long, Lâm Tú Lan, Nguyễn Lê Thành Nam và Dương Phạm Trần Nguyên. Hôm nay nhóm trình bày việc tái hiện và mở rộng phương pháp ExploitGen — sinh mã khai thác dựa trên CodeBERT với template augmentation, công bố trên Journal of Systems and Software năm 2023. Trình bày gồm: kết quả tái hiện RQ1 có kiểm chứng, bổ sung RQ2 (kiểm tra cú pháp tự động, không human review) và RQ3 (ảnh hưởng độ dài), phân tích lỗi, bốn phần mở rộng ở Tiêu chí 4 và bản demo chạy trên CPU. Nhóm cũng nêu thẳng những phần chưa làm được là RQ4–RQ6 và phần ngữ nghĩa của RQ2.”
 
-**Kết thúc (slide 21):**
+**Kết thúc (slide 22):**
 “Ba thông điệp nhóm muốn gửi lại: một, RQ1 đã tái hiện có kiểm chứng: Assembly xếp thứ hai BLEU/ROUGE nhưng thứ ba EM, Python xếp thứ tư ở cả ba độ đo, thấp hơn ExploitGen của bài báo; các khác biệt huấn luyện (dùng `microsoft/codebert-base` thay vì FG-CodeBERT, thiếu DAPT/TAPT/two-stage) có thể góp phần giải thích nhưng chưa được ablation riêng từng yếu tố. Nhóm cũng bổ sung RQ2 ở mức kiểm tra cú pháp tự động (self 93,87% Python / 92,79% Assembly; strict 76,80% / 69,84%, không human review và không đánh giá ngữ nghĩa) và RQ3 ở mức phân tích mô tả (tương quan Spearman đều âm, từ −0,439 đến −0,683, nhưng nhóm dài rất ít mẫu). Kiểm định Wilcoxon RQ1 theo Table 6 đạt 17/18 test chính p < 0,05 sau Holm và p-value cả ba độ đo khớp Table 6; ngoại lệ là Assembly–CodeGPT_Adapted–EM p = 0,0527 (paper ghi 0,05). Hai, giới hạn của phương pháp nằm ở độ dài dữ liệu và ngữ cảnh: PoC CVE mới dài gấp khoảng 46 lần về token và vượt ngưỡng 64 token nên mô hình thất bại zero-shot. Ba, giá trị của đồ án nằm ở hệ sinh thái đi kèm: bộ CVE 2024–2026, validator hai lớp, benchmark LLM (DeepSeek vượt cả bốn chỉ số trên Python-50, cả hai EM = 0 trên CVE dài) và demo Streamlit sáu tab. Nhóm xin cảm ơn và sẵn sàng nhận câu hỏi.”
 
 ## 3. Ngân hàng Q&A (câu hỏi thường gặp & câu trả lời gợi ý)
@@ -98,4 +99,4 @@
 - **Khi bị hỏi khó về số liệu:** trả lời theo công thức “số liệu — nguồn tệp — tái lập bằng lệnh — hạn chế đã công bố”; mở Phụ lục A của báo cáo nếu cần.
 - **Nếu chưa biết câu trả lời:** “Đây là câu hỏi nhóm chưa có dữ liệu; nhóm xin ghi nhận và trả lời trong báo cáo chỉnh sửa” — không đoán.
 - **Demo:** chuẩn bị sẵn 2 terminal: (1) `..\.venv\Scripts\streamlit.exe run app.py` trong `ExploitGen/`, (2) `..\.venv\Scripts\python.exe app.py --smoke python 0 --beam_size 2` dự phòng nếu Streamlit lỗi thời gian.
-- **Thời lượng:** nếu trễ giờ, gộp slide 9 và 17 (nhấn mạnh bảng, bỏ đọc biểu đồ).
+- **Thời lượng:** nếu trễ giờ, gộp slide 10 và 18 (nhấn mạnh bảng, bỏ đọc biểu đồ).
