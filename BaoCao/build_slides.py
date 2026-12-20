@@ -294,12 +294,12 @@ code_box(s, 6.85, 4.08, 5.75, 1.30,
          "raw_code : bad_chars = '\\x0a\\x00\\x0d'\n"
          "temp_code: var0 = '\\x0a\\x00\\x0d'", size=10.5)
 banner(s, 0.55, 5.78, 12.23, 0.85,
-       "RQ1: ExploitGen có vượt 7 mô hình sinh mã?  ·  RQ2: template augmentation có quan trọng?  ·  RQ3: attention & residual đóng góp gì?",
-       fill=PALE_ORANGE, bar=ORANGE, size=13.5, bold_prefix="Ba câu hỏi nghiên cứu:")
+       "Bài báo đặt sáu câu hỏi RQ1–RQ6; nhóm tái hiện đầy đủ RQ1, phản ánh một phần RQ2 qua validator cú pháp, còn RQ2–RQ6 được ghi rõ là chưa trọn vẹn.",
+       fill=PALE_ORANGE, bar=ORANGE, size=13.5, bold_prefix="Sáu câu hỏi nghiên cứu:")
 notes(s, "Exploit code generation khó vì mô tả tự nhiên chứa định danh cụ thể còn mã phải đúng cú pháp. "
          "ExploitGen giải quyết bằng cách canonicalize mô tả và mã thành template có placeholder varN kèm slot map, "
          "dùng CodeBERT hai nhánh với semantic attention 12 lớp, fusion và residual để dự đoán mã canonical rồi khôi phục định danh. "
-         "Ví dụ ngay trên slide: raw_nl và raw_code đều được chuẩn hóa thành var0/var2. Bài báo đặt ba câu hỏi RQ1–RQ3; nhóm tái hiện RQ1 và ghi rõ RQ2/RQ3 chưa thực hiện.")
+         "Ví dụ ngay trên slide: raw_nl và raw_code đều được chuẩn hóa thành var0/var2. Bài báo đặt sáu câu hỏi RQ1–RQ6; nhóm tái hiện RQ1 và ghi rõ RQ2–RQ6 chưa trọn vẹn.")
 
 # ============================================================================ 03 Phương pháp
 s = base_slide("Phương pháp", "Template-based canonicalization & slot map (OurCanonical)", 3)
@@ -332,7 +332,7 @@ banner(s, 0.55, 5.86, 12.23, 0.80,
 notes(s, "Đây là ví dụ thật trong tập test Python: mô tả và mã gốc được canonicalize thành temp_nl/temp_code với var0, var1. "
          "Slot map lưu lại ánh xạ để decanonicalize sau khi mô hình sinh mã. "
          "Điểm mạnh là thu hẹp không gian đầu ra và chia sẻ tri thức cấu trúc; giới hạn là phụ thuộc parser/slot map, "
-         "và trong mã nguồn gốc residual bị hard-code nên không thể tắt để làm RQ3. Bộ CVE mới canonicalize 30/30, roundtrip trung bình 0,9776.")
+         "và trong mã nguồn gốc residual bị hard-code nên không thể tắt để mở rộng ablation RQ5. Bộ CVE mới canonicalize 30/30, roundtrip trung bình 0,9776.")
 
 # ============================================================================ 04 Kiến trúc
 s = base_slide("Kiến trúc mô hình", "Kiến trúc ExploitGen: 2 encoder CodeBERT · attention 12 lớp · fusion", 4)
@@ -356,9 +356,9 @@ for i, (big, small) in enumerate(stats):
     textbox(s, x + 0.15, 1.56, 2.65, 0.45, big, size=17.5 if len(big) < 18 else 13.5, bold=True, color=NAVY)
     textbox(s, x + 0.15, 2.05, 2.65, 0.35, small, size=10, color=GREY)
 # table RQ
-rows = [["RQ1", "So sánh ExploitGen với 7 mô hình (BLEU-4, ROUGE-W, EM)", "✅ Đã hoàn thành (Ch. 3)"],
-        ["RQ2", "Ablation template augmentation + độ chính xác trích slot", "⛔ Chưa thực hiện — nêu rõ lý do"],
-        ["RQ3", "Ablation attention & residual (4 biến thể + Wilcoxon)", "⛔ Chưa thực hiện — residual hard-code"]]
+rows = [["RQ1", "So sánh ExploitGen với 6 baseline (BLEU-4, ROUGE-W, EM)", "✅ Đã tái hiện (Ch. 3)"],
+        ["RQ2–RQ3", "Cú pháp/ngữ nghĩa (human eval); ảnh hưởng độ dài NL/mã", "⚠ Một phần / ⛔ Chưa"],
+        ["RQ4–RQ6", "Ablation input format, attention/fusion; APT/TST", "⛔ Chưa thực hiện — nêu rõ lý do"]]
 add_table(s, 0.55, 2.95, 7.55, ["Câu hỏi", "Nội dung", "Trạng thái"], rows, [1.0, 4.1, 2.6],
           row_h=0.62, font_size=11.0, header_size=10.5)
 card(s, 8.35, 2.95, 4.43, 2.35, "Quy trình đánh giá", [
@@ -367,11 +367,11 @@ card(s, 8.35, 2.95, 4.43, 2.35, "Quy trình đánh giá", [
     "ROUGE-W/EM khớp gần Paper Table 4; BLEU-4 là NLTK nhóm tự tính",
     "`metrics_rq1.py` tái lập đúng tệp kết quả đã lưu"], accent=TEAL, body_size=10.6)
 banner(s, 0.55, 5.55, 12.23, 0.95,
-       "Nhóm tập trung RQ1 + 4 hướng mở rộng TC4; RQ2/RQ3 được ghi nhận chưa tái hiện (thiếu cờ ablation + ngân sách GPU ~16–26h).",
+       "Nhóm tập trung RQ1 + 4 hướng mở rộng TC4; RQ2–RQ6 được ghi nhận chưa trọn vẹn (thiếu cờ ablation + ngân sách GPU ≥16–26h).",
        fill=PALE_ORANGE, bar=ORANGE, size=13, bold_prefix="Phạm vi trung thực:")
 notes(s, "Dữ liệu gồm 14.790 mẫu Python và 3.105 mẫu Assembly cho train; test 375 và 305 mẫu. Độ đo: BLEU-4, ROUGE-W, Exact Match. "
-         "Nhóm tái hiện đầy đủ RQ1: 7 baseline lấy từ post_result của tác giả, cộng một dòng ExploitGen do nhóm tự huấn luyện trên Colab. "
-         "RQ2 và RQ3 không thực hiện vì script không có cờ ablation template, residual bị hardcode, và tổng ngân sách GPU ước tính 16–26 giờ; "
+         "Nhóm tái hiện đầy đủ RQ1: 6 baseline lấy từ post_result của tác giả, cộng ExploitGen tính lại và một dòng do nhóm tự huấn luyện trên Colab. "
+         "Bài báo có sáu câu hỏi RQ1–RQ6; RQ2–RQ6 chưa trọn vẹn vì thiếu cờ ablation, residual hard-code và ngân sách GPU; "
          "nhóm ghi rõ đây là phạm vi chưa hoàn thành chứ không che giấu.")
 
 # ============================================================================ 06 RQ1 Assembly
@@ -468,7 +468,7 @@ cards = [
     ("01", "Hard-code CUDA", "`model.py` có 3 chỗ gọi `torch.cuda` (tensor zero, `Beam.tt`, `torch.load`). PyTorch local chỉ CPU.", "Sửa dùng `device` của encoder → beam search & demo chạy CPU.", RED),
     ("02", "Tokenizer lệch phiên bản", "`clean_code_python` gọi code_tokenize 0.2.1 + tree_sitter 0.26.0 → AttributeError, fallback âm thầm.", "Pin tree-sitter 0.21.3 + grammar v0.21.0; đếm TokenizeFail; self Python 73,45/70,69/54,67.", ORANGE),
     ("03", "Thiếu loader & sai thứ tự metric", "Repo gốc thiếu `utils/__init__.py`; `model.py` gọi `evaluate_list` ngược chiều.", "Viết lại loader + `train_exploitgen.py` CLI; sửa `evaluate_list(hyp, ref)`; thêm `decanonicalize_batch.py`.", BLUE),
-    ("04", "Chặn ablation RQ2/RQ3", "Residual viết cứng ở `model.py`; script cố định `layer_attention=fusion=l2_norm=True`.", "Ghi nhận giới hạn; đề xuất cờ `--no_*` cho hướng phát triển.", TEAL),
+    ("04", "Chặn ablation RQ4–RQ6", "Residual viết cứng ở `model.py`; script cố định `layer_attention=fusion=l2_norm=True`.", "Ghi nhận giới hạn; đề xuất cờ `--no_*` cho hướng phát triển.", TEAL),
 ]
 for i, (num, title, prob, fix, col) in enumerate(cards):
     x = 0.55 + (i % 2) * 6.17; y = 1.42 + (i // 2) * 2.30
@@ -487,7 +487,7 @@ notes(s, "Bốn phát hiện quan trọng khi tái lập. Một: model.py hard-c
          "Hai: code_tokenize 0.2.1 không tương thích tree_sitter 0.26.0, nhóm pin lại tree-sitter 0.21.3 + grammar v0.21.0, "
          "đếm TokenizeFail và sửa số self Python lên 73,45/70,69/54,67. "
          "Ba: repo gốc thiếu loader/script train, model.py gọi evaluate_list ngược chiều; nhóm viết lại và thêm decanonicalize_batch.py. "
-         "Bốn: residual bị hard-code và script train cố định các cờ kiến trúc, nên ablation RQ2/RQ3 chưa thể chạy — lý do kỹ thuật rõ ràng. "
+         "Bốn: residual bị hard-code và script train cố định các cờ kiến trúc, nên ablation RQ4–RQ6 chưa thể chạy — lý do kỹ thuật rõ ràng. "
          "Mọi số liệu trong báo cáo đều có file nguồn và lệnh tái lập.")
 
 # ============================================================================ 11 Hướng A dataset
@@ -601,7 +601,7 @@ notes(s, "Demo là ứng dụng Streamlit sáu tab chạy cục bộ trên CPU n
 # ============================================================================ 16 Hạn chế & hướng phát triển
 s = base_slide("Tổng kết", "Hạn chế và hướng phát triển", 16)
 card(s, 0.55, 1.42, 6.0, 5.15, "Hạn chế (nêu trung thực)", [
-    "Chưa tái hiện **RQ2/RQ3** (thiếu cờ ablation, residual hard-code, ngân sách GPU ~16–26h)",
+    "Chưa tái hiện trọn vẹn **RQ2–RQ6** (human eval, ablation, APT/TST; ngân sách GPU ≥16–26h)",
     "6 baseline lấy từ `post_result` của bài báo, chưa huấn luyện lại",
     "Không có log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper",
     "Giới hạn 64 token → thất bại trên PoC CVE dài",
@@ -610,13 +610,13 @@ card(s, 0.55, 1.42, 6.0, 5.15, "Hạn chế (nêu trung thực)", [
     "LLM benchmark: 1 LLM, 80 mẫu, nguy cơ contamination pretraining; bộ CVE 30 mẫu; chưa có human evaluation"],
     accent=RED, body_size=11.0, fill=RGBColor(0xFE, 0xF2, 0xF2))
 card(s, 6.77, 1.42, 6.01, 5.15, "Hướng phát triển", [
-    "Hoàn thiện **RQ2/RQ3**: thêm cờ `--no_attention/--no_fusion/--no_residual/--no_l2_norm/--no_template`; chạy ablation + Wilcoxon",
+    "Hoàn thiện **RQ2–RQ6**: thêm cờ `--input_format`, `--no_attention`, `--no_fusion`, `--no_l2_norm`; chạy ablation, APT/TST, human eval",
     "**Hybrid LLM + template + validator**: LLM sinh mã dài, template giữ cấu trúc, validator lọc",
     "Mở rộng `max_length` 256–512; huấn luyện thêm trên dữ liệu PoC dài",
     "Chuẩn đánh giá: CodeBLEU, pass@k thực thi sandbox, **human evaluation** theo rubric",
     "So sánh nhiều LLM (mở/đóng, API/local), few-shot & template prompting",
     "Tự động theo dõi Exploit-DB/CVE; mở rộng Python, PHP, TypeScript, C; kiểm chứng Docker sandbox thực tế"], accent=GREEN, body_size=11.0)
-notes(s, "Nhóm nhấn mạnh các hạn chế: RQ2/RQ3 chưa làm do thiếu cờ ablation và ngân sách GPU; bảy baseline không huấn luyện lại mà lấy từ post_result; "
+notes(s, "Nhóm nhấn mạnh các hạn chế: RQ2–RQ6 chưa trọn vẹn do thiếu cờ ablation và ngân sách GPU; 6 baseline không huấn luyện lại mà lấy từ post_result; "
          "cấu hình huấn luyện khác paper (codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác); "
          "không có log huấn luyện; giới hạn 64 token; BLEU là NLTK nhóm tự tính; validator dừng ở cú pháp; LLM benchmark chỉ một mô hình, 80 mẫu, có nguy cơ contamination; "
          "chưa có human evaluation. Hướng phát triển trọng tâm: hoàn thiện ablation, xây dựng pipeline hybrid LLM–template–validator, mở rộng ngữ cảnh, "
@@ -630,7 +630,7 @@ textbox(s, 0.85, 0.80, 11.8, 0.35, "KẾT LUẬN", size=14, color=ORANGE, bold=T
 textbox(s, 0.85, 1.22, 11.8, 0.85, "Ba thông điệp nhóm mang về", size=34, color=WHITE, bold=True)
 msgs = [
     ("01", "RQ1 tái hiện có kiểm chứng", "Assembly #2 BLEU/ROUGE nhưng #3 EM; Python #2 BLEU-4 nhưng #4 ROUGE-W/EM, thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage."),
-    ("02", "Giới hạn nằm ở dữ liệu & ngữ cảnh", "CVE mới dài gấp ~45× và vượt 64 token: ExploitGen zero-shot thất bại (EM=0). Python-50 trộn lẫn giữa self và LLM; CVE dài cả hai EM=0."),
+    ("02", "Giới hạn nằm ở dữ liệu & ngữ cảnh", "CVE mới dài gấp ~46× về token và vượt 64 token: ExploitGen zero-shot thất bại (EM=0). Python-50 trộn lẫn giữa self và LLM; CVE dài cả hai EM=0."),
     ("03", "Giá trị nằm ở hệ sinh thái", "Bộ CVE 2024–2026, validator 2 lớp, LLM benchmark và demo Streamlit 6 tab — nền tảng cho hướng hybrid có trách nhiệm."),
 ]
 for i, (num, title, body) in enumerate(msgs):
@@ -646,9 +646,9 @@ rect(s, 0.85, 6.55, 11.5, 0.015, fill=RGBColor(0x2D, 0x4E, 0x78), shape=MSO_SHAP
 textbox(s, 0.85, 6.70, 11.5, 0.35, "GitHub: github.com/HLong145/NT521_project  ·  D:\\Study\\NT521_LTAT\\project\\NT521_project",
         size=10, color=RGBColor(0x94, 0xA3, 0xB8))
 notes(s, "Kết luận ba điểm: một, nhóm tái hiện RQ1 có kiểm chứng: Assembly xếp thứ hai BLEU/ROUGE nhưng thứ ba EM; Python thứ hai BLEU-4 nhưng thứ tư ROUGE-W/EM, thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage. "
-         "Hai, giới hạn nằm ở dữ liệu và ngữ cảnh: PoC CVE mới dài gấp ~45 lần, vượt 64 token, khiến ExploitGen zero-shot thất bại; trên Python-50 kết quả trộn lẫn giữa self và LLM, còn CVE dài cả hai EM=0. "
+         "Hai, giới hạn nằm ở dữ liệu và ngữ cảnh: PoC CVE mới dài gấp ~46 lần về token, vượt 64 token, khiến ExploitGen zero-shot thất bại; trên Python-50 kết quả trộn lẫn giữa self và LLM, còn CVE dài cả hai EM=0. "
          "Ba, giá trị của đồ án nằm ở hệ sinh thái: bộ CVE 2024–2026, validator hai lớp, LLM benchmark và app demo sáu tab. "
-         "Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt câu hỏi về RQ2/RQ3, provenance số liệu và contamination của LLM đã được chuẩn bị trong kịch bản Q&A.")
+         "Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt câu hỏi về RQ2–RQ6, provenance số liệu và contamination của LLM đã được chuẩn bị trong kịch bản Q&A.")
 
 prs.save(OUT)
 print("Saved:", OUT, "| slides:", len(prs.slides))

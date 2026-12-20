@@ -381,7 +381,7 @@ note(s, "Kính chào thầy và các bạn. Nhóm 04 trình bày việc tái hi�
         "sinh mã khai thác dựa trên CodeBERT với template augmentation, công bố trên JSS năm 2023. "
         "Bài nói khoảng 11 phút: đặt vấn đề, phương pháp, kết quả RQ1 và độ tin cậy, phân tích lỗi, "
         "ba hướng mở rộng, demo, rồi hạn chế và kết luận. Nhóm cũng nêu thẳng phần chưa làm được "
-        "là RQ2 và RQ3.")
+        "là RQ2–RQ6 (human evaluation, phân tích độ dài, ablation, pretraining/two-stage).")
 
 # =========================================================================== 02 vấn đề
 s = page("Đặt vấn đề", "Mô tả thì gần, nhưng mã khai thác thì ở rất xa.", 2,
@@ -494,12 +494,13 @@ note(s, "Fig. 5 trong bài báo gốc mô tả chi tiết mô hình. Có hai enc
         "không chia sẻ trọng số: Raw Encoder mã hóa mô tả gốc, Temp Encoder mã hóa mô tả template. "
         "Semantic attention lấy hidden state của cả 12 lớp, học trọng số cho từng lớp rồi tổng hợp. "
         "Fusion kết hợp hai biểu diễn theo concat/diff/product; residual cộng biểu diễn raw trước decoder. "
-        "Decoder sinh Temp-Code bằng beam search. Trong mã nguồn gốc, residual bị hard-code nên không thể "
-        "tắt để làm ablation RQ3 — đây là lý do kỹ thuật nhóm đã nêu.")
+        "Decoder sinh Temp-Code bằng beam search. Trong mã nguồn gốc, residual bị hard-code và "
+        "script cố định layer_attention=fusion=l2_norm=True nên chưa thể chạy ablation RQ5 "
+        "(SEM/FUS) — đây là lý do kỹ thuật nhóm đã nêu.")
 
 # =========================================================================== 06 thiết kế
 s = page("Thiết kế thực nghiệm", "Ba độ đo, hai ngôn ngữ, một giới hạn 64 token.", 6,
-         "Dữ liệu gốc của bài báo; RQ2 + RQ3 ước tính 16–26 giờ GPU.")
+         "Dữ liệu gốc của bài báo; nhóm tái hiện đầy đủ RQ1, ghi rõ RQ2–RQ6 chưa trọn vẹn.")
 stats = [("14.790 · 3.105", "mẫu train · Python / Assembly", 26),
          ("375 · 305", "mẫu test · Python / Assembly", 32),
          ("64", "token tối đa cho nguồn và đích", 40),
@@ -511,19 +512,25 @@ for i, (big, lab, bs) in enumerate(stats):
               line=None if i < 3 else BORDER)
 rows = [["RQ1", "So sánh ExploitGen với 6 mô hình baseline trên hai ngôn ngữ",
          "**Đã tái hiện**"],
-        ["RQ2", "Template augmentation và trích slot có thực sự cần thiết?",
+        ["RQ2–RQ3", "Kiểm chứng cú pháp/ngữ nghĩa; ảnh hưởng độ dài NL và mã",
+         "**Một phần / chưa**"],
+        ["RQ4–RQ5", "Ablation định dạng đầu vào; semantic attention và fusion",
          "**Chưa** — thiếu cờ ablation"],
-        ["RQ3", "Attention và residual đóng góp bao nhiêu?",
-         "**Chưa** — residual hard-code"]]
-table(s, M, 3.68, 11.93, ["Câu hỏi", "Nội dung", "Trạng thái"], rows,
-      [1.15, 7.25, 3.55], font=16.5, header_size=14, row_h=0.62, align_from=2)
-tx(s, M, 6.36, 11.9, 0.6,
-   "Nhóm chọn **tái hiện trọn vẹn RQ1** và ghi rõ RQ2/RQ3 là phần chưa hoàn thành, "
+        ["RQ6", "Adaptive pretraining và two-stage training",
+         "**Chưa** — dùng codebert-base"]]
+table(s, M, 3.55, 11.93, ["Câu hỏi", "Nội dung", "Trạng thái"], rows,
+      [1.3, 7.0, 3.65], font=15.5, header_size=13.5, row_h=0.5, align_from=2)
+tx(s, M, 6.28, 11.9, 0.55,
+   "Nhóm chọn **tái hiện trọn vẹn RQ1**; RQ2–RQ6 được ghi rõ là chưa hoàn thành (Mục 3.6), "
    "thay vì suy diễn từ số liệu có sẵn.",
-   size=16.5, color=BODY, spacing=1.2)
+   size=15.5, color=BODY, spacing=1.15)
 note(s, "Thiết kế bám đúng bài báo: 14.790 mẫu Python và 3.105 mẫu Assembly để train; test 375 và 305. "
-        "Ba độ đo BLEU-4, ROUGE-W, Exact Match; giới hạn 64 token. Nhóm tái hiện RQ1. RQ2 và RQ3 "
-        "chưa làm vì script không có cờ ablation, residual bị hard-code, và ngân sách GPU 16–26 giờ.")
+        "Ba độ đo BLEU-4, ROUGE-W, Exact Match; giới hạn 64 token. Bài báo có sáu câu hỏi RQ1–RQ6: "
+        "nhóm tái hiện đầy đủ RQ1; RQ2 (human evaluation cú pháp/ngữ nghĩa) mới phản ánh một phần qua "
+        "validator cú pháp; RQ3 (phân tích theo độ dài) chỉ có bằng chứng bổ sung từ domain shift CVE dài; "
+        "RQ4–RQ5 (ablation định dạng đầu vào, semantic attention/fusion) chưa làm vì script cố định cờ "
+        "kiến trúc và residual hard-code; RQ6 (adaptive pretraining/two-stage) chưa làm vì dùng "
+        "codebert-base. Ngân sách ước tính ≥16–26 giờ GPU cho riêng RQ4–RQ5.")
 
 # =========================================================================== 07 Assembly
 s = page("Kết quả · Assembly", "Đứng nhì về BLEU và ROUGE, nhưng chỉ thứ ba về EM.", 7,
@@ -677,7 +684,8 @@ for i, (num, head, prob, fix) in enumerate(findings):
 note(s, "Bốn phát hiện khi tái lập. Một: model.py hard-code CUDA ba chỗ. Hai: xung đột tokenizer làm "
         "clean_code_python fallback âm thầm, đã pin đúng bộ và đếm TokenizeFail. Ba: thiếu loader, "
         "evaluate_list gọi ngược chiều, chưa có script decanonicalize batch. Bốn: residual hard-code "
-        "nên không thể tạo biến thể ablation — lý do kỹ thuật của việc chưa làm RQ2/RQ3.")
+        "và script cố định cờ kiến trúc nên không thể tạo biến thể ablation — lý do kỹ thuật của "
+        "việc chưa làm RQ4–RQ6.")
 
 # =========================================================================== 12 divider
 s = prs.slides.add_slide(BLANK)
@@ -831,7 +839,7 @@ note(s, "Demo gồm sáu tab, chạy cục bộ trên CPU nhờ patch CUDA. Tab 
 s = page("Giới hạn", "Những gì đồ án chưa làm được — và ưu điểm cốt lõi.", 18,
          "Các hạn chế này được nêu ở Chương 6 của báo cáo, không chỉ nói khi bảo vệ.", title_size=28)
 limits = [
-    ("01", "RQ2 và RQ3", "Thiếu cờ ablation, residual hard-code; ngân sách 16–26 giờ GPU."),
+    ("01", "RQ2–RQ6", "Chưa có human eval, ablation RQ4–RQ5, APT/TST; ngân sách GPU."),
     ("02", "Baseline", "7 dòng lấy từ post_result của tác giả, chưa huấn luyện lại."),
     ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper."),
     ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU là NLTK nhóm tự tính; chưa có human evaluation."),
@@ -852,12 +860,14 @@ tx(s, x + 0.76, y + 0.14, 4.9, 0.34, "Ưu điểm phương pháp", size=17.5, co
 tx(s, x + 0.76, y + 0.54, 4.9, 0.78,
    "Canonicalization + slot map thu hẹp không gian sinh mã; hai encoder + attention + residual khai thác cả mô tả gốc và template.",
    size=13.4, color=BODY, spacing=1.12)
-note(s, "Nhóm nêu năm hạn chế: RQ2/RQ3 chưa làm; baseline không huấn luyện lại; không có log huấn luyện; "
-        "metric không đo thực thi và chưa có human evaluation; dữ liệu mở rộng còn nhỏ. Những điều này "
-        "đã ghi trong báo cáo, không phải chỉ nói khi bị hỏi. Về phương pháp ExploitGen: ưu điểm là "
-        "canonicalization + slot map thu hẹp không gian sinh mã, hai encoder + semantic attention + "
-        "residual khai thác cả raw_nl và template; nhược điểm là phụ thuộc slot map, giới hạn 64 token, "
-        "nặng khi huấn luyện/khó ablation và metric bề mặt không đo thực thi (Mục 2.6).")
+note(s, "Nhóm nêu năm hạn chế: RQ2–RQ6 chưa tái hiện trọn vẹn (human evaluation, phân tích độ dài, "
+        "ablation định dạng đầu vào/attention–fusion, APT/TST); baseline không huấn luyện lại; "
+        "không có log huấn luyện; metric không đo thực thi và chưa có human evaluation; dữ liệu mở "
+        "rộng còn nhỏ. Những điều này đã ghi trong báo cáo, không phải chỉ nói khi bị hỏi. Về "
+        "phương pháp ExploitGen: ưu điểm là canonicalization + slot map thu hẹp không gian sinh mã, "
+        "hai encoder + semantic attention + residual khai thác cả raw_nl và template; nhược điểm là "
+        "phụ thuộc slot map, giới hạn 64 token, nặng khi huấn luyện/khó ablation và metric bề mặt "
+        "không đo thực thi (Mục 2.6).")
 
 # =========================================================================== 19 kết luận
 s = page("Kết luận", "Ba điều nhóm mang về.", 19,
@@ -878,7 +888,7 @@ tx(s, M, 6.14, 11.9, 0.45, "Cảm ơn thầy và các bạn đã lắng nghe.", 
 tx(s, M, 6.62, 11.9, 0.32, "Q&A — nhóm sẵn sàng nhận câu hỏi và phản biện.", size=15.5, color=MUTED)
 note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng; hai, giới hạn nằm ở độ dài dữ liệu và ngữ cảnh; "
         "ba, giá trị nằm ở hệ sinh thái đi kèm. Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt "
-        "về RQ2/RQ3, nguồn số liệu và contamination của LLM.")
+        "về RQ2–RQ6, nguồn số liệu và contamination của LLM.")
 
 prs.save(OUT)
 print("Saved:", OUT, "| slides:", len(prs.slides))

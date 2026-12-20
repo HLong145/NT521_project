@@ -118,7 +118,7 @@ Vấn đề:
 - [x] `BaoCao/build_figures.py`, `build_figures_v2.py`: cập nhật số liệu Python và self.
 - [x] `BaoCao/KichBan_ThuyetTrinh_QA.md`: sửa Q1, Q4, Q15 theo số liệu mới; thống nhất câu chuyện “self thấp hơn paper do thiếu FG-CodeBERT/APT/TST” thay vì “self vượt paper”.
 - [x] Sinh lại DOCX/PDF/PPTX sau khi sửa.
-- [x] Giữ minh bạch phần RQ2/RQ3 chưa làm; nếu bị hỏi, giải thích rõ lý do và phạm vi đã làm (RQ1 + CVE mới + LLM benchmark + validator).
+- [x] Giữ minh bạch phần RQ2–RQ6 chưa tái hiện trọn vẹn (bài báo có 6 RQ); nếu bị hỏi, giải thích rõ lý do và phạm vi đã làm (RQ1 + CVE mới + LLM benchmark + validator).
 
 ---
 

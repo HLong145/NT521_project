@@ -249,9 +249,9 @@ def chapter3(R):
              ["5", "Residual connection bị viết cứng ở `model.py` (dòng ~128) `encoder_output = "
                    "raw_source_outputs + encoder_output`; `train_exploitgen.py` cố định "
                    "`layer_attention=True, fusion=True, l2_norm=True`.",
-              "Ghi nhận là lỗi thiết kế chặn ablation; đề xuất thêm cờ `--no_attention`, "
-              "`--no_fusion`, `--no_residual`, `--no_template` trong hướng phát triển.",
-              "Là lý do trực tiếp khiến RQ2/RQ3 chưa thể chạy trong khuôn khổ đồ án."],
+              "Ghi nhận là lỗi thiết kế chặn ablation; đề xuất thêm cờ `--input_format`, "
+              "`--no_attention`, `--no_fusion`, `--no_l2_norm`, `--no_residual` trong hướng phát triển.",
+              "Là lý do trực tiếp khiến các ablation RQ4/RQ5 chưa thể chạy trong khuôn khổ đồ án."],
              ["6", "`demo_exploitgen.py` cũ mô phỏng slot map bằng regex/dict viết tay và in "
                    "kết luận Wilcoxon cứng (`p < 0.001`) khi thiếu scipy.",
               "Đổi tên thành `demo_legacy_exploitgen.py`, đánh dấu DEPRECATED trong README; "
@@ -273,28 +273,37 @@ def chapter3(R):
             widths=[0.5, 4.7, 4.7, 4.6], font_size=9.2, header_size=9.5)
 
     # ------------------------------------------------------------------ 3.6
-    R.h2("3.6. Phạm vi chưa thực hiện: RQ2 và RQ3")
-    R.p("Nhóm quyết định **không tái hiện RQ2 và RQ3** trong khuôn khổ đồ án, vì các lý do "
-        "sau được ghi nhận minh bạch:")
+    R.h2("3.6. Phạm vi chưa thực hiện: RQ2–RQ6")
+    R.p("Nhóm quyết định chỉ tái hiện đầy đủ **RQ1** và ghi nhận **RQ2–RQ6** chưa hoàn thành "
+        "trong khuôn khổ đồ án, vì các lý do sau được nêu minh bạch:")
     R.bullets([
-        "**RQ2 (ablation template augmentation)** đòi hỏi huấn luyện thêm các mô hình trên "
-        "phiên bản dữ liệu không có template (mô tả thô `raw_nl` + mã thô `raw_code`) và một "
-        "biến thể canonicalize nhưng không decanonicalize, kèm độ đo trích xuất slot. Hiện "
-        "`train_exploitgen.py` chưa có cờ tạo dữ liệu này; ước tính thêm 4–6,5 giờ GPU cho hai "
-        "ngôn ngữ.",
-        "**RQ3 (ablation attention/residual)** cần 4 biến thể kiến trúc (Full, w/o Attention, "
-        "w/o Residual, w/o Both) cho mỗi ngôn ngữ, tức 3 cấu hình mới × 2 ngôn ngữ ≈ 12–20 giờ "
-        "GPU trên Colab/Kaggle, cộng script kiểm định Wilcoxon trên kết quả mới. Điểm chặn kỹ "
-        "thuật lớn nhất là residual bị hard-code, muốn làm được phải sửa `model.py` và mở "
-        "cờ trong script huấn luyện.",
-        "**Giới hạn ngân sách/thời gian:** khi cộng với phần mở rộng TC4 (bộ CVE mới, LLM "
-        "benchmark, validator, demo) chất lượng đồ án có thể tập trung hơn nếu ưu tiên RQ1 và "
-        "các hướng mở rộng có giá trị trực tiếp; tuy nhiên báo cáo nêu rõ đây là **phạm vi chưa "
+        "**RQ2 (cú pháp và ngữ nghĩa):** bài báo kiểm chứng cú pháp bằng phân tích tĩnh và đánh "
+        "giá ngữ nghĩa bằng human evaluation (Fig. 9). Nhóm chưa tổ chức human evaluation; "
+        "validator hai lớp ở Chương 4 cung cấp tín hiệu syntax-valid (76,8% Python, 56,07% "
+        "Assembly) nhưng không thay thế đánh giá ngữ nghĩa của con người.",
+        "**RQ3 (ảnh hưởng độ dài NL/mã):** bài báo phân tích ROUGE-W theo các khoảng độ dài "
+        "(Fig. 10). Nhóm chưa chạy phân tích theo bucket độ dài in-domain; phân tích domain "
+        "shift trên 30 CVE dài (Mục 4.1) chỉ là bằng chứng bổ sung ngoài miền, không thay thế RQ3.",
+        "**RQ4 (định dạng đầu vào):** cần huấn luyện 3 biến thể Raw→Raw, Raw→Temp, Temp→Temp "
+        "cho mỗi ngôn ngữ (Table 7); `train_exploitgen.py` chưa có cờ chọn định dạng đầu vào; "
+        "ước tính thêm khoảng 4–6,5 giờ GPU cho hai ngôn ngữ.",
+        "**RQ5 (Semantic Attention và Fusion):** cần 3 biến thể kiến trúc (chỉ SEM, chỉ FUS, "
+        "không cả hai) cho mỗi ngôn ngữ (Table 8); script cố định `layer_attention=True, "
+        "fusion=True, l2_norm=True`, đồng thời residual bị viết cứng trong `model.py`; ước tính "
+        "khoảng 12–20 giờ GPU trên Colab/Kaggle.",
+        "**RQ6 (Adaptive Pretraining và Two-Stage Training):** cần tiền huấn luyện thích ứng "
+        "FG-CodeBERT (DAPT trên SPoC + TAPT trên 346.859 cặp) và huấn luyện hai giai đoạn "
+        "(Table 9), vượt ngân sách GPU/thời gian; checkpoint self hiện dùng "
+        "`microsoft/codebert-base` không qua APT/TST.",
+        "**Giới hạn ngân sách/thời gian:** cộng gộp RQ4–RQ6 (ước tính ≥16–26 giờ GPU, chưa kể "
+        "RQ2 human evaluation và RQ6 pretraining quy mô lớn) vượt khung thời gian; nhóm ưu tiên "
+        "RQ1 và các hướng mở rộng TC4 có giá trị trực tiếp. Báo cáo nêu rõ đây là **phạm vi chưa "
         "hoàn thành**, không phải kết quả đã làm.",
     ])
-    R.p("Quy trình đề xuất nếu tiếp tục: (1) thêm cờ `--no_attention`, `--no_fusion`, "
-        "`--no_residual`, `--no_template` vào `train_exploitgen.py`/`model.py`; (2) huấn luyện "
-        "các biến thể với cùng siêu tham số và early-stopping (không giảm epoch để bảo đảm công "
-        "bằng); (3) đánh giá bằng `metrics_rq1.py` với tham số `--label` cho từng biến thể và "
-        "kiểm định Wilcoxon paired trên cùng danh sách mẫu; (4) viết báo cáo cập nhật bảng "
-        "ablation và vẽ biểu đồ đóng góp thành phần.")
+    R.p("Quy trình đề xuất nếu tiếp tục: (1) bổ sung cờ `--input_format` (raw/temp/dual) và "
+        "`--no_attention`, `--no_fusion`, `--no_l2_norm` vào `train_exploitgen.py`/`model.py`; "
+        "(2) huấn luyện các biến thể RQ4/RQ5 với cùng siêu tham số và early-stopping (không giảm "
+        "epoch để bảo đảm công bằng); (3) đánh giá bằng `metrics_rq1.py` với tham số `--label` "
+        "cho từng biến thể và chạy lại `Wilcoxon.py` (Table 6) khi có đủ dữ liệu; (4) với RQ2 tổ "
+        "chức human evaluation theo mẫu Fig. 9; (5) viết báo cáo cập nhật bảng ablation và vẽ "
+        "biểu đồ đóng góp thành phần.")

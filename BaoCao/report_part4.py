@@ -88,14 +88,16 @@ def chapter6(R):
         "**Bốn sản phẩm TC4:** bộ 30 CVE 2024–2026 (25/30 mới 2025–2026) + đánh giá OOD; "
         "benchmark LLM DeepSeek V4.1 Flash (Python-50 kết quả trộn lẫn; CVE syntax-valid 100% "
         "nhưng EM 0%); validator hai lớp; ứng dụng Streamlit 6 tab.",
-        "**Tính trung thực:** các hạn chế và phần chưa làm (RQ2, RQ3) được nêu rõ, không suy "
+        "**Tính trung thực:** các hạn chế và phần chưa làm (RQ2–RQ6) được nêu rõ, không suy "
         "diễn quá mức từ metric bề mặt; demo không hiển thị số liệu chưa kiểm chứng.",
     ])
     R.h2("6.2. Hạn chế của đồ án")
     R.bullets([
-        "**RQ2 và RQ3 chưa tái hiện:** thiếu cờ ablation template trong script huấn luyện, "
-        "residual bị hard-code trong mô hình, và ngân sách GPU ước tính 16–26 giờ chưa đủ trong "
-        "khuôn khổ thời gian. Các câu hỏi về vai trò của template augmentation và cơ chế chú ý "
+        "**RQ2–RQ6 chưa tái hiện trọn vẹn:** chưa tổ chức human evaluation (RQ2) hay phân tích "
+        "theo bucket độ dài (RQ3); script chưa có cờ cho định dạng đầu vào (RQ4) và cố định cờ "
+        "kiến trúc, residual hard-code (RQ5); chưa có FG-CodeBERT/APT/TST (RQ6). Ngân sách GPU "
+        "ước tính ≥16–26 giờ cho riêng RQ4–RQ5, chưa kể pretraining và human study. Các câu hỏi "
+        "về vai trò của template augmentation, attention/fusion và chiến lược tiền huấn luyện "
         "vì vậy vẫn để ngỏ trong báo cáo này.",
         "**Chưa huấn luyện lại 6 mô hình baseline:** các cột baseline là số liệu `post_result` "
         "của bài báo; môi trường Colab khác với tác giả gốc nên so sánh chéo cột (self) với "
@@ -121,10 +123,11 @@ def chapter6(R):
     ])
     R.h2("6.3. Hướng phát triển")
     R.bullets([
-        "**Hoàn thiện ablation RQ2/RQ3:** thêm cờ `--no_attention`, `--no_fusion`, "
-        "`--no_residual`, `--no_l2_norm`, `--no_template` vào `model.py`/`train_exploitgen.py`; "
-        "huấn luyện các biến thể với cùng ngân sách epoch; kiểm định Wilcoxon trên các cặp "
-        "prediction; trả lời trọn vẹn câu hỏi về đóng góp của template và cơ chế chú ý.",
+        "**Hoàn thiện RQ2–RQ6:** bổ sung cờ `--input_format`, `--no_attention`, `--no_fusion`, "
+        "`--no_l2_norm` vào `model.py`/`train_exploitgen.py`; chạy ablation RQ4/RQ5, tiền huấn "
+        "luyện thích ứng + hai giai đoạn (RQ6), phân tích theo độ dài (RQ3) và human evaluation "
+        "(RQ2); kiểm định Wilcoxon theo Table 6; trả lời trọn vẹn câu hỏi về đóng góp của "
+        "template, attention/fusion và chiến lược huấn luyện.",
         "**Kiến trúc hybrid LLM – template – validator:** dùng LLM sinh mã dài, chuẩn hóa/ghép "
         "template cho phần cấu trúc, rồi validator hai lớp lọc; có thể thêm cơ chế truy hồi "
         "(RAG) mẫu tương tự từ Exploit-DB.",
@@ -141,7 +144,7 @@ def chapter6(R):
     ])
     R.p("Tóm lại, đồ án đạt được phần cốt lõi của tái hiện khoa học (RQ1 có kiểm chứng, không "
         "tô hồng số liệu) và mở rộng có trách nhiệm (dữ liệu mới, benchmark LLM, validator, "
-        "demo). Các câu hỏi nghiên cứu còn lại (RQ2, RQ3) cùng với việc nâng chuẩn đánh giá và "
+        "demo). Các câu hỏi nghiên cứu còn lại (RQ2–RQ6) cùng với việc nâng chuẩn đánh giá và "
         "kiến trúc hybrid là những bước phát triển tiếp theo có tính khả thi và giá trị.")
 
 
