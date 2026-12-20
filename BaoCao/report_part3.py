@@ -143,7 +143,7 @@ def chapter4(R):
         "1,04 / 1,85; lưu ý 22/30 ref và 7/30 prediction fallback tokenizer), nhưng LLM có lợi "
         "thế rõ rệt về độ hoàn chỉnh cú pháp (100% so với 40%) và độ dài output (1.234,8 ký tự "
         "so với ≤ 64 token). Điều này cho thấy BLEU/ROUGE/EM không đủ phản ánh chất lượng mã dài; "
-        "cần bổ sung syntax-valid, thực thi sandbox và đánh giá của chuyên gia (human evaluation) "
+        "cần bổ sung syntax-valid, thực thi sandbox và đánh giá ngữ nghĩa có thể kiểm chứng tự động "
         "trong tương lai. (4) Benchmark chỉ dùng một LLM; so sánh nhiều LLM (đóng/mở, API/trọng "
         "số mở) là hướng phát triển tiếp theo.")
 
@@ -161,7 +161,7 @@ def chapter4(R):
             [["Python", "`ast.parse(code)` (bộ phân tích chính thức của CPython)", "375", "288", "**76,8%**"],
              ["Assembly", "`nasm -f bin` (prefix `BITS 32`); fallback heuristic kiểm tra cú pháp "
               "lệnh/toán hạng khi thiếu nasm", "305", "171", "**56,07%**"]],
-            "Hướng B2 — Tỷ lệ mã sinh ra vượt vòng kiểm tra cú pháp tĩnh trên hai ngôn ngữ.",
+            "Hướng B2 — Tỷ lệ mã sinh ra vượt vòng kiểm tra cú pháp tĩnh ở chế độ strict/raw trên hai ngôn ngữ.",
             widths=[2.0, 7.2, 1.5, 2.0, 1.9], font_size=10)
     R.p("Kết quả cho thấy **23,2% mã Python** sinh ra không parse được; với Assembly, tỷ lệ cú "
         "pháp hợp lệ chỉ **56,07%**. Cần giải thích công bằng rằng đầu ra của mô hình trên "
@@ -169,6 +169,13 @@ def chapter4(R):
         "và placeholder `varN` chưa decanonicalize, nên bị NASM từ chối vì lý do cấu trúc hơn "
         "là do mô hình sinh sai hoàn toàn. Vì vậy validator dùng để lọc và hiển thị cảnh báo "
         "trong demo, không dùng làm metric duy nhất để kết luận.")
+    R.p("**Phân biệt với RQ2 (Mục 3.6).** Bảng trên là kết quả của `validator.py` ở chế độ "
+        "strict/raw: Python chỉ `ast.parse` nguyên văn, Assembly không chuẩn hóa literal `\\n` và "
+        "không chấp nhận nhãn chưa định nghĩa. Khi dùng checker fragment-tolerant của RQ2 (bọc "
+        "snippet Python trong hàm/vòng lặp, chuẩn hóa `\\n` và chấp nhận fragment Assembly), tỷ lệ "
+        "syntax-valid của ExploitGen self tăng lên 93,87% (Python) và 92,79% (Assembly); tỷ lệ "
+        "strict tương ứng là 76,80% và 69,84%. Hai con số phục vụ hai mục đích khác nhau và "
+        "không thay thế nhau.")
     R.p("**Lớp sandbox.** Khi `execute=True`, mã được ghi ra thư mục tạm riêng, chạy bằng "
         "subprocess với giới hạn thời gian (mặc định 5 giây), biến môi trường không chứa bí mật "
         "và `TEMP/TMP` trỏ vào thư mục tạm; chế độ Docker (tuỳ chọn khi runtime khả dụng) dùng "
@@ -188,7 +195,7 @@ def chapter4(R):
         "tệp sinh ra.")
     R.table(["Hướng TC4", "Kết quả chính", "Tệp sinh ra"],
             [["A — CVE mới 2024–2026",
-              "30 PoC thật; canonical 30/30; roundtrip 0,9776; domain shift ×45 token; zero-shot EM = 0%; syntax 40%",
+              "30 PoC thật; canonical 30/30; roundtrip 0,9776; domain shift ×46 token; zero-shot EM = 0%; syntax 40%",
               "`data/cve_new/*`, `result/cve_new_analysis.md/.json`"],
              ["B1 — LLM benchmark",
               "DeepSeek V4.1 Flash zero-shot: Python-50 kết quả trộn lẫn (BLEU-4 59,23 vs 72,87; ROUGE-W/EM 70,44/58,00 vs 66,29/36,00); CVE: EM 0%, syntax 100%",

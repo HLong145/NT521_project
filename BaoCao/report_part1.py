@@ -108,9 +108,14 @@ def abstract(R: Report):
         "`microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT/two-stage training và "
         "siêu tham số lr/batch khác paper (chưa ablation riêng từng yếu tố). Nhóm cũng bổ sung phân tích lỗi theo loại token, "
         "phát hiện và khắc phục lỗi mã hóa cứng CUDA khi suy luận trên CPU, sửa thứ tự tham số "
-        "`evaluate_list` trong `model.py`, và ghi rõ giới hạn phạm vi: chỉ tái hiện đầy đủ "
-        "RQ1; các RQ2–RQ6 (human evaluation, phân tích độ dài, ablation định dạng đầu vào, "
-        "semantic attention/fusion, adaptive pretraining/two-stage) chưa được tái hiện trọn vẹn.")
+        "`evaluate_list` trong `model.py`. Ngoài RQ1, nhóm hoàn thành RQ2 ở mức kiểm tra cú "
+        "pháp tự động (không human review): mã sinh ra đạt 93,87% Python và 92,79% Assembly "
+        "(fragment-tolerant; strict 76,80%/69,84%), nhưng đây là metric yếu không đo ngữ nghĩa. "
+        "RQ3 được phân tích theo bucket độ dài in-domain: Spearman ρ giữa độ dài và ROUGE-W đều "
+        "âm (ExploitGen từ −0,439 đến −0,683), nhất quán xu hướng bài báo nhưng nhóm dài có rất "
+        "ít mẫu nên chỉ mang tính mô tả. Các phần chưa thực hiện là RQ4–RQ6 (ablation định dạng "
+        "đầu vào, semantic attention/fusion, adaptive pretraining/two-stage) và phần ngữ nghĩa "
+        "của RQ2.")
     R.p("Phần mở rộng (Tiêu chí 4) gồm: (i) thu thập 30 mẫu PoC Python thật từ Exploit-DB cho "
         "CVE công bố 2024–2026 (ưu tiên 2025–2026) và đánh giá tổng quát hóa zero-shot; (ii) "
         "benchmark LLM DeepSeek V4.1 Flash zero-shot trên cùng dữ liệu CVE và 50 mẫu Python; "
@@ -170,6 +175,8 @@ def abstract(R: Report):
              ["Hình 2.2", "Kiến trúc mô hình chi tiết — trích nguyên Fig. 5 từ bài báo gốc [1]"],
              ["Hình 3.1", "So sánh BLEU-4 / ROUGE-W / EM của 8 mô hình trên Assembly và Python"],
              ["Hình 3.2", "Phân bố nhóm lỗi của ExploitGen tự huấn luyện"],
+             ["Hình 3.3", "RQ2 (tự động): tỷ lệ syntax-valid của 8 mô hình và mã tham chiếu"],
+             ["Hình 3.4", "RQ3: ROUGE-W theo bucket độ dài NL và mã"],
              ["Hình 4.1", "Thống kê bộ dữ liệu 30 CVE 2024–2026"],
              ["Hình 4.2", "Domain shift về độ dài mã giữa tập trong phân phối và CVE mới"],
              ["Hình 4.3", "Kết quả benchmark LLM zero-shot DeepSeek V4.1 Flash"],
@@ -183,6 +190,8 @@ def abstract(R: Report):
              ["Bảng 3.3–3.5", "Kết quả RQ1 cho Assembly, Python và đối chiếu Paper Table 4"],
              ["Bảng 3.6–3.7", "Phân loại lỗi của ExploitGen tự huấn luyện"],
              ["Bảng 3.8", "Các phát hiện kỹ thuật khi tái lập và cách khắc phục"],
+             ["Bảng 3.9–3.10", "RQ2 (tự động): tỷ lệ syntax-valid trên Assembly và Python"],
+             ["Bảng 3.11–3.12", "RQ3: ROUGE-W nhóm ngắn/dài và tương quan Spearman"],
              ["Bảng 4.1–4.7", "Kết quả bốn phần mở rộng TC4"],
              ["Bảng 5.1–5.2", "Chức năng sáu tab demo và kết quả kiểm thử"]],
             "Danh mục bảng biểu trong báo cáo.", widths=[2.6, 11.1], font_size=10.5, numbered=False)
@@ -229,15 +238,20 @@ def chapter1(R: Report):
         "Xây dựng ứng dụng demo Streamlit gồm sinh mã từ mô tả, trực quan hóa slot map, bảng "
         "điểm RQ1, phân tích lỗi và các tab mở rộng; chạy được trên CPU.",
     ])
-    R.p("**Phạm vi.** Nhóm tập trung vào RQ1 và các hướng mở rộng; RQ2 (kiểm chứng cú pháp/ngữ "
-        "nghĩa), RQ3 (ảnh hưởng độ dài NL/mã), RQ4–RQ5 (ablation định dạng đầu vào, semantic "
-        "attention/fusion) và RQ6 (adaptive pretraining/two-stage) được ghi nhận là chưa tái hiện "
-        "trọn vẹn trong khuôn khổ thời gian (lý do kỹ thuật và ngân sách GPU tại Mục 3.6); một "
-        "phần RQ2 được phản ánh gián tiếp qua validator cú pháp ở Chương 4.")
+    R.p("**Phạm vi.** Nhóm tái hiện đầy đủ RQ1, hoàn thành RQ2 ở mức kiểm tra cú pháp tự động "
+        "(không human review) và RQ3 ở mức phân tích mô tả in-domain; RQ4–RQ5 (ablation định "
+        "dạng đầu vào, semantic attention/fusion) và RQ6 (adaptive pretraining/two-stage) cùng "
+        "phần ngữ nghĩa của RQ2 chưa thực hiện (lý do kỹ thuật và ngân sách GPU tại Mục 3.8).")
     R.table(["Mục tiêu", "Kết quả đạt được", "Nơi trình bày"],
             [["Tái hiện RQ1 (6 baseline + ExploitGen tính lại + self, 2 ngôn ngữ, 3 metric)",
               "Hoàn thành; tính lại baseline từ `post_result` (ROUGE-W/EM khớp Paper Table 4; BLEU-4 là NLTK nhóm tự tính) và đánh giá self đúng pipeline",
               "Chương 3"],
+             ["RQ2 (tự động) — kiểm tra cú pháp",
+              "`rq2_syntax.py`: 8 mô hình + reference, 2 ngôn ngữ; self 93,87% Python / 92,79% Assembly (strict 76,80% / 69,84%); không human review, không ngữ nghĩa",
+              "Mục 3.6"],
+             ["RQ3 — độ dài NL và mã",
+              "`rq3_length.py`: ROUGE-W theo bucket 10 token + Spearman; xu hướng giảm nhất quán bài báo, nhóm dài ít mẫu nên chỉ mô tả",
+              "Mục 3.7"],
              ["Mã nguồn quy trình huấn luyện/đánh giá",
               "Đủ CLI, notebook Colab, checkpoint; phát hiện & sửa lỗi CUDA khi suy luận CPU",
               "Mục 3.1, 3.5"],
@@ -281,8 +295,9 @@ def chapter1(R: Report):
     R.h2("1.4. Tổ chức báo cáo")
     R.p("Báo cáo gồm sáu chương: Chương 1 giới thiệu bối cảnh, mục tiêu, đóng góp; Chương 2 "
         "trình bày cơ sở lý thuyết về canonicalization, kiến trúc ExploitGen, sáu câu hỏi nghiên "
-        "cứu và các độ đo; Chương 3 báo cáo tái hiện RQ1, phân tích lỗi và các phát hiện kỹ "
-        "thuật; Chương 4 trình bày bốn phần mở rộng TC4 (Hướng A, B1, B2 và bộ dữ liệu); Chương "
+        "cứu và các độ đo; Chương 3 báo cáo tái hiện RQ1, RQ2 (tự động), RQ3, phân tích lỗi và "
+        "các phát hiện kỹ thuật; Chương 4 trình bày bốn phần mở rộng TC4 (Hướng A, B1, B2 và bộ "
+        "dữ liệu); Chương "
         "5 mô tả demo Streamlit và hướng dẫn tái lập; Chương 6 kết luận, hạn chế và hướng phát "
         "triển. Phụ lục A liệt kê lệnh tái lập; Phụ lục B mô tả cấu trúc thư mục mã nguồn.")
 
@@ -360,28 +375,28 @@ def chapter2(R: Report):
     R.p("Các công tắc ablation trong mã nguồn gốc gồm `layer_attention`, `fusion`, `l2_norm`; "
         "hàm residual hiện được viết trực tiếp trong `model.py` nên không thể bật/tắt bằng cờ. "
         "Nhóm giữ nguyên kiến trúc khi tái hiện RQ1 (mặc định bật cả ba) và ghi nhận đây là "
-        "điểm cần sửa nếu muốn làm ablation RQ5 (xem Mục 3.6).")
+        "điểm cần sửa nếu muốn làm ablation RQ5 (xem Mục 3.8).")
 
     R.h2("2.3. Sáu câu hỏi nghiên cứu của bài báo")
     R.p("Bài báo ExploitGen đặt ra sáu câu hỏi nghiên cứu RQ1–RQ6, được tóm tắt trong Bảng 2.1. "
-        "Đồ án tái hiện đầy đủ RQ1; RQ2–RQ6 được nêu để bảo đảm tính đầy đủ học thuật nhưng không "
-        "nằm trọn trong phạm vi thực nghiệm của nhóm (riêng RQ2 được phản ánh một phần qua "
-        "validator cú pháp ở Chương 4).")
+        "Đồ án tái hiện đầy đủ RQ1, hoàn thành RQ2 ở mức kiểm tra cú pháp tự động (không human "
+        "review) và RQ3 ở mức phân tích mô tả in-domain; RQ4–RQ6 và phần ngữ nghĩa của RQ2 chưa "
+        "nằm trong phạm vi thực nghiệm (xem Mục 3.8).")
     R.table(["Câu hỏi", "Nội dung", "Cách đánh giá của bài báo", "Trạng thái đồ án"],
             [["RQ1", "ExploitGen có hiệu quả so với các mô hình sinh mã hiện có trong sinh mã khai "
                      "thác không?", "So sánh BLEU-4, ROUGE-W, EM với 6 baseline trên Assembly và "
                      "Python; kiểm định Wilcoxon (Table 6)", "Đã tái hiện (Chương 3)"],
              ["RQ2", "ExploitGen đúng cú pháp và ngữ nghĩa ở mức nào?",
               "Phân tích tĩnh cho cú pháp + human evaluation cho ngữ nghĩa (Fig. 9)",
-              "Một phần: validator cú pháp (Chương 4); chưa có human evaluation"],
+              "Đã làm phần tự động (Mục 3.6): syntax-valid; không human review/ngữ nghĩa"],
              ["RQ3", "Độ dài mô tả (NL) và mã ảnh hưởng thế nào?",
               "Phân tích ROUGE-W theo các khoảng độ dài NL/mã (Fig. 10)",
-              "Chưa tái hiện; có phân tích domain shift CVE dài (Mục 4.1)"],
+              "Đã thực hiện (Mục 3.7): ROUGE-W theo độ dài; mẫu dài ít, mô tả"],
              ["RQ4", "Định dạng đầu vào (raw/template) ảnh hưởng thế nào?",
               "Ablation 4 định dạng Raw→Raw, Raw→Temp, Temp→Temp, Dual→Temp (Table 7)",
-              "Chưa tái hiện (xem 3.6)"],
+              "Chưa tái hiện (xem 3.8)"],
              ["RQ5", "Semantic Attention và Fusion đóng góp bao nhiêu?",
-              "Ablation 4 tổ hợp SEM/FUS (Table 8)", "Chưa tái hiện (xem 3.6)"],
+              "Ablation 4 tổ hợp SEM/FUS (Table 8)", "Chưa tái hiện (xem 3.8)"],
              ["RQ6", "Adaptive Pretraining và Two-Stage Training đóng góp gì?",
               "Ablation 4 tổ hợp APT/TST (Table 9)",
               "Chưa tái hiện; self dùng `codebert-base` không APT/TST (Chương 3)"]],
@@ -448,7 +463,7 @@ def chapter2(R: Report):
               "Bộ độ đo BLEU-4/ROUGE-W/EM quen thuộc, dễ tái lập; có kiểm định Wilcoxon cho "
               "ablation trong bài báo gốc.",
               "Metric bề mặt không đo tính thực thi/an toàn; BLEU phụ thuộc implementation; "
-              "chưa có human evaluation; EM rất nhạy với một literal sai."],
+              "RQ2 mới dừng ở kiểm tra cú pháp, chưa đánh giá ngữ nghĩa; EM rất nhạy với một literal sai."],
              ["Hiệu quả thực tiễn",
               "Mô hình nhỏ gọn, sau khi sửa hard-code CUDA có thể chạy CPU và tích hợp vào demo, "
               "validator như hệ sinh thái công cụ.",

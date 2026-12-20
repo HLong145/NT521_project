@@ -63,8 +63,9 @@ def chapter5(R):
 def chapter6(R):
     R.h1("CHƯƠNG 6. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
     R.h2("6.1. Kết quả đạt được")
-    R.p("Đồ án đã hoàn thành mục tiêu tái hiện có kiểm chứng thực nghiệm RQ1 của ExploitGen và "
-        "xây dựng được bộ công cụ mở rộng bao gồm dữ liệu, đánh giá, validator và demo:")
+    R.p("Đồ án đã hoàn thành mục tiêu tái hiện có kiểm chứng thực nghiệm RQ1 của ExploitGen, "
+        "bổ sung RQ2 ở mức kiểm tra cú pháp tự động và RQ3 ở mức phân tích mô tả in-domain, "
+        "đồng thời xây dựng được bộ công cụ mở rộng bao gồm dữ liệu, đánh giá, validator và demo:")
     R.bullets([
         "**Tái hiện RQ1:** checkpoint tự huấn luyện trên Google Colab cho hai ngôn ngữ; kết quả "
         "Assembly 85,96 / 70,54 / 55,08% (BLEU-4 / ROUGE-W / EM) và Python 73,45 / 70,69 / "
@@ -79,6 +80,16 @@ def chapter6(R):
         "baseline được tính lại từ `post_result` với reference `test.csv` cột `raw_code`, trong "
         "đó ROUGE-W/EM khớp gần Paper Table 4 còn BLEU-4 là NLTK nhóm tự tính (không so trực "
         "tiếp với BLEU của paper); cột (self) có ghi nguồn và dùng `--clean_pred`.",
+        "**RQ2 (phần tự động) — độ đúng cú pháp:** `rq2_syntax.py` kiểm tra toàn bộ prediction "
+        "của 6 baseline + ExploitGen + ExploitGen (self) + mã tham chiếu trên hai ngôn ngữ. "
+        "ExploitGen self đạt 93,87% Python và 92,79% Assembly (fragment-tolerant; strict "
+        "76,80%/69,84%), mã tham chiếu đạt 99,47%/98,69%. Không có human review và không đánh "
+        "giá ngữ nghĩa; kết quả cho thấy syntax-valid là metric yếu, không thay thế BLEU/ROUGE/EM.",
+        "**RQ3 — ảnh hưởng của độ dài NL/mã:** `rq3_length.py` tính ROUGE-W theo bucket 10 token "
+        "và hệ số Spearman trên test in-domain. Tương quan giữa độ dài và ROUGE-W đều âm "
+        "(ExploitGen từ −0,439 đến −0,683), nhất quán xu hướng bài báo; nhóm ngắn có ROUGE-W cao "
+        "hơn rõ rệt. Do test set lệch mẫu ngắn (Python NL>40 chỉ 2 mẫu, code>40 chỉ 1; Assembly "
+        "NL>35 là 0, code>50 là 16), kết quả chỉ mang tính mô tả, không kiểm định mạnh.",
         "**Phân tích lỗi:** định lượng 136 mẫu sai Assembly và 168 mẫu sai Python thành các nhóm "
         "hành vi; chỉ ra điểm yếu chính (token cấu trúc với Assembly; literal và định danh với "
         "Python).",
@@ -89,28 +100,33 @@ def chapter6(R):
         "**Bốn sản phẩm TC4:** bộ 30 CVE 2024–2026 (25/30 mới 2025–2026) + đánh giá OOD; "
         "benchmark LLM DeepSeek V4.1 Flash (Python-50 kết quả trộn lẫn; CVE syntax-valid 100% "
         "nhưng EM 0%); validator hai lớp; ứng dụng Streamlit 6 tab.",
-        "**Tính trung thực:** các hạn chế và phần chưa làm (RQ2–RQ6) được nêu rõ, không suy "
-        "diễn quá mức từ metric bề mặt; demo không hiển thị số liệu chưa kiểm chứng.",
+        "**Tính trung thực:** các hạn chế và phần chưa làm (RQ4–RQ6 và phần ngữ nghĩa của RQ2) "
+        "được nêu rõ, không suy diễn quá mức từ metric bề mặt; demo không hiển thị số liệu chưa "
+        "kiểm chứng.",
     ])
     R.h2("6.2. Hạn chế của đồ án")
     R.bullets([
-        "**RQ2–RQ6 chưa tái hiện trọn vẹn:** chưa tổ chức human evaluation (RQ2) hay phân tích "
-        "theo bucket độ dài (RQ3); script chưa có cờ cho định dạng đầu vào (RQ4) và cố định cờ "
-        "kiến trúc, residual hard-code (RQ5); chưa có FG-CodeBERT/APT/TST (RQ6). Ngân sách GPU "
-        "ước tính ≥16–26 giờ cho riêng RQ4–RQ5, chưa kể pretraining và human study. Các câu hỏi "
-        "về vai trò của template augmentation, attention/fusion và chiến lược tiền huấn luyện "
-        "vì vậy vẫn để ngỏ trong báo cáo này.",
+        "**RQ4–RQ6 và phần ngữ nghĩa của RQ2 chưa tái hiện:** RQ2 mới dừng ở kiểm tra cú pháp tự "
+        "động trên snippet (không human review, không đánh giá ngữ nghĩa và không đánh giá ở mức "
+        "chương trình hoàn chỉnh); RQ3 mới phân tích mô tả in-domain vì các nhóm dài có rất ít "
+        "mẫu (Python NL>40: 2, code>40: 1; Assembly NL>35: 0, code>50: 16); script chưa có cờ "
+        "cho định dạng đầu vào (RQ4) và cố định cờ kiến trúc, residual hard-code (RQ5); chưa có "
+        "FG-CodeBERT/APT/TST (RQ6). Ngân sách GPU ước tính ≥16–26 giờ cho riêng RQ4–RQ5, chưa kể "
+        "pretraining. Các câu hỏi về vai trò của template augmentation, attention/fusion và chiến "
+        "lược tiền huấn luyện vì vậy vẫn để ngỏ trong báo cáo này.",
         "**Chưa huấn luyện lại 6 mô hình baseline:** các cột baseline là số liệu `post_result` "
         "của bài báo; môi trường Colab khác với tác giả gốc nên so sánh chéo cột (self) với "
         "baseline mang tính tham khảo có kiểm soát.",
         "**Thiếu log huấn luyện:** không có đường cong loss/ppl theo epoch trong kho mã; báo cáo "
         "không thể phân tích động học hội tụ hay early-stop.",
         "**Giới hạn của độ đo tự động:** BLEU/ROUGE/EM không đo tính thực thi; mã dài (CVE) cho "
-        "giá trị ~0 ở cả mô hình tốt lẫn kém; chưa có human evaluation từ chuyên gia an toàn "
-        "thông tin. LLM benchmark còn nhỏ (1 LLM, 80 mẫu, nguy cơ contamination pretraining).",
+        "giá trị ~0 ở cả mô hình tốt lẫn kém; RQ2 mới kiểm tra cú pháp, chưa đánh giá ngữ nghĩa "
+        "hay mức chương trình hoàn chỉnh. LLM benchmark còn nhỏ (1 LLM, 80 mẫu, nguy cơ "
+        "contamination pretraining).",
         "**Validator dừng ở mức cú pháp:** chưa xác nhận Docker runtime; đầu ra Assembly là "
-        "fragment nên tỷ lệ NASM thấp phản ánh cả hạn chế dữ liệu lẫn mô hình; sandbox chưa "
-        "được kiểm định an toàn chuyên sâu (chỉ tắt mạng, giới hạn tài nguyên cơ bản).",
+        "fragment nên tỷ lệ NASM thấp phản ánh cả hạn chế dữ liệu lẫn mô hình (strict/raw "
+        "76,8% Python và 56,07% Assembly; checker fragment-tolerant của RQ2 cho 93,87%/92,79%); "
+        "sandbox chưa được kiểm định an toàn chuyên sâu (chỉ tắt mạng, giới hạn tài nguyên cơ bản).",
         "**Kích thước dữ liệu mở rộng nhỏ:** 30 CVE và 50 mẫu Python con; chưa gồm PoC nhiều "
         "tệp, nhiều ngôn ngữ hay CVE chưa có PoC công khai.",
         "**Khác biệt huấn luyện so với bài báo:** nhóm dùng `microsoft/codebert-base` thay vì "
@@ -125,18 +141,20 @@ def chapter6(R):
     ])
     R.h2("6.3. Hướng phát triển")
     R.bullets([
-        "**Hoàn thiện RQ2–RQ6:** bổ sung cờ `--input_format`, `--no_attention`, `--no_fusion`, "
-        "`--no_l2_norm` vào `model.py`/`train_exploitgen.py`; chạy ablation RQ4/RQ5, tiền huấn "
-        "luyện thích ứng + hai giai đoạn (RQ6), phân tích theo độ dài (RQ3) và human evaluation "
-        "(RQ2); kiểm định Wilcoxon theo Table 6; trả lời trọn vẹn câu hỏi về đóng góp của "
-        "template, attention/fusion và chiến lược huấn luyện.",
+        "**Hoàn thiện RQ4–RQ6, mở rộng RQ2–RQ3:** bổ sung cờ `--input_format`, `--no_attention`, "
+        "`--no_fusion`, `--no_l2_norm` vào `model.py`/`train_exploitgen.py`; chạy ablation "
+        "RQ4/RQ5, tiền huấn luyện thích ứng + hai giai đoạn (RQ6); mở rộng RQ3 với nhiều mẫu dài "
+        "hơn hoặc phân tích thêm domain shift; mở rộng RQ2 từ cú pháp sang đánh giá ngữ "
+        "nghĩa/thực thi tự động trong sandbox (không cần human review); kiểm định Wilcoxon theo "
+        "Table 6; trả lời trọn vẹn câu hỏi về đóng góp của template, attention/fusion và chiến "
+        "lược huấn luyện.",
         "**Kiến trúc hybrid LLM – template – validator:** dùng LLM sinh mã dài, chuẩn hóa/ghép "
         "template cho phần cấu trúc, rồi validator hai lớp lọc; có thể thêm cơ chế truy hồi "
         "(RAG) mẫu tương tự từ Exploit-DB.",
         "**Mở rộng ngữ cảnh mô hình:** tăng `max_source/target_length` (ví dụ 256–512) kèm cắt "
         "đoạn/sliding window; huấn luyện trên dữ liệu PoC dài của bộ CVE mới để giảm domain shift.",
-        "**Nâng chuẩn đánh giá:** bổ sung CodeBLEU, pass@k thực thi trong sandbox, và human "
-        "evaluation theo rubric (tính đúng lỗ hổng, khả năng biên dịch/chạy, tính an toàn); so "
+        "**Nâng chuẩn đánh giá:** bổ sung CodeBLEU, pass@k thực thi trong sandbox, và rubric "
+        "ngữ nghĩa có thể kiểm chứng tự động (ví dụ đối chiếu hành vi với PoC tham chiếu); so "
         "sánh nhiều LLM (trọng số mở và API) với thiết kế few-shot/template prompting công bằng.",
         "**Hoàn thiện sandbox:** kiểm chứng Docker daemon, bổ sung seccomp/no-network/memory-cap "
         "thực tế; cung cấp báo cáo rủi ro khi sinh PoC; giới hạn demo công khai bằng rate-limit.",
@@ -146,8 +164,9 @@ def chapter6(R):
     ])
     R.p("Tóm lại, đồ án đạt được phần cốt lõi của tái hiện khoa học (RQ1 có kiểm chứng, không "
         "tô hồng số liệu) và mở rộng có trách nhiệm (dữ liệu mới, benchmark LLM, validator, "
-        "demo). Các câu hỏi nghiên cứu còn lại (RQ2–RQ6) cùng với việc nâng chuẩn đánh giá và "
-        "kiến trúc hybrid là những bước phát triển tiếp theo có tính khả thi và giá trị.")
+        "demo). Các câu hỏi nghiên cứu còn lại (RQ4–RQ6 và phần ngữ nghĩa của RQ2) cùng với việc "
+        "nâng chuẩn đánh giá và kiến trúc hybrid là những bước phát triển tiếp theo có tính khả "
+        "thi và giá trị.")
 
 
 def references(R):
@@ -207,6 +226,9 @@ def appendices(R):
            "   --pred_file test_hyp_decanon.csv --clean_pred --label \"ExploitGen (self)\" --merge\n"
            "# Tái lập decanonicalize batch từ test_hyp.csv (cần đủ spaCy/NLTK/astor/words2num)\n"
            "..\\.venv\\Scripts\\python.exe decanonicalize_batch.py\n\n"
+           "# 2b. RQ2 (kiểm tra cú pháp tự động, không human review) + RQ3 (độ dài NL/mã)\n"
+           "..\\.venv\\Scripts\\python.exe rq2_syntax.py\n"
+           "..\\.venv\\Scripts\\python.exe rq3_length.py\n\n"
            "# 3. Phân tích lỗi\n"
            "..\\.venv\\Scripts\\python.exe error_analysis.py\n\n"
            "# 4. Demo Streamlit + smoke test + validator\n"
@@ -240,6 +262,8 @@ def appendices(R):
              ["`ExploitGen/setup_tokenizer.py`", "Cài/compile grammar tree-sitter-python v0.21.0 cho code_tokenize 0.2.1"],
              ["`ExploitGen/decanonicalize_batch.py`", "Tái lập bước decanonicalize batch từ `test_hyp.csv` → `test_hyp_decanon.csv`"],
              ["`ExploitGen/error_analysis.py`", "Phân tích lỗi theo token; sinh `result/error_analysis.md`"],
+             ["`ExploitGen/rq2_syntax.py`", "RQ2 (tự động): tỷ lệ syntax-valid fragment-tolerant/strict trên 2 ngôn ngữ; không human review"],
+             ["`ExploitGen/rq3_length.py`", "RQ3: ROUGE-W theo bucket độ dài NL/mã, ngưỡng bài báo, Spearman"],
              ["`ExploitGen/collect_cve.py`", "Hướng A: thu thập 30 PoC CVE 2024–2026 từ Exploit-DB + CVE API"],
              ["`ExploitGen/eval_cve_new.py`", "Hướng A: thống kê domain shift và zero-shot eval (giữ model_metrics cũ nếu không `--run_model`)"],
              ["`ExploitGen/llm_benchmark.py`", "Hướng B1: chuẩn bị prompt, chấm điểm LLM và `--score_self`"],
@@ -250,6 +274,8 @@ def appendices(R):
              ["`ExploitGen/data/cve_new/`", "Bộ CVE mới: CSV 30 mẫu, PoC gốc, stats.json"],
              ["`ExploitGen/runs/<lang>/`", "Checkpoint (best-rouge) + test_output CSV + valid CSV"],
              ["`ExploitGen/result/RQ1_metrics.{csv,md}`", "Bảng RQ1 cuối cùng (8 mô hình × 2 ngôn ngữ)"],
+             ["`ExploitGen/result/rq2_syntax.{csv,md}`", "Bảng RQ2 (tự động): syntax-valid 8 mô hình + reference"],
+             ["`ExploitGen/result/rq3_length*`", "Bảng RQ3: theo độ dài chính xác, bucket, ngắn/dài + Spearman"],
              ["`ExploitGen/result/cve_new_analysis.{md,json}`", "Báo cáo Hướng A"],
              ["`ExploitGen/result/llm_bench/`", "Báo cáo Hướng B1, JSON metric, JSONL câu trả lời"]],
             "Cấu trúc các tệp chính trong kho mã (trích yếu).", widths=[5.4, 9.0], font_size=9.5, numbered=False)

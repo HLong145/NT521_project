@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Biểu đồ phiên bản 2 — tiết chế màu, bỏ chartjunk, đồng bộ với slide học thuật."""
 import os
+import csv
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -255,6 +256,85 @@ def fig_llm():
     save(fig, "fig_llm_benchmark.png")
 
 
+# ------------------------------------------------------------------ RQ2
+def fig_rq2():
+    path = os.path.join(os.path.dirname(OUT), "..", "ExploitGen", "result", "rq2_syntax.csv")
+    rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    models = ["Seq2Seq", "Transformer", "CodeBERT", "CodeGPT", "CodeGPT_Adapted",
+              "DualSC", "ExploitGen", "ExploitGen (self)", "Reference (raw_code)"]
+    labels = ["Seq2Seq", "Transformer", "CodeBERT", "CodeGPT", "CodeGPT_Adapted", "DualSC",
+              "ExploitGen", "ExploitGen (self)", "Reference"]
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.4), sharey=True)
+    y = np.arange(len(models))
+    h = 0.36
+    for ax, lang, title in zip(axes, ["python", "assembly"],
+                               ["Python (N = 375)", "Assembly (N = 305)"]):
+        sub = {r["Model"]: r for r in rows if r["Language"] == lang}
+        tol = [float(sub[m]["RatePct"]) for m in models]
+        strict = [float(sub[m]["StrictPct"]) for m in models]
+        colors = [ACCENT if m == "ExploitGen (self)" else NAVY for m in models]
+        ax.barh(y - h / 2, tol, h, color=colors, edgecolor="none", label="Syntax-valid (fragment-tolerant)")
+        ax.barh(y + h / 2, strict, h, color=SAND, edgecolor="none", label="Strict (không bọc / không bỏ qua nhãn)")
+        for yi, v in zip(y, tol):
+            ax.text(v + 0.8, yi - h / 2, f"{v:.1f}", va="center", fontsize=8, color=MUTED)
+        ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=9.5)
+        for t in ax.get_yticklabels():
+            if "self" in t.get_text():
+                t.set_color(ACCENT); t.set_fontweight("bold")
+        ax.set_xlim(0, 108); ax.set_xlabel("Tỷ lệ (%)", fontsize=9.5)
+        ax.text(0, 1.04, title, transform=ax.transAxes, fontsize=11, color=INK, fontweight="bold")
+        ax.invert_yaxis()
+        clean(ax, xgrid=True)
+    handles, leg_labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, leg_labels, loc="upper center", ncol=2, fontsize=9, frameon=False,
+               bbox_to_anchor=(0.5, 1.01))
+    fig.tight_layout(w_pad=1.5, rect=[0, 0, 1, 0.95])
+    save(fig, "fig_rq2_syntax.png")
+
+
+# ------------------------------------------------------------------ RQ3
+def fig_rq3():
+    path = os.path.join(os.path.dirname(OUT), "..", "ExploitGen", "result", "rq3_length_bins.csv")
+    rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    models = ["ExploitGen", "CodeBERT", "Transformer", "ExploitGen (self)"]
+    colors = {"ExploitGen": NAVY, "CodeBERT": ACCENT, "Transformer": MUTED,
+              "ExploitGen (self)": "#D97706"}
+    styles = {"ExploitGen": "-", "CodeBERT": "-", "Transformer": "-",
+              "ExploitGen (self)": "--"}
+    markers = {"ExploitGen": "o", "CodeBERT": "s", "Transformer": "^",
+               "ExploitGen (self)": "D"}
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 7.8))
+    panels = [("assembly", "nl", "Assembly · NL"), ("assembly", "code", "Assembly · CODE"),
+              ("python", "nl", "Python · NL"), ("python", "code", "Python · CODE")]
+    for ax, (lang, axis, title) in zip(axes.flat, panels):
+        sub = [r for r in rows if r["Language"] == lang and r["Axis"] == axis]
+        buckets = sorted({r["Bucket"] for r in sub},
+                         key=lambda b: int(next(r["Lo"] for r in sub if r["Bucket"] == b)))
+        # chỉ vẽ bucket có n >= 5 (các bucket n nhỏ gây nhiễu, xem báo cáo)
+        keep = []
+        for b in buckets:
+            n = int(next(r["N"] for r in sub if r["Bucket"] == b and r["Model"] == "ExploitGen"))
+            if n >= 5:
+                keep.append((b, n))
+        x = np.arange(len(keep))
+        for m in models:
+            vals = []
+            for b, _ in keep:
+                r0 = next(r for r in sub if r["Bucket"] == b and r["Model"] == m)
+                vals.append(float(r0["ROUGE-W"]))
+            ax.plot(x, vals, color=colors[m], ls=styles[m], marker=markers[m], ms=4.5,
+                    lw=1.8, label=m)
+        ax.set_xticks(x)
+        ax.set_xticklabels([f"{b}\nn={n}" for b, n in keep], fontsize=8.5)
+        ax.set_ylim(25, 85); ax.set_ylabel("ROUGE-W (%)", fontsize=9)
+        ax.text(0, 1.04, title, transform=ax.transAxes, fontsize=10.5, color=INK,
+                fontweight="bold")
+        clean(ax)
+    axes[0, 0].legend(ncol=2, loc="lower left", fontsize=8.2, frameon=False)
+    fig.tight_layout(h_pad=1.5, w_pad=2.0)
+    save(fig, "fig_rq3_length.png")
+
+
 # ------------------------------------------------------------------ validator
 def fig_validator():
     fig, ax = plt.subplots(figsize=(9.2, 3.9))
@@ -277,5 +357,7 @@ if __name__ == "__main__":
     fig_cve_stats()
     fig_domain()
     fig_llm()
+    fig_rq2()
+    fig_rq3()
     fig_validator()
     print("Done:", sorted(os.listdir(OUT)))

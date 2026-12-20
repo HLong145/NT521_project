@@ -3,7 +3,7 @@
 
 
 def chapter3(R):
-    R.h1("CHƯƠNG 3. TÁI HIỆN RQ1 VÀ PHÂN TÍCH LỖI")
+    R.h1("CHƯƠNG 3. TÁI HIỆN RQ1, RQ2 (TỰ ĐỘNG), RQ3 VÀ PHÂN TÍCH LỖI")
 
     # ------------------------------------------------------------------ 3.1
     R.h2("3.1. Môi trường thực nghiệm và dữ liệu")
@@ -277,17 +277,151 @@ def chapter3(R):
             widths=[0.5, 4.7, 4.7, 4.6], font_size=9.2, header_size=9.5)
 
     # ------------------------------------------------------------------ 3.6
-    R.h2("3.6. Phạm vi chưa thực hiện: RQ2–RQ6")
-    R.p("Nhóm quyết định chỉ tái hiện đầy đủ **RQ1** và ghi nhận **RQ2–RQ6** chưa hoàn thành "
-        "trong khuôn khổ đồ án, vì các lý do sau được nêu minh bạch:")
+    R.h2("3.6. RQ2 (phần tự động) — Độ đúng cú pháp")
+    R.p("Theo phạm vi thống nhất của đồ án, nhóm **không tổ chức human review** và không đánh "
+        "giá semantic correctness. RQ2 trong báo cáo này chỉ gồm kiểm tra cú pháp tự động trên "
+        "từng prediction (mức dòng/fragment), không so trực tiếp với Fig. 9 của bài báo (bài báo "
+        "đánh giá ở mức 20 chương trình đầy đủ mỗi ngôn ngữ, kết hợp phân tích tĩnh và 3 người "
+        "review thủ công). Kết quả được sinh bởi `ExploitGen/rq2_syntax.py` trên cùng 8 mô hình "
+        "và 2 ngôn ngữ của RQ1; dòng `Reference (raw_code)` là kiểm tra sức khỏe của checker trên "
+        "mã tham chiếu.")
+    R.p("**Cách kiểm tra.** Với Python, nhóm gọi `ast.parse` ở mức module (`Strict`). Vì test set "
+        "gồm các dòng trích từ chương trình lớn (có `break`/`continue`/`return`/`yield`/`await` "
+        "hoặc header khối chưa có thân), nhóm bọc snippet trong một hàm async + vòng lặp giả định "
+        "và bổ sung `pass` cho khối thiếu thân rồi parse lại; nếu thành công thì ghi nhận "
+        "`Syntax-valid` (fragment-tolerant). Với Assembly, nhóm chuẩn hóa literal `\\n` thành "
+        "newline, gọi `nasm -f bin` với tiền tố `BITS 32`; nếu NASM chỉ báo lỗi `symbol ... not "
+        "defined` (nhãn chưa định nghĩa trong fragment) thì coi là hợp lệ ở mức fragment. Cột "
+        "`Strict` là số đoạn assemble hoàn chỉnh không cần bỏ qua lỗi nhãn. Cần phân biệt với "
+        "`validator.py` ở Chương 4: validator đưa nguyên văn prediction (chưa chuẩn hóa `\\n`, "
+        "không bọc fragment) cho `ast.parse`/`nasm`, nên cho tỷ lệ thấp hơn (76,80% Python và "
+        "56,07% Assembly); hai bộ số trả lời hai câu hỏi khác nhau và đều được công bố.")
+    asm_syntax_rows = [
+        ["Seq2Seq", "305", "257", "84,26", "170", "55,74"],
+        ["Transformer", "305", "263", "86,23", "164", "53,77"],
+        ["CodeBERT", "305", "263", "86,23", "193", "63,28"],
+        ["CodeGPT", "305", "247", "80,98", "180", "59,02"],
+        ["CodeGPT_Adapted", "305", "287", "94,10", "211", "69,18"],
+        ["DualSC", "305", "264", "86,56", "190", "62,30"],
+        ["ExploitGen", "305", "281", "92,13", "202", "66,23"],
+        ["**ExploitGen (self)**", "**305**", "**283**", "**92,79**", "**213**", "**69,84**"],
+        ["Reference (raw_code)", "305", "301", "98,69", "227", "74,43"],
+    ]
+    R.table(["Mô hình", "N", "Syntax-valid", "Tỷ lệ (%)", "Strict", "Tỷ lệ strict (%)"],
+            asm_syntax_rows,
+            "RQ2 (tự động) — Assembly, N = 305. Syntax-valid: NASM chấp nhận sau chuẩn hóa `\\n` "
+            "và bỏ qua lỗi nhãn chưa định nghĩa; Strict: assemble hoàn chỉnh.",
+            widths=[4.3, 1.2, 1.8, 1.6, 1.4, 1.8], font_size=9.6, bold_rows=(7,))
+    py_syntax_rows = [
+        ["Seq2Seq", "375", "353", "94,13", "294", "78,40"],
+        ["Transformer", "375", "352", "93,87", "290", "77,33"],
+        ["CodeBERT", "375", "369", "98,40", "308", "82,13"],
+        ["CodeGPT", "375", "365", "97,33", "301", "80,27"],
+        ["CodeGPT_Adapted", "375", "363", "96,80", "298", "79,47"],
+        ["DualSC", "375", "351", "93,60", "293", "78,13"],
+        ["ExploitGen", "375", "365", "97,33", "304", "81,07"],
+        ["**ExploitGen (self)**", "**375**", "**352**", "**93,87**", "**288**", "**76,80**"],
+        ["Reference (raw_code)", "375", "373", "99,47", "309", "82,40"],
+    ]
+    R.table(["Mô hình", "N", "Syntax-valid", "Tỷ lệ (%)", "Strict", "Tỷ lệ strict (%)"],
+            py_syntax_rows,
+            "RQ2 (tự động) — Python, N = 375. Syntax-valid: `ast.parse` sau khi bọc fragment; "
+            "Strict: parse trực tiếp ở mức module.",
+            widths=[4.3, 1.2, 1.8, 1.6, 1.4, 1.8], font_size=9.6, bold_rows=(7,))
+    R.figure("fig_rq2_syntax.png",
+             "RQ2 (tự động): tỷ lệ syntax-valid fragment-tolerant và strict của 8 mô hình cùng "
+             "mã tham chiếu trên hai ngôn ngữ; không có human review.", width_cm=15.8)
+    R.p("**Kết quả.** Mô hình tự huấn luyện đạt 93,87% Python (352/375; strict 76,80%) và 92,79% "
+        "Assembly (283/305; strict 69,84%). ExploitGen tính lại từ `post_result` đạt 97,33% và "
+        "92,13%; mã tham chiếu đạt 99,47% và 98,69%. Trên Python, 6 baseline đều từ 93,60% đến "
+        "98,40%, CodeBERT cao nhất; trên Assembly, các mô hình từ 80,98% đến 94,10%, "
+        "CodeGPT_Adapted cao nhất. Mô hình nhóm không thấp hơn paper về cú pháp (Python thấp hơn "
+        "3,46 điểm phần trăm, Assembly cao hơn 0,66 điểm phần trăm), nhưng đây không phải metric "
+        "phân biệt tốt: Seq2Seq đạt 94,13% cú pháp Python nhưng BLEU-4 chỉ 41,10, còn "
+        "CodeGPT_Adapted đạt 94,10% cú pháp Assembly nhưng BLEU-4 chỉ 22,67. Nói cách khác, đúng "
+        "cú pháp là điều kiện cần nhưng chưa đủ để kết luận mã có nghĩa hoặc thực thi được.")
+    R.p("**Hạn chế của RQ2.** Đánh giá ở mức dòng/fragment, không phải chương trình hoàn chỉnh; "
+        "không có kiểm tra ngữ nghĩa, không có human review và không so sánh với Fig. 9. Vì vậy "
+        "kết quả này chỉ trả lời câu hỏi “mã sinh ra có vượt kiểm tra cú pháp tĩnh hay không”, "
+        "không kết luận về semantic correctness.")
+
+    # ------------------------------------------------------------------ 3.7
+    R.h2("3.7. RQ3 — Ảnh hưởng của độ dài NL và độ dài mã")
+    R.p("Nhóm tái hiện tinh thần Fig. 10 của bài báo trên dữ liệu test in-domain bằng "
+        "`ExploitGen/rq3_length.py`. Độ dài được đo bằng số token sau khi tách khoảng trắng trên "
+        "`data/<lang>/test.csv` (dữ liệu đã tokenize sẵn). Với từng mẫu, ROUGE-W được tính bằng "
+        "đúng `utils.eval.evaluate_single` như RQ1; `ExploitGen (self)` dùng prediction decanon "
+        "đã qua `clean_code`, các baseline dùng `post_result` và cắt về N dòng đầu giống RQ1. "
+        "Trung bình ROUGE-W toàn tập khớp đúng `result/RQ1_metrics.csv` (Assembly: ExploitGen "
+        "74,25, self 70,54; Python: 75,68 và 70,69), xác nhận script dùng cùng công thức.")
+    R.p("**Phân bố và ngưỡng.** Độ dài test rất lệch về mẫu ngắn: Python có NL trung vị 9 token "
+        "(min/max 1/55), mã trung vị 5 (1/51); Assembly có NL trung vị 7 (1/34), mã trung vị 5 "
+        "(2/652). Theo ngưỡng bài báo nêu (Python: NL hoặc mã ≤ 40 token; Assembly: NL ≤ 35, mã ≤ "
+        "50), số mẫu vượt ngưỡng rất ít: Python NL > 40 là 2/375, mã > 40 là 1/375; Assembly NL "
+        "> 35 là 0/305, mã > 50 là 16/305. Vì vậy bảng ngắn/dài và Spearman ρ dưới đây mang tính "
+        "mô tả; nhóm không kiểm định ý nghĩa thống kê cho nhóm dài.")
+    asm_len_rows = []
+    # số lấy trực tiếp từ result/rq3_length_summary.csv
+    asm_len_rows = [
+        ["NL", "ExploitGen", "35", "305", "74,25", "0", "—", "−0,472"],
+        ["NL", "CodeBERT", "35", "305", "67,35", "0", "—", "−0,333"],
+        ["NL", "Transformer", "35", "305", "59,43", "0", "—", "−0,208"],
+        ["NL", "ExploitGen (self)", "35", "305", "70,54", "0", "—", "−0,401"],
+        ["Mã", "ExploitGen", "50", "289", "75,23", "16", "56,52", "−0,657"],
+        ["Mã", "CodeBERT", "50", "289", "67,98", "16", "56,04", "−0,469"],
+        ["Mã", "Transformer", "50", "289", "60,98", "16", "31,53", "−0,259"],
+        ["Mã", "ExploitGen (self)", "50", "289", "71,53", "16", "52,71", "−0,523"],
+    ]
+    R.table(["Trục", "Mô hình", "Ngưỡng", "N ngắn", "ROUGE-W ngắn", "N dài", "ROUGE-W dài",
+             "Spearman ρ"], asm_len_rows,
+            "RQ3 — Assembly, N = 305: ROUGE-W trung bình nhóm ngắn/dài theo ngưỡng bài báo và "
+            "tương quan Spearman giữa độ dài với ROUGE-W từng mẫu.",
+            widths=[0.9, 3.1, 1.1, 1.2, 1.8, 1.1, 1.7, 1.5], font_size=9.3, header_size=9.2)
+    py_len_rows = [
+        ["NL", "ExploitGen", "40", "373", "75,81", "2", "51,42", "−0,439"],
+        ["NL", "CodeBERT", "40", "373", "72,89", "2", "53,85", "−0,348"],
+        ["NL", "Transformer", "40", "373", "63,14", "2", "58,38", "−0,300"],
+        ["NL", "ExploitGen (self)", "40", "373", "70,78", "2", "53,55", "−0,410"],
+        ["Mã", "ExploitGen", "40", "374", "75,79", "1", "36,49", "−0,683"],
+        ["Mã", "CodeBERT", "40", "374", "72,88", "1", "38,45", "−0,574"],
+        ["Mã", "Transformer", "40", "374", "63,14", "1", "50,40", "−0,474"],
+        ["Mã", "ExploitGen (self)", "40", "374", "70,77", "1", "40,73", "−0,402"],
+    ]
+    R.table(["Trục", "Mô hình", "Ngưỡng", "N ngắn", "ROUGE-W ngắn", "N dài", "ROUGE-W dài",
+             "Spearman ρ"], py_len_rows,
+            "RQ3 — Python, N = 375: ROUGE-W trung bình nhóm ngắn/dài theo ngưỡng bài báo và "
+            "tương quan Spearman giữa độ dài với ROUGE-W từng mẫu.",
+            widths=[0.9, 3.1, 1.1, 1.2, 1.8, 1.1, 1.7, 1.5], font_size=9.3, header_size=9.2)
+    R.figure("fig_rq3_length.png",
+             "RQ3: ROUGE-W theo bucket độ dài NL và mã (10 token) cho ExploitGen, CodeBERT, "
+             "Transformer và ExploitGen (self); chỉ vẽ bucket có n ≥ 5, các bucket nhỏ được giữ "
+             "trong `result/rq3_length_bins.csv`.", width_cm=15.8)
+    R.p("**Kết quả.** Hệ số Spearman ρ đều âm trên cả hai ngôn ngữ và hai trục: ExploitGen đạt "
+        "−0,439 (Python NL), −0,683 (Python mã), −0,472 (Assembly NL), −0,657 (Assembly mã); "
+        "self đạt −0,410, −0,402, −0,401, −0,523; CodeBERT và Transformer cũng âm nhưng nhỏ hơn "
+        "về độ lớn. Điều này nhất quán với xu hướng bài báo: mô tả và mã càng dài thì ROUGE-W "
+        "càng giảm. Ở nhóm ngắn, ExploitGen đạt 75,81 (Python NL), 75,79 (Python mã), 74,25 "
+        "(Assembly NL) và 75,23 (Assembly mã); ở nhóm dài tương ứng giảm còn 51,42 / 36,49 / — / "
+        "56,52 (số mẫu dài rất nhỏ, riêng Assembly mã có 16 mẫu). Trên biểu đồ bucket, ExploitGen "
+        "dẫn đầu ở phần lớn bucket có n ≥ 5; self thấp hơn ExploitGen và thường thấp hơn hoặc "
+        "gần CodeBERT tùy bucket; bucket Python mã 21–30 (n = 5) có thứ tự đảo nhưng mẫu quá nhỏ "
+        "để kết luận.")
+    R.p("**Nhận xét.** Kết quả RQ3 xác nhận hướng quan hệ của bài báo nhưng không thể kiểm chứng "
+        "chính xác các ngưỡng 40/40/35/50 vì test in-domain gần như chỉ có mẫu ngắn. Phân tích "
+        "domain shift trên 30 CVE dài (Mục 4.1: mã trung vị 512 token, gấp ~46 lần test, 100% "
+        "vượt 64 token, EM = 0%) là bằng chứng bổ sung ngoài miền, cùng chiều với nhận định "
+        "“mã dài làm chất lượng giảm mạnh”.")
+
+    # ------------------------------------------------------------------ 3.8
+    R.h2("3.8. Phạm vi chưa thực hiện: RQ4–RQ6 và phần ngữ nghĩa của RQ2")
+    R.p("Nhóm đã tái hiện RQ1, hoàn thành RQ2 ở mức kiểm tra cú pháp tự động (không human review "
+        "theo phạm vi thống nhất) và RQ3 ở mức phân tích mô tả trên dữ liệu in-domain. Các phần "
+        "còn lại chưa thực hiện trong khuôn khổ đồ án:")
     R.bullets([
-        "**RQ2 (cú pháp và ngữ nghĩa):** bài báo kiểm chứng cú pháp bằng phân tích tĩnh và đánh "
-        "giá ngữ nghĩa bằng human evaluation (Fig. 9). Nhóm chưa tổ chức human evaluation; "
-        "validator hai lớp ở Chương 4 cung cấp tín hiệu syntax-valid (76,8% Python, 56,07% "
-        "Assembly) nhưng không thay thế đánh giá ngữ nghĩa của con người.",
-        "**RQ3 (ảnh hưởng độ dài NL/mã):** bài báo phân tích ROUGE-W theo các khoảng độ dài "
-        "(Fig. 10). Nhóm chưa chạy phân tích theo bucket độ dài in-domain; phân tích domain "
-        "shift trên 30 CVE dài (Mục 4.1) chỉ là bằng chứng bổ sung ngoài miền, không thay thế RQ3.",
+        "**RQ2 — ngữ nghĩa:** chưa đánh giá semantic correctness, chưa đánh giá ở mức chương "
+        "trình đầy đủ (20 chương trình/ngôn ngữ như Fig. 9) và theo phạm vi thống nhất không tổ "
+        "chức human review. Kết quả 3.6 chỉ là syntactic validity tự động, không thay thế đánh "
+        "giá ngữ nghĩa.",
         "**RQ4 (định dạng đầu vào):** cần huấn luyện 3 biến thể Raw→Raw, Raw→Temp, Temp→Temp "
         "cho mỗi ngôn ngữ (Table 7); `train_exploitgen.py` chưa có cờ chọn định dạng đầu vào; "
         "ước tính thêm khoảng 4–6,5 giờ GPU cho hai ngôn ngữ.",
@@ -300,14 +434,15 @@ def chapter3(R):
         "(Table 9), vượt ngân sách GPU/thời gian; checkpoint self hiện dùng "
         "`microsoft/codebert-base` không qua APT/TST.",
         "**Giới hạn ngân sách/thời gian:** cộng gộp RQ4–RQ6 (ước tính ≥16–26 giờ GPU, chưa kể "
-        "RQ2 human evaluation và RQ6 pretraining quy mô lớn) vượt khung thời gian; nhóm ưu tiên "
-        "RQ1 và các hướng mở rộng TC4 có giá trị trực tiếp. Báo cáo nêu rõ đây là **phạm vi chưa "
-        "hoàn thành**, không phải kết quả đã làm.",
+        "RQ6 pretraining quy mô lớn) vượt khung thời gian; nhóm ưu tiên RQ1, phần RQ2 tự động, "
+        "RQ3 và các hướng mở rộng TC4 có giá trị trực tiếp. Báo cáo nêu rõ đây là **phạm vi "
+        "chưa hoàn thành**, không phải kết quả đã làm.",
     ])
     R.p("Quy trình đề xuất nếu tiếp tục: (1) bổ sung cờ `--input_format` (raw/temp/dual) và "
         "`--no_attention`, `--no_fusion`, `--no_l2_norm` vào `train_exploitgen.py`/`model.py`; "
         "(2) huấn luyện các biến thể RQ4/RQ5 với cùng siêu tham số và early-stopping (không giảm "
         "epoch để bảo đảm công bằng); (3) đánh giá bằng `metrics_rq1.py` với tham số `--label` "
-        "cho từng biến thể và chạy lại `Wilcoxon.py` (Table 6) khi có đủ dữ liệu; (4) với RQ2 tổ "
-        "chức human evaluation theo mẫu Fig. 9; (5) viết báo cáo cập nhật bảng ablation và vẽ "
-        "biểu đồ đóng góp thành phần.")
+        "cho từng biến thể và chạy lại `Wilcoxon.py` (Table 6) khi có đủ dữ liệu; (4) với RQ2, "
+        "nếu mở rộng, bổ sung đánh giá mức chương trình đầy đủ và kiểm thử ngữ nghĩa bằng thực "
+        "thi sandbox thay vì human review; (5) viết báo cáo cập nhật bảng ablation và vẽ biểu "
+        "đồ đóng góp thành phần.")

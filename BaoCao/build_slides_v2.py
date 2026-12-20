@@ -52,7 +52,7 @@ MONO = "Consolas"
 
 SW, SH = 13.333, 7.5
 M = 0.7
-TOTAL = 19
+TOTAL = 21
 
 prs = Presentation()
 prs.slide_width = Inches(SW)
@@ -381,7 +381,7 @@ note(s, "Kính chào thầy và các bạn. Nhóm 04 trình bày việc tái hi�
         "sinh mã khai thác dựa trên CodeBERT với template augmentation, công bố trên JSS năm 2023. "
         "Bài nói khoảng 11 phút: đặt vấn đề, phương pháp, kết quả RQ1 và độ tin cậy, phân tích lỗi, "
         "ba hướng mở rộng, demo, rồi hạn chế và kết luận. Nhóm cũng nêu thẳng phần chưa làm được "
-        "là RQ2–RQ6 (human evaluation, phân tích độ dài, ablation, pretraining/two-stage).")
+        "là RQ4–RQ6 và phần ngữ nghĩa của RQ2.")
 
 # =========================================================================== 02 vấn đề
 s = page("Đặt vấn đề", "Mô tả thì gần, nhưng mã khai thác thì ở rất xa.", 2,
@@ -500,7 +500,7 @@ note(s, "Fig. 5 trong bài báo gốc mô tả chi tiết mô hình. Có hai enc
 
 # =========================================================================== 06 thiết kế
 s = page("Thiết kế thực nghiệm", "Ba độ đo, hai ngôn ngữ, một giới hạn 64 token.", 6,
-         "Dữ liệu gốc của bài báo; nhóm tái hiện đầy đủ RQ1, ghi rõ RQ2–RQ6 chưa trọn vẹn.")
+         "Dữ liệu gốc của bài báo; nhóm tái hiện đầy đủ RQ1, RQ2 (tự động) và RQ3 (mô tả).")
 stats = [("14.790 · 3.105", "mẫu train · Python / Assembly", 26),
          ("375 · 305", "mẫu test · Python / Assembly", 32),
          ("64", "token tối đa cho nguồn và đích", 40),
@@ -512,25 +512,27 @@ for i, (big, lab, bs) in enumerate(stats):
               line=None if i < 3 else BORDER)
 rows = [["RQ1", "So sánh ExploitGen với 6 mô hình baseline trên hai ngôn ngữ",
          "**Đã tái hiện**"],
-        ["RQ2–RQ3", "Kiểm chứng cú pháp/ngữ nghĩa; ảnh hưởng độ dài NL và mã",
-         "**Một phần / chưa**"],
+        ["RQ2", "Kiểm tra cú pháp tự động (không human review/ngữ nghĩa)",
+         "**Đã làm phần tự động**"],
+        ["RQ3", "Ảnh hưởng độ dài NL và mã tới ROUGE-W",
+         "**Đã làm (mô tả)**"],
         ["RQ4–RQ5", "Ablation định dạng đầu vào; semantic attention và fusion",
          "**Chưa** — thiếu cờ ablation"],
         ["RQ6", "Adaptive pretraining và two-stage training",
          "**Chưa** — dùng codebert-base"]]
 table(s, M, 3.55, 11.93, ["Câu hỏi", "Nội dung", "Trạng thái"], rows,
-      [1.3, 7.0, 3.65], font=15.5, header_size=13.5, row_h=0.5, align_from=2)
-tx(s, M, 6.28, 11.9, 0.55,
-   "Nhóm chọn **tái hiện trọn vẹn RQ1**; RQ2–RQ6 được ghi rõ là chưa hoàn thành (Mục 3.6), "
-   "thay vì suy diễn từ số liệu có sẵn.",
-   size=15.5, color=BODY, spacing=1.15)
+      [1.3, 7.0, 3.65], font=14.6, header_size=13.5, row_h=0.44, align_from=2)
+tx(s, M, 6.5, 11.9, 0.42,
+   "Nhóm tái hiện trọn vẹn RQ1, bổ sung RQ2 (tự động) và RQ3 (mô tả); RQ4–RQ6 ghi rõ chưa "
+   "hoàn thành (Mục 3.8), thay vì suy diễn từ số liệu có sẵn.",
+   size=14.5, color=BODY, spacing=1.12)
 note(s, "Thiết kế bám đúng bài báo: 14.790 mẫu Python và 3.105 mẫu Assembly để train; test 375 và 305. "
         "Ba độ đo BLEU-4, ROUGE-W, Exact Match; giới hạn 64 token. Bài báo có sáu câu hỏi RQ1–RQ6: "
-        "nhóm tái hiện đầy đủ RQ1; RQ2 (human evaluation cú pháp/ngữ nghĩa) mới phản ánh một phần qua "
-        "validator cú pháp; RQ3 (phân tích theo độ dài) chỉ có bằng chứng bổ sung từ domain shift CVE dài; "
-        "RQ4–RQ5 (ablation định dạng đầu vào, semantic attention/fusion) chưa làm vì script cố định cờ "
-        "kiến trúc và residual hard-code; RQ6 (adaptive pretraining/two-stage) chưa làm vì dùng "
-        "codebert-base. Ngân sách ước tính ≥16–26 giờ GPU cho riêng RQ4–RQ5.")
+        "nhóm tái hiện đầy đủ RQ1; RQ2 mới làm phần kiểm tra cú pháp tự động (không human review, "
+        "không ngữ nghĩa); RQ3 đã phân tích ROUGE-W theo bucket độ dài in-domain nhưng chỉ mô tả vì "
+        "mẫu dài rất ít; RQ4–RQ5 (ablation định dạng đầu vào, semantic attention/fusion) chưa làm vì "
+        "script cố định cờ kiến trúc và residual hard-code; RQ6 (adaptive pretraining/two-stage) chưa "
+        "làm vì dùng codebert-base. Ngân sách ước tính ≥16–26 giờ GPU cho riêng RQ4–RQ5.")
 
 # =========================================================================== 07 Assembly
 s = page("Kết quả · Assembly", "Đứng nhì về BLEU và ROUGE, nhưng chỉ thứ ba về EM.", 7,
@@ -655,8 +657,64 @@ note(s, "Lỗi Assembly tập trung ở token cấu trúc: thiếu/thừa lệnh
         "chuỗi byte hay tên hàm. Chỉ cần một literal sai là EM bằng 0, nên EM thấp hơn BLEU nhiều. "
         "Python còn 22/375 snippet không parse được bằng tree-sitter (TokenizeFail) nên giữ nguyên chuỗi gốc.")
 
-# =========================================================================== 11 phát hiện
-s = page("Tái lập", "Bốn phát hiện kỹ thuật chính — và cách nhóm xử lý.", 11,
+# =========================================================================== 11 RQ2 tự động
+s = page("Kết quả · RQ2 (tự động)", "Cú pháp gần như đạt — nhưng chưa nói gì về ngữ nghĩa.", 11,
+         "Fragment-tolerant: bọc snippet Python + chấp nhận fragment Assembly; strict: parse/assemble nguyên văn. Không human review.",
+         title_size=28)
+fit_image(s, "fig_rq2_syntax.png", 0.45, 1.82, 7.75, 4.6)
+cards_rq2 = [
+    ("93,87% · 92,79%", "ExploitGen (self) syntax-valid · Python / Assembly", SOFT_TEAL, ACCENT),
+    ("76,80% · 69,84%", "strict/raw: ast.parse nguyên văn / nasm không chuẩn hóa `\\n`", SOFT_AMBER, AMBER),
+    ("99,47% · 98,69%", "mã tham chiếu (raw_code) — kiểm tra sức khỏe checker", SOFT_BLUE, ACCENT),
+]
+for i, (big, lab, fillc, accentc) in enumerate(cards_rq2):
+    y = 1.88 + i * 1.36
+    card(s, 8.42, y, 4.2, 1.22, fill=fillc, line=None)
+    tx(s, 8.62, y + 0.14, 3.85, 0.5, big, size=26, color=accentc, font=TITLE_FONT, bold=True)
+    tx(s, 8.62, y + 0.66, 3.8, 0.5, lab, size=12.8, color=BODY, spacing=1.1)
+tx(s, M, 6.52, 11.9, 0.36,
+   "Metric cú pháp rất yếu: Seq2Seq Python đạt 94,13% syntax-valid nhưng BLEU-4 chỉ 41,10.",
+   size=14.2, color=BODY, italic=True)
+note(s, "Slide RQ2 chỉ làm phần kiểm tra cú pháp tự động, không có human review và không đánh giá "
+        "ngữ nghĩa. Python ast.parse nguyên văn; nếu lỗi thì bọc snippet trong hàm async + vòng lặp, "
+        "thêm pass cho khối thiếu thân. Assembly chuẩn hóa literal \\n rồi nasm -f bin, nếu chỉ lỗi "
+        "nhãn chưa định nghĩa thì coi là fragment hợp lệ. Kết quả self 93,87% Python và 92,79% "
+        "Assembly; strict 76,80% và 69,84%; reference 99,47%/98,69%. Đây là metric yếu: Seq2Seq "
+        "Python 94,13% nhưng BLEU 41,10. Không thay thế BLEU/ROUGE/EM và không so trực tiếp Fig. 9 "
+        "của bài báo.")
+
+# =========================================================================== 12 RQ3 độ dài
+s = page("Kết quả · RQ3", "Mô tả càng dài, ROUGE-W càng giảm — nhưng mẫu dài rất ít.", 12,
+         "ROUGE-W từng mẫu bằng utils.eval.evaluate_single; bucket 10 token; chỉ vẽ bucket n ≥ 5; test in-domain N = 375 / 305.",
+         title_size=28)
+fit_image(s, "fig_rq3_length.png", 0.45, 1.82, 7.75, 4.65)
+rho = [("Python · NL", "−0,439"), ("Python · mã", "−0,683"),
+       ("Assembly · NL", "−0,472"), ("Assembly · mã", "−0,657")]
+card(s, 8.42, 1.88, 4.2, 1.5, fill=SOFT_TEAL, line=None)
+tx(s, 8.62, 1.98, 3.85, 0.32, "Spearman ρ (ExploitGen)", size=13.5, color=ACCENT_DARK, bold=True)
+for i, (lab, val) in enumerate(rho):
+    yy = 2.36 + i * 0.24
+    tx(s, 8.62, yy, 2.5, 0.2, lab, size=11.8, color=BODY)
+    tx(s, 10.95, yy, 1.45, 0.2, val, size=12.2, color=ACCENT, bold=True, align=PP_ALIGN.RIGHT)
+card(s, 8.42, 3.54, 4.2, 1.3, fill=SOFT_AMBER, line=None)
+tx(s, 8.62, 3.68, 3.85, 0.52, "2 · 1 · 0 · 16", size=28, color=AMBER, font=TITLE_FONT, bold=True)
+tx(s, 8.62, 4.22, 3.8, 0.5, "mẫu vượt ngưỡng: PY NL / PY mã / ASM NL / ASM mã", size=12.8, color=BODY, spacing=1.1)
+card(s, 8.42, 5.0, 4.2, 1.35, fill=SOFT_BLUE, line=None)
+tx(s, 8.62, 5.14, 3.8, 1.08,
+   "Xu hướng âm nhất quán bài báo; nhóm dài quá ít mẫu nên chỉ mô tả, không kiểm định mạnh.",
+   size=13.6, color=INK, spacing=1.18)
+tx(s, M, 6.52, 11.9, 0.36,
+   "Ngưỡng bài báo: Python NL/mã 40 token; Assembly NL 35, mã 50. Nhóm ngắn có ROUGE-W cao hơn rõ rệt.",
+   size=14.2, color=BODY, italic=True)
+note(s, "RQ3 tái hiện tinh thần Fig. 10 trên test in-domain: đo độ dài bằng số token, tính ROUGE-W "
+        "từng mẫu, gom bucket 10 token và tính Spearman. Tương quan đều âm: ExploitGen Python NL "
+        "-0,439, Python mã -0,683, Assembly NL -0,472, Assembly mã -0,657. Nhóm ngắn có ROUGE-W cao "
+        "hơn rõ rệt. Tuy nhiên test set lệch mẫu ngắn: vượt ngưỡng bài báo chỉ có 2 mẫu Python NL, "
+        "1 mẫu Python mã, 0 mẫu Assembly NL và 16 mẫu Assembly mã; vì vậy kết quả chỉ mô tả, không "
+        "kiểm định mạnh. Liên hệ domain shift CVE: mã CVE dài gấp ~46 lần nên mô hình giảm mạnh.")
+
+# =========================================================================== 13 phát hiện
+s = page("Tái lập", "Bốn phát hiện kỹ thuật chính — và cách nhóm xử lý.", 13,
          "Chi tiết ở Bảng 3.8 của báo cáo; các sửa đổi đã commit vào kho mã.", title_size=28)
 findings = [
     ("01", "Hard-code CUDA",
@@ -707,12 +765,12 @@ for c, cw in chips:
     cx += cw + 0.15
 tx(s, 5.25, 6.05, 7.2, 0.34, "Mỗi hướng đều có mã nguồn, dữ liệu và lệnh tái lập.", size=15,
    color=LIGHT_TEXT, italic=True)
-footer(s, "Tiêu chí 4 — phần mở rộng ngoài phạm vi bài báo gốc.", 12, dark=True)
+footer(s, "Tiêu chí 4 — phần mở rộng ngoài phạm vi bài báo gốc.", 14, dark=True)
 note(s, "Phần hai gồm ba hướng mở rộng: bộ dữ liệu CVE 2024–2026 và đánh giá ngoài miền; benchmark "
         "LLM zero-shot; và validator hai lớp. Cả ba đều có trong app demo và có lệnh tái lập.")
 
 # =========================================================================== 13 CVE data
-s = page("Hướng A · Dữ liệu", "30 PoC thật cho CVE 2024–2026, không mẫu nào quá cũ.", 13,
+s = page("Hướng A · Dữ liệu", "30 PoC thật cho CVE 2024–2026, không mẫu nào quá cũ.", 15,
          "Nguồn: Exploit-DB + CVE Services API; 29/30 mẫu có mô tả CVE.", title_size=28)
 stats = [("30", "PoC Python thật", 40),
          ("25/30", "thuộc năm 2025–2026", 36),
@@ -729,7 +787,7 @@ note(s, "Hướng A thu thập 30 PoC Python thật từ Exploit-DB: 15 mẫu n�
         "trung bình 0,9776. Độ dài mã trung vị gần 6.000 ký tự, lớn hơn hai bậc so với dữ liệu train.")
 
 # =========================================================================== 14 domain shift
-s = page("Hướng A · Ngoài miền", "PoC thật dài gấp ~46 lần — mô hình không tổng quát hóa.", 14,
+s = page("Hướng A · Ngoài miền", "PoC thật dài gấp ~46 lần — mô hình không tổng quát hóa.", 16,
          "Beam 2 · CPU · 60,1 giây cho 30 mẫu; tham chiếu raw_code; 512 token mã trung vị (test: 11).",
          title_size=28)
 fit_image(s, "fig_domain_shift.png", 0.45, 1.85, 7.65, 2.95)
@@ -755,7 +813,7 @@ note(s, "Đây là phát hiện quan trọng nhất của Hướng A. Mô tả C
         "sang PoC dài; bộ dữ liệu là benchmark ngoài miền cho hướng hybrid.")
 
 # =========================================================================== 15 LLM
-s = page("Hướng B1", "Python ngắn: kết quả trộn lẫn; CVE dài: cả hai về 0.", 15,
+s = page("Hướng B1", "Python ngắn: kết quả trộn lẫn; CVE dài: cả hai về 0.", 17,
          "Zero-shot, một lượt, không tool · 50/375 mẫu · LLM có nguy cơ nhiễm dữ liệu công khai.",
          title_size=28)
 llm_rows = [["Python-50 · ExploitGen", "72,87", "66,29", "36,00", "76,0%"],
@@ -779,17 +837,17 @@ note(s, "Hướng B1 dùng DeepSeek V4.1 Flash zero-shot. Trên 50 mẫu Python,
         "độ dài. Nhóm nêu rõ hai hạn chế: cỡ mẫu nhỏ và nguy cơ contamination.")
 
 # =========================================================================== 16 validator
-s = page("Hướng B2", "23% mã Python sinh ra không parse được.", 16,
-         "Python: ast.parse · Assembly: nasm -f bin (fallback heuristic) · sandbox timeout 5 giây.",
+s = page("Hướng B2", "Validator strict/raw: 23% mã Python không parse được.", 18,
+         "Strict/raw: ast.parse nguyên văn · nasm không chuẩn hóa `\\n` · sandbox timeout 5 giây.",
          title_size=28)
 # left stat cards
 card(s, M, 1.9, 5.4, 2.0, fill=SOFT_TEAL, line=None)
-tx(s, M + 0.25, 2.08, 4.9, 0.3, "PYTHON · ast.parse", size=13, color=ACCENT, bold=True, spc=70)
+tx(s, M + 0.25, 2.08, 4.9, 0.3, "PYTHON · ast.parse (strict/raw)", size=13, color=ACCENT, bold=True, spc=70)
 tx(s, M + 0.25, 2.42, 3.4, 0.95, "76,8%", size=54, color=ACCENT, font=TITLE_FONT, bold=True)
 tx(s, M + 3.35, 2.72, 1.9, 0.4, "288 / 375 mẫu", size=15, color=BODY)
 tx(s, M + 0.25, 3.4, 4.9, 0.3, "hợp lệ cú pháp", size=14.5, color=MUTED)
 card(s, M, 4.15, 5.4, 2.0, fill=SOFT_AMBER, line=None)
-tx(s, M + 0.25, 4.33, 4.9, 0.3, "ASSEMBLY · nasm -f bin", size=13, color=AMBER, bold=True, spc=70)
+tx(s, M + 0.25, 4.33, 4.9, 0.3, "ASSEMBLY · nasm -f bin (strict/raw)", size=13, color=AMBER, bold=True, spc=70)
 tx(s, M + 0.25, 4.67, 3.4, 0.95, "56,07%", size=54, color=AMBER, font=TITLE_FONT, bold=True)
 tx(s, M + 3.35, 4.97, 1.9, 0.4, "171 / 305 mẫu", size=15, color=BODY)
 tx(s, M + 0.25, 5.65, 4.9, 0.3, "hợp lệ cú pháp (fragment)", size=14.5, color=MUTED)
@@ -804,15 +862,18 @@ for i, (head, body) in enumerate(layers):
     tx(s, 7.2, y + 0.18, 5.1, 0.36, head, size=20, color=INK, bold=True)
     tx(s, 7.2, y + 0.66, 5.1, 1.1, body, size=16.2, color=BODY, spacing=1.2)
 tx(s, M, 6.38, 11.9, 0.5,
-   "Assembly đầu ra là fragment còn `varN` và literal `\\n`, nên tỷ lệ thấp phản ánh cả hạn chế dữ liệu lẫn mô hình. "
-   "Validator dùng để lọc và cảnh báo, không phải metric duy nhất.",
-   size=14.8, color=BODY, spacing=1.15)
+   "Checker fragment-tolerant của RQ2 cho ExploitGen self 93,87% / 92,79% (strict 76,80% / 69,84%); "
+   "hai bộ số phục vụ hai mục đích khác nhau.",
+   size=14.4, color=BODY, spacing=1.15)
 note(s, "Validator hai lớp: lớp tĩnh dùng ast.parse hoặc nasm; lớp sandbox chạy subprocess với timeout. "
-        "Kết quả: Python 76,8% hợp lệ, Assembly 56,07%. Con số Assembly thấp vì đầu ra là fragment, "
-        "không phải chương trình hoàn chỉnh. Docker có code nhưng chưa kiểm chứng runtime.")
+        "Đây là chế độ strict/raw: Python parse nguyên văn, Assembly không chuẩn hóa literal \\n và không "
+        "chấp nhận nhãn chưa định nghĩa. Kết quả: Python 76,8% hợp lệ, Assembly 56,07%. Con số Assembly "
+        "thấp vì đầu ra là fragment, không phải chương trình hoàn chỉnh. Checker fragment-tolerant ở RQ2 "
+        "bọc snippet Python và chấp nhận fragment Assembly cho self 93,87% / 92,79%, strict tương ứng "
+        "76,80% / 69,84%. Docker có code nhưng chưa kiểm chứng runtime.")
 
 # =========================================================================== 17 demo
-s = page("Demo", "Sáu tab, chạy trên CPU, không cần GPU.", 17,
+s = page("Demo", "Sáu tab, chạy trên CPU, không cần GPU.", 19,
          "AppTest: 6 tab · 5 bảng · 0 exception · smoke test khớp ground truth.", title_size=28)
 tabs = [("01", "Sinh mã", "Nhập mô tả hoặc chọn mẫu; xem temp_nl, slot map, temp_code và raw_code."),
         ("02", "Slot Map", "Canonicalize thật bằng OurCanonical, không mô phỏng bằng regex."),
@@ -836,13 +897,13 @@ note(s, "Demo gồm sáu tab, chạy cục bộ trên CPU nhờ patch CUDA. Tab 
         "và tab LLM đọc dữ liệu đã sinh. AppTest 0 exception, smoke test khớp ground truth.")
 
 # =========================================================================== 18 hạn chế
-s = page("Giới hạn", "Những gì đồ án chưa làm được — và ưu điểm cốt lõi.", 18,
+s = page("Giới hạn", "Những gì đồ án chưa làm được — và ưu điểm cốt lõi.", 20,
          "Các hạn chế này được nêu ở Chương 6 của báo cáo, không chỉ nói khi bảo vệ.", title_size=28)
 limits = [
-    ("01", "RQ2–RQ6", "Chưa có human eval, ablation RQ4–RQ5, APT/TST; ngân sách GPU."),
+    ("01", "RQ4–RQ6 và ngữ nghĩa RQ2", "RQ2 chỉ kiểm tra cú pháp (không ngữ nghĩa); RQ3 mô tả vì ít mẫu dài; thiếu ablation RQ4–RQ5, APT/TST; ngân sách GPU."),
     ("02", "Baseline", "7 dòng lấy từ post_result của tác giả, chưa huấn luyện lại."),
     ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper (khác biệt, chưa ablation)."),
-    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU là NLTK nhóm tự tính; chưa có human evaluation."),
+    ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU là NLTK nhóm tự tính; RQ2 chưa đánh giá ngữ nghĩa."),
     ("05", "Mở rộng", "30 CVE, một LLM, 80 mẫu; validator mới dừng ở cú pháp."),
 ]
 for i, (num, head, body) in enumerate(limits):
@@ -851,7 +912,7 @@ for i, (num, head, body) in enumerate(limits):
     card(s, x, y, 5.91, 1.42, fill=WHITE)
     badge(s, x + 0.22, y + 0.18, 0.4, num, fill=AMBER, size=11.5)
     tx(s, x + 0.76, y + 0.14, 4.9, 0.34, head, size=17.5, color=INK, bold=True)
-    tx(s, x + 0.76, y + 0.54, 4.9, 0.78, body, size=14.2, color=BODY, spacing=1.15)
+    tx(s, x + 0.76, y + 0.54, 4.9, 0.78, body, size=13.8, color=BODY, spacing=1.12)
 # sixth card: strengths
 x, y = M + 6.02, 1.88 + 2 * 1.58
 card(s, x, y, 5.91, 1.42, fill=SOFT_TEAL, line=None)
@@ -860,20 +921,19 @@ tx(s, x + 0.76, y + 0.14, 4.9, 0.34, "Ưu điểm phương pháp", size=17.5, co
 tx(s, x + 0.76, y + 0.54, 4.9, 0.78,
    "Canonicalization + slot map thu hẹp không gian sinh mã; hai encoder + attention + residual khai thác cả mô tả gốc và template.",
    size=13.4, color=BODY, spacing=1.12)
-note(s, "Nhóm nêu năm hạn chế: RQ2–RQ6 chưa tái hiện trọn vẹn (human evaluation, phân tích độ dài, "
-        "ablation định dạng đầu vào/attention–fusion, APT/TST); baseline không huấn luyện lại; "
-        "không có log huấn luyện; metric không đo thực thi và chưa có human evaluation; dữ liệu mở "
-        "rộng còn nhỏ. Những điều này đã ghi trong báo cáo, không phải chỉ nói khi bị hỏi. Về "
-        "phương pháp ExploitGen: ưu điểm là canonicalization + slot map thu hẹp không gian sinh mã, "
-        "hai encoder + semantic attention + residual khai thác cả raw_nl và template; nhược điểm là "
-        "phụ thuộc slot map, giới hạn 64 token, nặng khi huấn luyện/khó ablation và metric bề mặt "
-        "không đo thực thi (Mục 2.6).")
+note(s, "Nhóm nêu năm hạn chế: RQ4–RQ6 và phần ngữ nghĩa của RQ2 chưa tái hiện trọn vẹn; RQ2 mới "
+        "kiểm tra cú pháp, RQ3 mới mô tả vì ít mẫu dài; baseline không huấn luyện lại; không có log "
+        "huấn luyện; metric không đo thực thi; dữ liệu mở rộng còn nhỏ. Những điều này đã ghi trong "
+        "báo cáo, không phải chỉ nói khi bị hỏi. Về phương pháp ExploitGen: ưu điểm là canonicalization "
+        "+ slot map thu hẹp không gian sinh mã, hai encoder + semantic attention + residual khai thác "
+        "cả raw_nl và template; nhược điểm là phụ thuộc slot map, giới hạn 64 token, nặng khi huấn "
+        "luyện/khó ablation và metric bề mặt không đo thực thi (Mục 2.6).")
 
 # =========================================================================== 19 kết luận
-s = page("Kết luận", "Ba điều nhóm mang về.", 19,
+s = page("Kết luận", "Ba điều nhóm mang về.", 21,
          "github.com/HLong145/NT521_project · Nhóm 04 · NT521", title_size=28)
-msgs = [("01", "RQ1 tái hiện có kiểm chứng",
-         "Assembly #2 BLEU/ROUGE, #3 EM; Python #2 BLEU-4, #4 ROUGE-W/EM — thấp hơn paper; khác biệt huấn luyện có thể góp phần."),
+msgs = [("01", "RQ1 tái hiện; RQ2–RQ3 bổ sung",
+         "Assembly #2 BLEU/ROUGE, #3 EM; Python #2 BLEU-4, #4 ROUGE-W/EM — thấp hơn paper; RQ2 tự động 93,87%/92,79%; RQ3 tương quan âm."),
         ("02", "Giới hạn nằm ở dữ liệu",
          "PoC CVE dài gấp ~46 lần (token), vượt 64 token; zero-shot EM = 0."),
         ("03", "Giá trị nằm ở hệ sinh thái",
@@ -886,10 +946,11 @@ for i, (num, head, body) in enumerate(msgs):
     tx(s, M + 0.98, y + 0.58, 10.6, 0.55, body, size=16.2, color=BODY, spacing=1.15)
 tx(s, M, 6.14, 11.9, 0.45, "Cảm ơn thầy và các bạn đã lắng nghe.", size=24, color=INK, bold=True)
 tx(s, M, 6.62, 11.9, 0.32, "Q&A — nhóm sẵn sàng nhận câu hỏi và phản biện.", size=15.5, color=MUTED)
-note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng; khác biệt huấn luyện (FG-CodeBERT, DAPT/TAPT/two-stage) "
-        "có thể góp phần giải thích mức thấp hơn paper nhưng chưa ablation riêng từng yếu tố; hai, giới hạn nằm ở độ dài "
-        "dữ liệu và ngữ cảnh; ba, giá trị nằm ở hệ sinh thái đi kèm. Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt "
-        "về RQ2–RQ6, nguồn số liệu và contamination của LLM.")
+note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng; RQ2 tự động 93,87%/92,79% và RQ3 tương quan "
+        "âm bổ sung; khác biệt huấn luyện (FG-CodeBERT, DAPT/TAPT/two-stage) có thể góp phần giải thích "
+        "mức thấp hơn paper nhưng chưa ablation riêng từng yếu tố; hai, giới hạn nằm ở độ dài dữ liệu "
+        "và ngữ cảnh; ba, giá trị nằm ở hệ sinh thái đi kèm. Nhóm xin cảm ơn và sẵn sàng trả lời câu "
+        "hỏi — đặc biệt về RQ4–RQ6, phần ngữ nghĩa RQ2, nguồn số liệu và contamination của LLM.")
 
 prs.save(OUT)
 print("Saved:", OUT, "| slides:", len(prs.slides))
