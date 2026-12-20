@@ -51,7 +51,7 @@ def chapter4(R):
     R.p("**Domain shift.** Để định lượng mức lệch phân phối, `eval_cve_new.py` dùng tokenizer "
         "CodeBERT để thống kê độ dài NL và mã giữa ba tập: train Python, test Python và CVE "
         "mới (Bảng 4.2, Hình 4.2). Trong khi NL giữ độ dài tương đương (trung vị 17–18 token), "
-        "mã CVE mới dài gấp **~45 lần** mã test (512 so với 11 token trung vị); 100% mã CVE vượt "
+        "mã CVE mới dài gấp **~46 lần** mã test (512 so với 11 token trung vị); 100% mã CVE vượt "
         "giới hạn 64 token của mô hình, còn ở tập test chỉ 3,5%.")
     R.table(["Tập dữ liệu", "N", "NL (ký tự, median)", "Mã (ký tự, median)", "Mã (dòng, median)",
              "NL token (median)", "Mã token (median)", "NL > 64 token", "Mã > 64 token"],

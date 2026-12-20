@@ -93,7 +93,7 @@ def chapter3(R):
         ["CodeGPT", "46,64", "66,51", "48,20"],
         ["CodeGPT_Adapted", "22,67", "68,61", "61,31"],
         ["DualSC", "75,70", "64,70", "50,16"],
-        ["ExploitGen (bài báo)", "91,65", "74,25", "66,89"],
+        ["ExploitGen (tính lại)", "91,65", "74,25", "66,89"],
         ["**ExploitGen (nhóm tự huấn luyện)**", "**85,96**", "**70,54**", "**55,08**"],
     ]
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], asm_rows,
@@ -107,7 +107,7 @@ def chapter3(R):
         ["CodeGPT", "53,72", "67,19", "48,80"],
         ["CodeGPT_Adapted", "68,24", "71,52", "62,67"],
         ["DualSC", "63,82", "67,16", "53,87"],
-        ["ExploitGen (bài báo)", "78,44", "75,68", "70,93"],
+        ["ExploitGen (tính lại)", "78,44", "75,68", "70,93"],
         ["**ExploitGen (nhóm tự huấn luyện)**", "**73,45**", "**70,69**", "**54,67**"],
     ]
     R.table(["Mô hình", "BLEU-4 (%)", "ROUGE-W (%)", "EM (%)"], py_rows,
@@ -146,16 +146,17 @@ def chapter3(R):
              "nhóm tự huấn luyện; BLEU-4 là NLTK nhóm tự tính.",
              width_cm=15.6)
     R.p("**Nhận xét về Assembly.** Mô hình do nhóm tự huấn luyện đạt 85,96 BLEU-4, 70,54 ROUGE-W "
-        "và 55,08 EM, xếp thứ hai ở BLEU-4/ROUGE-W (chỉ sau ExploitGen của bài báo: 91,65 / "
-        "74,25) nhưng xếp thứ ba ở EM, sau cả CodeGPT_Adapted (61,31). Nói cách khác, mô hình "
+        "và 55,08 EM, xếp thứ hai ở BLEU-4/ROUGE-W (chỉ sau ExploitGen tính lại từ post_result: "
+        "91,65 / 74,25; Paper Table 4 ghi BLEU 88,70 do dùng implementation khác) nhưng xếp thứ ba ở "
+        "EM, sau cả CodeGPT_Adapted (61,31). Nói cách khác, mô hình "
         "tự huấn luyện vượt toàn bộ 6 baseline ở BLEU-4/ROUGE-W nhưng **không** vượt "
         "CodeGPT_Adapted ở độ khớp tuyệt đối; nhồi thêm ngữ cảnh encoding không đồng nghĩa với "
         "tăng EM. Đây là điểm khác với kết luận sơ bộ trước đó của nhóm và đã được sửa lại trong "
         "kế hoạch và báo cáo này.")
     R.p("**Nhận xét về Python.** Mô hình tự huấn luyện đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và "
-        "54,67 EM. Theo BLEU-4 nhóm tính, mô hình xếp thứ hai (sau ExploitGen gốc 78,44, chỉ hơn "
-        "CodeBERT 0,02 điểm); theo ROUGE-W và EM, mô hình xếp thứ tư, thấp hơn ExploitGen của "
-        "bài báo (75,68 / 70,93) và các baseline CodeBERT/CodeGPT_Adapted. Khoảng cách này phù "
+        "54,67 EM. Theo BLEU-4 nhóm tính, mô hình xếp thứ hai (sau ExploitGen tính lại 78,44, chỉ hơn "
+        "CodeBERT 0,02 điểm); theo ROUGE-W và EM, mô hình xếp thứ tư, thấp hơn ExploitGen tính lại "
+        "(75,68 / 70,93) và các baseline CodeBERT/CodeGPT_Adapted. Khoảng cách này phù "
         "hợp với khác biệt huấn luyện đã nêu ở Mục 3.2: nhóm dùng `microsoft/codebert-base` thay "
         "vì FG-CodeBERT, không có DAPT/TAPT, không có two-stage training, và dùng lr 5×10⁻⁵ / "
         "batch 16 thay vì 4×10⁻⁵ / batch 32 của bài báo. Bước decanonicalize có khôi phục định "
