@@ -635,9 +635,9 @@ delta = [["Assembly", "−4,69", "−3,71", "−11,81"],
          ["Python", "−9,21", "−4,99", "−16,26"]]
 table(s, M, 1.9, 7.35, ["Self − ExploitGen (paper)", "BLEU-4", "ROUGE-W", "EM"], delta,
       [3.05, 1.2, 1.25, 1.0], font=17, header_size=13.5, row_h=0.62)
-tx(s, M, 4.12, 7.35, 1.05,
+tx(s, M, 4.12, 7.35, 1.2,
    "Khoảng cách lớn nhất ở EM Python (−16,26) và EM Assembly (−11,81). "
-   "Cả ba độ đo baseline khớp Paper Table 4, nên delta so trực tiếp với ExploitGen của paper.",
+   "Baseline khớp Paper Table 4 ở mức làm tròn (riêng CodeGPT lệch nhỏ), nên delta so trực tiếp với ExploitGen của paper.",
    size=15.2, color=BODY, spacing=1.2)
 card(s, M, 5.38, 7.35, 1.38, fill=SOFT_TEAL, line=None)
 tx(s, M + 0.25, 5.52, 6.85, 1.12,
@@ -658,7 +658,7 @@ for i, (num, head, body) in enumerate(reasons):
     tx(s, 8.94, y + 0.14, 3.5, 0.32, head, size=16.5, color=INK, bold=True)
     tx(s, 8.94, y + 0.52, 3.5, 0.9, body, size=13.6, color=BODY, spacing=1.12)
 note(s, "Slide này trả lời trước câu hỏi vì sao self thấp hơn paper. Delta tính so với ExploitGen của "
-        "paper; cả ba độ đo baseline khớp Paper Table 4 nên chênh lệch chủ yếu đến từ checkpoint tự huấn "
+        "paper; cả ba độ đo baseline khớp Paper Table 4 ở mức làm tròn (riêng dòng CodeGPT lệch BLEU nhỏ) nên chênh lệch chủ yếu đến từ checkpoint tự huấn "
         "luyện: base model khác, không có DAPT/TAPT/two-stage, lr/batch khác, train một lần, early-stop, "
         "cắt 64 token (đây là các giả thuyết chưa ablation riêng từng yếu tố). Kiểm định Wilcoxon paired "
         "được chạy lại bằng wilcoxon_rq1.py (18 test chính + 18 test self, hiệu chỉnh Holm): p-value cả "
