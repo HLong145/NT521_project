@@ -546,8 +546,8 @@ asm_rows = [["Seq2Seq", "33,03", "56,24", "32,13"],
             ["**ExploitGen (nhóm)**", "**85,96**", "**70,54**", "**55,08**"]]
 table(s, M, 1.9, 8.0, ["Mô hình", "BLEU-4", "ROUGE-W", "EM"], asm_rows,
       [2.95, 1.12, 1.18, 0.95], font=15.2, header_size=13.2, row_h=0.47, highlight=(7,))
-highlights = [("#2", "BLEU-4 · 85,96", "sau bản tính lại 91,65"),
-              ("#2", "ROUGE-W · 70,54", "sau bản tính lại 74,25"),
+highlights = [("#2", "BLEU-4 · 85,96", "sau ExploitGen paper 88,70 (NLTK tính lại 91,65)"),
+              ("#2", "ROUGE-W · 70,54", "sau ExploitGen paper 74,25"),
               ("#3", "EM · 55,08", "sau 66,89 và CodeGPT_Adapted 61,31")]
 for i, (rank, head, sub) in enumerate(highlights):
     y = 1.9 + i * 1.38
@@ -559,8 +559,8 @@ tx(s, 8.98, 6.0, 3.65, 0.85,
    "Vượt 6 baseline còn lại ở BLEU/ROUGE, nhưng **không** vượt CodeGPT_Adapted ở EM.",
    size=14.2, color=BODY, spacing=1.12)
 note(s, "Trên Assembly, mô hình nhóm đạt 85,96 BLEU-4, 70,54 ROUGE-W và 55,08 EM: nhì ở BLEU/ROUGE "
-        "sau bản tính lại, nhưng EM chỉ thứ ba sau 66,89 và 61,31. Lưu ý: dòng ExploitGen (tính lại) "
-        "là số nhóm tính lại từ post_result; Paper Table 4 ghi BLEU 88,70 do dùng implementation khác. "
+        "sau ExploitGen paper (BLEU 88,70; NLTK tái lập 91,65) và ROUGE-W 74,25, nhưng EM chỉ thứ ba sau 66,89 và 61,31. "
+        "Lưu ý: dòng ExploitGen (tính lại) là số nhóm tính lại từ post_result; Paper Table 4 ghi BLEU 88,70 do dùng implementation khác. "
         "Đây là điểm nhóm đã sửa so với kết luận sơ bộ trước đây — không phải cứ thêm ngữ cảnh là EM tăng.")
 
 # =========================================================================== 08 Python
@@ -577,7 +577,7 @@ py_rows = [["Seq2Seq", "41,10", "60,13", "37,33"],
            ["**ExploitGen (nhóm)**", "**73,45**", "**70,69**", "**54,67**"]]
 table(s, M, 1.9, 8.0, ["Mô hình", "BLEU-4", "ROUGE-W", "EM"], py_rows,
       [2.95, 1.12, 1.18, 0.95], font=15.2, header_size=13.2, row_h=0.47, highlight=(7,))
-highlights = [("#2", "BLEU-4 · 73,45", "sau 78,44; hơn CodeBERT 0,02"),
+highlights = [("#2", "BLEU-4 · 73,45", "sau ExploitGen tính lại 78,44; hơn CodeBERT 0,02"),
               ("#4", "ROUGE-W · 70,69", "sau ExploitGen, CodeBERT, CodeGPT_Adapted"),
               ("#4", "EM · 54,67", "sau ExploitGen, CodeGPT_Adapted, CodeBERT")]
 for i, (rank, head, sub) in enumerate(highlights):
@@ -586,14 +586,14 @@ for i, (rank, head, sub) in enumerate(highlights):
     tx(s, 9.16, y + 0.14, 0.82, 0.52, rank, size=25, color=ACCENT, font=TITLE_FONT, bold=True)
     tx(s, 9.98, y + 0.12, 2.5, 0.32, head, size=16.5, color=INK, bold=True)
     tx(s, 9.98, y + 0.48, 2.48, 0.7, sub, size=12.8, color=BODY, spacing=1.06)
-tx(s, 8.98, 6.0, 3.65, 0.85,
-   "Thấp hơn paper do dùng `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage; lr/batch khác paper.",
-   size=13.6, color=BODY, spacing=1.1)
+tx(s, 8.98, 6.0, 3.65, 0.9,
+   "Thấp hơn paper; khác biệt huấn luyện có thể góp phần: `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác.",
+   size=12.4, color=BODY, spacing=1.08)
 note(s, "Trên Python, mô hình nhóm đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và 54,67 EM. Theo BLEU-4 "
-        "xếp thứ hai (sau bản tính lại 78,44, chỉ hơn CodeBERT 0,02); theo ROUGE-W và EM xếp thứ tư, "
-        "thấp hơn bản tính lại của ExploitGen (75,68 / 70,93). Mức thấp hơn phù hợp với khác biệt huấn "
+        "xếp thứ hai (sau ExploitGen tái lập 78,44, chỉ hơn CodeBERT 0,02); theo ROUGE-W và EM xếp thứ tư, "
+        "thấp hơn ExploitGen của bài báo (75,68 / 70,93). Mức thấp hơn có thể liên quan tới khác biệt huấn "
         "luyện: dùng microsoft/codebert-base thay vì FG-CodeBERT, không có DAPT/TAPT/two-stage, "
-        "lr 5e-5/batch 16 thay vì 4e-5/batch 32. BLEU-4 là implementation NLTK của nhóm, không so "
+        "lr 5e-5/batch 16 thay vì 4e-5/batch 32 (chưa ablation riêng từng yếu tố). BLEU-4 là implementation NLTK của nhóm, không so "
         "trực tiếp với BLEU trong paper (Paper Table 4 ghi 91,27).")
 
 # =========================================================================== 09 độ tin cậy
@@ -609,11 +609,11 @@ tx(s, M, 4.12, 7.35, 1.05,
    size=15.2, color=BODY, spacing=1.2)
 card(s, M, 5.38, 7.35, 1.38, fill=SOFT_TEAL, line=None)
 tx(s, M + 0.25, 5.55, 6.85, 1.05,
-   "ROUGE-W/EM của baseline khớp gần Paper Table 4 (lệch ≤ 0,33), nên chênh lệch chủ yếu đến từ checkpoint tự huấn luyện.",
+   "ROUGE-W/EM của baseline khớp gần Paper Table 4 (lệch ≤ 0,33), nên chênh lệch nhiều khả năng đến từ checkpoint tự huấn luyện (chưa ablation).",
    size=15.5, color=INK, spacing=1.2)
 reasons = [
-    ("01", "Cấu hình huấn luyện",
-     "Dùng `codebert-base` thay FG-CodeBERT; thiếu DAPT/TAPT, two-stage; lr 5e-5/batch 16 vs 4e-5/32."),
+    ("01", "Khác biệt huấn luyện",
+     "Dùng `codebert-base` thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage; lr 5e-5/batch 16 vs 4e-5/32 (khác biệt, chưa ablation)."),
     ("02", "Train một lần",
      "Colab T4, early-stop sau 3 lần eval; không có log loss để đối chiếu hội tụ."),
     ("03", "Giới hạn 64 token",
@@ -628,8 +628,8 @@ for i, (num, head, body) in enumerate(reasons):
 note(s, "Slide này trả lời trước câu hỏi vì sao self thấp hơn paper. Delta tính so với ExploitGen tính lại "
         "từ post_result: ROUGE-W/EM khớp Paper Table 4, nên chênh lệch chủ yếu đến từ checkpoint tự huấn "
         "luyện: base model khác, không có DAPT/TAPT/two-stage, lr/batch khác, train một lần, early-stop, "
-        "cắt 64 token. BLEU-4 dùng NLTK smoothing method4; Paper Table 4 ghi BLEU 88,70 và 91,27 theo "
-        "implementation khác nên không so trực tiếp.")
+        "cắt 64 token (đây là các giả thuyết chưa ablation riêng từng yếu tố). BLEU-4 dùng NLTK smoothing "
+        "method4; Paper Table 4 ghi BLEU 88,70 và 91,27 theo implementation khác nên không so trực tiếp.")
 
 # =========================================================================== 10 lỗi
 s = page("Phân tích lỗi", "Assembly sai cấu trúc; Python sai literal và định danh.", 10,
@@ -841,7 +841,7 @@ s = page("Giới hạn", "Những gì đồ án chưa làm được — và ưu 
 limits = [
     ("01", "RQ2–RQ6", "Chưa có human eval, ablation RQ4–RQ5, APT/TST; ngân sách GPU."),
     ("02", "Baseline", "7 dòng lấy từ post_result của tác giả, chưa huấn luyện lại."),
-    ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper."),
+    ("03", "Huấn luyện", "Không log loss/ppl; dùng codebert-base thay FG-CodeBERT, thiếu DAPT/TAPT/two-stage, lr/batch khác paper (khác biệt, chưa ablation)."),
     ("04", "Đánh giá", "BLEU/ROUGE/EM không đo thực thi; BLEU là NLTK nhóm tự tính; chưa có human evaluation."),
     ("05", "Mở rộng", "30 CVE, một LLM, 80 mẫu; validator mới dừng ở cú pháp."),
 ]
@@ -873,7 +873,7 @@ note(s, "Nhóm nêu năm hạn chế: RQ2–RQ6 chưa tái hiện trọn vẹn (
 s = page("Kết luận", "Ba điều nhóm mang về.", 19,
          "github.com/HLong145/NT521_project · Nhóm 04 · NT521", title_size=28)
 msgs = [("01", "RQ1 tái hiện có kiểm chứng",
-         "Assembly #2 BLEU/ROUGE, #3 EM; Python #2 BLEU-4, #4 ROUGE-W/EM — thấp hơn paper do thiếu FG-CodeBERT/DAPT/TAPT/two-stage."),
+         "Assembly #2 BLEU/ROUGE, #3 EM; Python #2 BLEU-4, #4 ROUGE-W/EM — thấp hơn paper; khác biệt huấn luyện có thể góp phần."),
         ("02", "Giới hạn nằm ở dữ liệu",
          "PoC CVE dài gấp ~46 lần (token), vượt 64 token; zero-shot EM = 0."),
         ("03", "Giá trị nằm ở hệ sinh thái",
@@ -886,8 +886,9 @@ for i, (num, head, body) in enumerate(msgs):
     tx(s, M + 0.98, y + 0.58, 10.6, 0.55, body, size=16.2, color=BODY, spacing=1.15)
 tx(s, M, 6.14, 11.9, 0.45, "Cảm ơn thầy và các bạn đã lắng nghe.", size=24, color=INK, bold=True)
 tx(s, M, 6.62, 11.9, 0.32, "Q&A — nhóm sẵn sàng nhận câu hỏi và phản biện.", size=15.5, color=MUTED)
-note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng; hai, giới hạn nằm ở độ dài dữ liệu và ngữ cảnh; "
-        "ba, giá trị nằm ở hệ sinh thái đi kèm. Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt "
+note(s, "Ba thông điệp: một, RQ1 tái hiện có kiểm chứng; khác biệt huấn luyện (FG-CodeBERT, DAPT/TAPT/two-stage) "
+        "có thể góp phần giải thích mức thấp hơn paper nhưng chưa ablation riêng từng yếu tố; hai, giới hạn nằm ở độ dài "
+        "dữ liệu và ngữ cảnh; ba, giá trị nằm ở hệ sinh thái đi kèm. Nhóm xin cảm ơn và sẵn sàng trả lời câu hỏi — đặc biệt "
         "về RQ2–RQ6, nguồn số liệu và contamination của LLM.")
 
 prs.save(OUT)

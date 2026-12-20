@@ -54,12 +54,13 @@ def chapter3(R):
         "`checkpoint-last` và `checkpoint-best-rouge`. Hai tệp trọng số cuối cùng có cùng kích "
         "thước 1.226.836.091 byte (~1,17 GiB) cho Assembly và Python; liên kết Google Drive được "
         "ghi trong README để tái lập.")
-    R.p("**Khác biệt so với bài báo (giải thích mức self thấp hơn).** Nhóm khởi tạo từ "
+    R.p("**Khác biệt so với bài báo (có thể góp phần giải thích mức self thấp hơn).** Nhóm khởi tạo từ "
         "`microsoft/codebert-base` thay vì FG-CodeBERT đã tiếp tục tiền huấn luyện trên mã, không "
         "có DAPT/TAPT và không huấn luyện hai giai đoạn như bài báo; ngoài ra siêu tham số của "
         "nhóm là learning rate 5×10⁻⁵ và batch size 16, còn bài báo dùng 4×10⁻⁵ và batch size 32. "
-        "Do đó checkpoint tự huấn luyện không kỳ vọng đạt ngang ExploitGen gốc; mọi so sánh với "
-        "dòng của bài báo được đọc là so sánh tham khảo trong điều kiện tái lập có giới hạn.")
+        "Vì vậy checkpoint tự huấn luyện có thể thấp hơn ExploitGen gốc; đây là các khác biệt "
+        "quan sát được, chưa có ablation để tách riêng từng yếu tố. Mọi so sánh với dòng của bài "
+        "báo được đọc là so sánh tham khảo trong điều kiện tái lập có giới hạn.")
     R.p("Khi đánh giá, checkpoint `checkpoint-best-rouge` được dùng để suy luận beam search trên "
         "tập test, sinh ra ba tệp: `test_hyp.csv` (mã canonical), `test_hyp_decanon.csv` (sau "
         "decanonicalize) và `test_ref.csv`; ngoài ra còn có dự đoán trên tập dev "
@@ -84,8 +85,10 @@ def chapter3(R):
         "`metrics_rq1.py` với reference `test.csv` cột `raw_code`; dòng cuối là mô hình do nhóm "
         "tự huấn luyện, đánh giá đúng pipeline (`test_hyp_decanon.csv` → `clean_code` → so với "
         "`raw_code`). Cột BLEU-4 là NLTK nhóm tự tính (không phải BLEU của bài báo), còn "
-        "ROUGE-W/EM dùng đúng `evaluate_list` của repo gốc. Bảng 3.5 đối chiếu trực tiếp với "
-        "Paper Table 4. Hình 3.1 minh họa trực quan cùng số liệu.")
+        "ROUGE-W/EM dùng đúng `evaluate_list` của repo gốc. Vì vậy hàng ExploitGen trong hai "
+        "bảng này được ghi là “tính lại”, không phải số nguyên văn của bài báo; Paper Table 4 "
+        "ghi BLEU-4 của ExploitGen là 88,70 (Assembly) và 91,27 (Python), được đối chiếu ở "
+        "Bảng 3.5. Hình 3.1 minh họa trực quan cùng số liệu.")
     asm_rows = [
         ["Seq2Seq", "33,03", "56,24", "32,13"],
         ["Transformer", "69,74", "59,43", "38,03"],
@@ -156,10 +159,11 @@ def chapter3(R):
     R.p("**Nhận xét về Python.** Mô hình tự huấn luyện đạt 73,45 BLEU-4 (NLTK), 70,69 ROUGE-W và "
         "54,67 EM. Theo BLEU-4 nhóm tính, mô hình xếp thứ hai (sau ExploitGen tính lại 78,44, chỉ hơn "
         "CodeBERT 0,02 điểm); theo ROUGE-W và EM, mô hình xếp thứ tư, thấp hơn ExploitGen tính lại "
-        "(75,68 / 70,93) và các baseline CodeBERT/CodeGPT_Adapted. Khoảng cách này phù "
-        "hợp với khác biệt huấn luyện đã nêu ở Mục 3.2: nhóm dùng `microsoft/codebert-base` thay "
-        "vì FG-CodeBERT, không có DAPT/TAPT, không có two-stage training, và dùng lr 5×10⁻⁵ / "
-        "batch 16 thay vì 4×10⁻⁵ / batch 32 của bài báo. Bước decanonicalize có khôi phục định "
+        "(75,68 / 70,93) và các baseline CodeBERT/CodeGPT_Adapted. Khoảng cách này có thể "
+        "liên quan tới khác biệt huấn luyện đã nêu ở Mục 3.2 (chưa có ablation để tách riêng từng "
+        "yếu tố): nhóm dùng `microsoft/codebert-base` thay vì FG-CodeBERT, không có DAPT/TAPT, "
+        "không có two-stage training, và dùng lr 5×10⁻⁵ / batch 16 thay vì 4×10⁻⁵ / batch 32 của "
+        "bài báo. Bước decanonicalize có khôi phục định "
         "danh/literal từ `slot_map`, nhưng EM vẫn thấp hơn paper 16,26 điểm, cho thấy cấu trúc "
         "mã sinh ra còn nhiều sai lệch chứ không phải chỉ do khôi phục tên.")
     R.p("**Độ tin cậy của phép so sánh.** Hai nguồn số liệu khác nhau: 7 dòng đầu là "
