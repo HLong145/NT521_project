@@ -2,6 +2,10 @@
 
 > Nhóm NT521 — Nhóm 04. File này là hướng dẫn riêng cho **M4**.
 > M4 phụ trách **kiểm tra số liệu nền, tổng hợp báo cáo/slide**, và chạy **4 run RQ5**: 3 biến thể Assembly + Python `No SEM/FUS`.
+>
+> **CẬP NHẬT:** Code RQ4/RQ5 đã có sẵn trong `ExploitGen/ablation_rq4_rq5/` (không sửa code gốc).
+> M4 train bằng `python ablation_rq4_rq5/train_ablation.py ...`; kết quả chấm bằng
+> `eval_ablation.py` + `wilcoxon_ablation.py`. Xem `ExploitGen/ablation_rq4_rq5/README.md`.
 
 ---
 
@@ -135,7 +139,7 @@ Kiểm tra `--help` có các cờ:
 #### Run 1 — `No SEM/FUS`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang assembly \
   --no_attention \
   --no_fusion \
@@ -148,7 +152,7 @@ python train_exploitgen.py \
 #### Run 2 — `SEM only`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang assembly \
   --no_fusion \
   --model_path codebert-base \
@@ -160,7 +164,7 @@ python train_exploitgen.py \
 #### Run 3 — `FUS only`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang assembly \
   --no_attention \
   --model_path codebert-base \
@@ -172,7 +176,7 @@ python train_exploitgen.py \
 ### 3.4. Run 4 — RQ5 Python `No SEM/FUS`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang python \
   --no_attention \
   --no_fusion \

@@ -2,6 +2,12 @@
 
 > Nhóm NT521 — Nhóm 04. File này là hướng dẫn riêng cho **M1**.
 > M1 phụ trách **code RQ4** và chạy **2 run Python**: `Raw → Raw`, `Raw → Temp`.
+>
+> **CẬP NHẬT:** Code RQ4 đã được implement sẵn trong `ExploitGen/ablation_rq4_rq5/`
+> (tách riêng, không sửa `model.py`/`train_exploitgen.py` gốc). M1 không cần code lại:
+> chỉ pull commit, review/smoke test nhánh `--input_format` và chạy
+> `python ablation_rq4_rq5/train_ablation.py ...` thay cho `train_exploitgen.py`.
+> Xem `ExploitGen/ablation_rq4_rq5/README.md`.
 
 ---
 
@@ -192,7 +198,7 @@ python -c "import torch; print(torch.cuda.is_available())"
 ### 3.2. Run 1 — Python `Raw → Raw`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang python \
   --input_format raw2raw \
   --model_path codebert-base \
@@ -210,7 +216,7 @@ python train_exploitgen.py \
 ### 3.3. Run 2 — Python `Raw → Temp`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang python \
   --input_format raw2temp \
   --model_path codebert-base \

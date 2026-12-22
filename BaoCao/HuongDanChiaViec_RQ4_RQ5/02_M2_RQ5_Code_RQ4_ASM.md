@@ -2,6 +2,12 @@
 
 > Nhóm NT521 — Nhóm 04. File này là hướng dẫn riêng cho **M2**.
 > M2 phụ trách **code RQ5** và chạy **4 run RQ4**: 3 biến thể Assembly + 1 biến thể Python `Temp → Temp`.
+>
+> **CẬP NHẬT:** Code RQ5 (`--no_attention`, `--no_fusion`, `--no_residual`, `--no_l2_norm`)
+> đã được implement sẵn trong `ExploitGen/ablation_rq4_rq5/` (tách riêng, không sửa code gốc).
+> M2 không cần code lại: chỉ pull commit, review/smoke test và chạy
+> `python ablation_rq4_rq5/train_ablation.py ...` thay cho `train_exploitgen.py`.
+> Xem `ExploitGen/ablation_rq4_rq5/README.md`.
 
 ---
 
@@ -181,7 +187,7 @@ M2 cần commit của M1 trước khi chạy 4 run RQ4.
 ### 3.3. Ba run RQ4 Assembly
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang assembly \
   --input_format raw2raw \
   --model_path codebert-base \
@@ -191,7 +197,7 @@ python train_exploitgen.py \
 ```
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang assembly \
   --input_format raw2temp \
   --model_path codebert-base \
@@ -201,7 +207,7 @@ python train_exploitgen.py \
 ```
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang assembly \
   --input_format temp2temp \
   --model_path codebert-base \
@@ -213,7 +219,7 @@ python train_exploitgen.py \
 ### 3.4. Run RQ4 Python `Temp → Temp`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang python \
   --input_format temp2temp \
   --model_path codebert-base \

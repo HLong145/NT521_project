@@ -2,6 +2,12 @@
 
 > Nhóm NT521 — Nhóm 04. File này là hướng dẫn riêng cho **M3**.
 > M3 phụ trách **pipeline đánh giá/Wilcoxon** cho RQ4–RQ5 và chạy **2 run RQ5 Python**: `SEM only`, `FUS only`.
+>
+> **CẬP NHẬT:** Pipeline đánh giá đã có sẵn trong `ExploitGen/ablation_rq4_rq5/`:
+> `eval_ablation.py` (metrics + decanon, trừ `raw2raw`) và `wilcoxon_ablation.py`
+> (Wilcoxon paired vs self, Holm riêng RQ4/RQ5). M3 chỉ cần pull commit, kiểm tra hồi quy
+> self, train 2 run bằng `python ablation_rq4_rq5/train_ablation.py ...`, rồi chạy eval/Wilcoxon.
+> Xem `ExploitGen/ablation_rq4_rq5/README.md`.
 
 ---
 
@@ -163,7 +169,7 @@ Tạo script `wilcoxon_ablation.py` (hoặc mở rộng tương tự `wilcoxon_r
 
 ### 3.2. Chờ code RQ5 từ M2
 
-M3 chỉ chạy sau khi M2 đã merge code và báo smoke test OK. Kiểm tra `python train_exploitgen.py --help` có các cờ:
+M3 chỉ chạy sau khi M2 đã merge code và báo smoke test OK. Kiểm tra `python ablation_rq4_rq5/train_ablation.py --help` có các cờ:
 
 ```text
 --no_attention
@@ -179,7 +185,7 @@ Theo Table 8:
 - Tắt Fusion: truyền `--no_fusion`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang python \
   --no_fusion \
   --model_path codebert-base \
@@ -194,7 +200,7 @@ python train_exploitgen.py \
 - Fusion bật: không truyền `--no_fusion`
 
 ```bash
-python train_exploitgen.py \
+python ablation_rq4_rq5/train_ablation.py \
   --lang python \
   --no_attention \
   --model_path codebert-base \
